@@ -48,9 +48,9 @@
       if ($('dcopy')) $('dcopy').onclick = async e => { const u = location.origin + location.pathname; try { await nav.clipboard.writeText(u); } catch (x) { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } e.target.textContent = T.copied; };
       if ($('dinst')) $('dinst').onclick = async () => { const o = offer; offer = null; o.prompt(); await o.userChoice.catch(() => {}); };
     };
-    let on = 1; const title = () => { G.words = []; if (!on) return; const w = $('dtitle').getBoundingClientRect().width / G.S; if (G.WIDE) G.word('FIBS & PROMISES', 0, 1.12, 6, { hold: 1, free: 1, max: 2200, dom: $('dt1') }); else { G.word('FIBS &', 0, 1.24, 6, { hold: 1, free: 1, dom: $('dt1') }); G.wait(.22).then(() => on && G.word('PROMISES', 0, 1.3, 6, { hold: 1, free: 1, max: 1190, dom: $('dt2') })); } };
+    let on = 1; const title = () => { G.words = []; if (!on || !$('dtitle').offsetWidth) return; if (G.WIDE) G.word('FIBS & PROMISES', 0, 1.12, 6, { hold: 1, free: 1, max: 2200, dom: $('dt1') }); else { G.word('FIBS &', 0, 1.24, 6, { hold: 1, free: 1, dom: $('dt1') }); G.wait(.22).then(() => on && G.word('PROMISES', 0, 1.3, 6, { hold: 1, free: 1, max: 1190, dom: $('dt2') })); } };
     const open = () => { on = 0; const f = $('fade'); f.classList.add('on'); setTimeout(() => { d.classList.remove('on'); $('ui').classList.remove('atdoor'); G.reset(); G.words = []; start(); f.classList.remove('on'); }, 300); };
-    addEventListener('appinstalled', () => { offer = null; });
+    let rt = 0, wide = G.WIDE; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (on && wide !== G.WIDE) { wide = G.WIDE; title(); } }, 350); }); /* telefón sa otočil: nápis má iné riadky */ addEventListener('appinstalled', () => { offer = null; });
     d.classList.toggle('desk', !phone); d.classList.add('on'); paint(); title(); (async () => { while (on) { G.firework(); await G.wait(1.1 + Math.random() * 1.6); } })(); return true;
   };
 
