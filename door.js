@@ -37,7 +37,7 @@
     lit(); Object.assign(sc, { dim: 1, al: 1, eyes: 0, near: 0, boat: 1, pz: 1, px: 0, py: 0 }); sc.orb = G.WIDE ? null : { boat: 1, x: 0, y: 0, r: 104, q: 1, ember: 0, dead: 0, a: 1, k: 1, ringT: 0 }; Sound.energy = .6; Sound.quiet(1, 1);
     const im = new Image(); im.onload = () => { if (ios) splash(im); }; im.src = 'icon-512.png';
     paint = () => {
-      let h = `<div class="top"><img src="icon-512.png" alt="" width="84" height="84"><p><b>Fibs</b><span>${T.sub}</span></p></div>`;
+      let h = `<div class="top"><img src="icon-512.png" alt="" width="84" height="84"><p><b>Fibs &amp; Promises</b><span>${T.sub}</span></p></div>`;
       if (!phone) h += `<div class="qr"><img src="qr.svg" alt="${location.host + location.pathname}"><p><b>${T.scan[0]}</b><span>${T.scan[1]}</span></p></div><button class="cta" id="dplay">${T.play}</button>`;
       else if (offer) h += `<button class="cta" id="dinst">${T.install}</button>`;
       else if (inside) h += `<ol>${step('out', ios ? T.out : T.outA, 0)}</ol><button class="cta" id="dcopy">${T.copy}</button>`;

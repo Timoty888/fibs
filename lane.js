@@ -72,7 +72,7 @@ window.makeLane = (G, H) => {
   const upload = t => { G.T[t] = G.R.texture(cvs, { into: G.T[t], mip: true }); };
   function show(k, extra) { compose(k, extra); upload('lnA'); ln.mix = 0; ln.has = k; } // lnA = teraz, lnB = po rozsvietení
   async function lightUp(k) { compose(k); upload('lnB'); await tween(1.5, t => { ln.mix = t; }, E.io); [G.T.lnA, G.T.lnB] = [G.T.lnB, G.T.lnA]; ln.mix = 0; }
-  const geo = () => { const W = G.W, H_ = G.H, bot = H_ - (G.WIDE ? 0 : 96), k = Math.max(G.WIDE ? 1 : W / 1080, bot * (G.WIDE ? 1.2 : 1) / 2360), w = 1080 * k, hh = 2360 * k, top0 = bot - hh, rng = Math.max(0, -top0); return { k, w, h: hh, top: top0 + ln.y, rng }; };
+  const geo = () => { const W = G.W, H_ = G.H, bot = G.L.B - (G.WIDE ? 0 : 96), k = Math.max(G.WIDE ? 1 : W / 1080, bot * (G.WIDE ? 1.2 : 1) / 2360), w = 1080 * k, hh = 2360 * k, top0 = bot - hh, rng = Math.max(0, -top0); return { k, w, h: hh, top: top0 + ln.y, rng }; };
   const at = i => { const g = geo(), [u, v] = NODE[ln.k][i]; return [(u - .5) * g.w, g.top + v * g.h]; }, focus = (i, d = .9) => { const g = geo(), y0 = ln.y, y1 = clamp(G.H * (G.WIDE ? .55 : .50) - (g.top - ln.y + NODE[ln.k][i][1] * g.h), 0, g.rng); ln.v = 0; if (!d) { ln.y = y1; return Promise.resolve(); } return tween(d, t => { ln.y = lerp(y0, y1, t); }, E.io); };
   function draw() {
     const T = G.T, R = G.R; if (!T.lnA) return; const g = geo(), a = clamp(sc.lane * 1.4), z = 1 + (1 - sc.lane) * .16, cy = G.H * .5, y = cy + (g.top + g.h / 2 - cy) * z, q = (t, k, al) => { R.mode('sprite', t); R.quad(0, y, g.w / 2 * z, g.h / 2 * z, 0, 0, 0, 1, 1, k[0], k[1], k[2], al, 0, 0, 0, 0); }, wob = G.time;
@@ -84,7 +84,7 @@ window.makeLane = (G, H) => {
   function tick(dt) {
     if (sc.lane < .02) return; ln.t += dt; if (ln.wide !== undefined && ln.wide !== G.WIDE && ln.has && !ln.busy) { show(ln.k, ln.extra); } if (!ln.drag) { ln.y += ln.v * dt; ln.v *= Math.exp(-dt * 3.4); } ln.y = clamp(ln.y, 0, geo().rng);
     if (ln.has && Math.random() < dt * (1 + count(ln.k) * 1.1)) { const l = STREET[ln.k].levels.flatMap((l, i) => isDone(l.id) && i !== ln.extra ? [i] : []); if (l.length) { const [x, y] = at(any(l)); P('dot', x + rnd(-130, 130), y + rnd(-160, 30), rnd(-14, 14), rnd(-46, -14), rnd(1.6, 3.2), rnd(3, 7), Math.random() < .7 ? [2.2, 1.4, .5] : [1.2, 2, .8], { tw: 1 }); } }
-    for (const b of $('lpins').children) { const [x, y] = at(b.i), Y = y * G.S; b.style.transform = `translate(${(G.W / 2 + x) * G.S}px,${Y}px)`; b.style.visibility = Y < 96 || Y > G.H * G.S + 40 ? 'hidden' : ''; }
+    for (const b of $('lpins').children) { const [x, y] = at(b.i), Y = y * G.S; b.style.transform = `translate(${(G.W / 2 + x) * G.S}px,${Y}px)`; b.style.visibility = Y < 96 + G.L.st * G.S || Y > G.H * G.S + 40 ? 'hidden' : ''; }
   }
 
   // ---------- ovládanie ----------
@@ -95,7 +95,7 @@ window.makeLane = (G, H) => {
     if (n >= 0) { const d = def(s.levels[n].id); $('lgo').innerHTML = '<b></b><i></i>'; $('lgo').children[0].textContent = d.name; $('lgo').children[1].textContent = d.goal; } else { $('lgo').innerHTML = '<b>Back to town</b>'; }
   }
   const ctl = on => { el.classList.toggle('on', !!on); };
-  const bub = (id, t, i) => { const [x, y] = at(i); const up = y * G.S - (i === ln.now && el.classList.contains('on') ? 118 : 150 * geo().k * G.S); return H.F.bubble(id, nm(t), x, (up < 158 ? y * G.S + 92 : up) / G.S); };
+  const bub = (id, t, i) => { const [x, y] = at(i); const up = y * G.S - (i === ln.now && el.classList.contains('on') ? 118 : 150 * geo().k * G.S); return H.F.bubble(id, nm(t), x, (up < 158 + G.L.st * G.S ? y * G.S + 92 : up) / G.S); };
   async function chat(l, i) { for (const [id, t] of l) { if (id === 'fibs') { pose('kind', 3); say(nm(t), 3.4); await H.beat(3.2); } else await H.beat(bub(id, t, i) + .15); } document.querySelectorAll('.mini.f').forEach(e => e.remove()); }
   function tapNode(i) {
     const s = STREET[ln.k], l = s.levels[i]; if (isDone(l.id)) { const d = def(l.id), ok = Array.isArray(l.ok) ? l.ok : l.ok ? [d.by, l.ok] : DIL[ln.k]['e' + 'ab'[dil(ln.k).c || 0]][0]; return panel(l.name, d.goal, h('div', 'who', img('face_' + ok[0]), h('span', 'vow', h('q', '', nm(ok[1])))), FOLK[ok[0]] && H.F.wants(ok[0]) ? btn('cta', () => H.B.tell(who(ok[0])), `Sit down with ${who(ok[0]).name}`) : null, btn(FOLK[ok[0]] && H.F.wants(ok[0]) ? 'txt' : 'cta', () => { shut(); play(l.id); }, 'Play again')); }
@@ -119,7 +119,7 @@ window.makeLane = (G, H) => {
   async function won() {
     const d = H.cur, s = S(), n = st.stars.reduce((a, b) => a + b, 0), again = isDone(d.id), pay = (again ? 4 : 14) + n * 4 + Math.min(8, Math.max(0, st.moves)) + [0, 4, 8, 12][H.B.stage('bandstand')], was = count(d.lane); (s.done ||= {})[d.id] = Math.max(n, stars(d.id)); s.fail = 0; if (!again) H.book?.tally(); H.save(); H.F.trust(d.by, .5);
     G.to('board', 0, .7, E.in); G.to('hud', 0, .5, E.in); $('ui').classList.add('town'); G.kit(); await wait(.2); G.to('open', 0, .8); G.to('map', 1, .9); await wait(.35); await open(d.lane, { quick: 1, fresh: again ? undefined : d.i }); st.over = false; st.win = 0; H.town.full = s.end ? 1 : 0;
-    if (again) { H.B.gain(pay, 0, G.H * .5); return; } ln.busy = 1; const [x, y] = at(d.i), top = y - 60 * geo().k; Sound.inhale(.6); await Promise.all([...Array(12)].map((_, i) => new Promise(r => G.fly({ x0: rnd(-60, 60), y0: G.H - 330, x1: x + rnd(-70, 70), y1: top + rnd(-70, 50), t: -i * .05, d: rnd(.6, .8), col: hot(COL[i % 5], 1, .3), f: () => { Sound.bell(4 + i, 0, .07); r(); } }))));
+    if (again) { H.B.gain(pay, 0, G.H * .5); return; } ln.busy = 1; const [x, y] = at(d.i), top = y - 60 * geo().k; Sound.inhale(.6); await Promise.all([...Array(12)].map((_, i) => new Promise(r => G.fly({ x0: rnd(-60, 60), y0: G.L.B - 330, x1: x + rnd(-70, 70), y1: top + rnd(-70, 50), t: -i * .05, d: rnd(.6, .8), col: hot(COL[i % 5], 1, .3), f: () => { Sound.bell(4 + i, 0, .07); r(); } }))));
     ln.extra = undefined; boom(x, top, d.i === 5 ? 1.2 : .7, [COL[6], COL[1], COL[0]]); if (!G.calm) G.cam.flash = .08; Sound.star(2); Sound.town(Math.min(5, d.i)); pose('happy', 2); fox.hv = -420; const lit = lightUp(d.lane); for (let i = 0; i < 40; i++) P(i % 2 ? 'flare' : 'dot', x + rnd(-150, 150), top + rnd(-150, 120), rnd(-60, 60), rnd(-170, -30), rnd(.8, 2), i % 2 ? rnd(12, 26) : rnd(4, 9), [2.4, 1.6, .6], { tw: 1 });
     const w = $('lwon'); w.innerHTML = `<div>${[0, 1, 2].map(j => `<i class="${j < n ? 'y' : ''}"></i>`).join('')}</div><em class="lt"><i></i>+${pay}</em>`; w.classList.add('on'); for (let j = 0; j < n; j++) wait(.15 + j * .18).then(() => Sound.star(j)); await lit; H.B.gain(pay, 0, G.H * .30); if (d.i < 5) { const ok = Array.isArray(d.ok) ? d.ok : [d.by, d.ok]; const t = bub(ok[0], ok[1], d.i); await H.beat(Math.min(t, 1.1 + ok[1].length * .034)); } w.classList.remove('on'); pins(); ctl(1);
     if (was < 6 && full(d.lane)) await grand(d.lane); else { $('lgo').classList.add('off'); await beats(); const nx = STREET[d.lane].levels.findIndex(l => !isDone(l.id)); pins(); await focus(nx, .8); $('lgo').classList.remove('off'); hint(); } ln.busy = 0;
