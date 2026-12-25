@@ -111,7 +111,7 @@ window.makeStory = G => {
 
   return {
     async play() { stage0(); const o = await sea(); await glory(o); await eyes(); await first(); await trust(); await big(); await promise(); await secret(); level(); },
-    skip() { const f = $('fade'); f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
+    skip() { const f = $('fade'); if (f.classList.contains('on')) return; f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
     stage0, parts: { sea, glory, eyes, first, trust, big, promise, secret, level }
   };
 };

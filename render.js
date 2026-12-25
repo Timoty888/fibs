@@ -70,7 +70,7 @@ vec4 town(vec2 w,out vec3 lit){ vec2 t=vec2(tx(w.x),(w.y-R.y)/R.w); lit=vec3(0.)
  float tw=.72+.56*sin(time*2.6+h1(floor(t*vec2(210.,88.)))*6.283);
  lit=(a.r*m.r*vec3(1.95,1.02,.34)+a.g*m.g*vec3(1.5,.98,.50))*tint+a.b*m.b*mix(vec3(.45,1.15,.40),vec3(1.5,1.35,.62),smoothstep(.25,.7,a.b))*mix(1.,tw,smoothstep(.25,.7,a.b));
  vec3 lb=p22(texture(LB,t).rgb); vec2 wq=(t-WH.xy)/WH.zw; float wr=length(wq); float iw=1.-smoothstep(1.13,1.24,wr); vec2 cq=(t-CK.xy)/CK.zw; float ck=1.-smoothstep(1.,1.5,length(cq)); float an=atan(wq.y,wq.x); float ch=.55+1.15*pow(.5+.5*sin(an*4.-time*2.4+wr*3.),3.);
- lit+=lb*1.35*(iw*wheel*ch+ck*clock*1.05+(1.-iw)*(1.-ck)*m.g*tw);
+ lit+=lb*1.35*(iw*wheel*ch+ck*clock*.66+(1.-iw)*(1.-ck)*m.g*mix(tw,1.,(1.-smoothstep(.040,.050,abs(t.x-CK.x)))*step(CK.y,t.y)));
  return vec4(c*.92*b.a,b.a); }
 vec3 scene(vec2 w){ vec3 l; vec4 t=town(w,l); vec3 c=t.a<.996?sky(w):vec3(0.); return c*(1.-t.a)+t.rgb+l*(1.12+.30*win); }
 void main(){ vec2 w=vec2((uv.x-.5)*V.x,(1.-uv.y)*V.y); vec3 c;

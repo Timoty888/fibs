@@ -15,7 +15,9 @@ window.makeNext = (G, H) => {
   const spot = q => () => [spotX(q), spotY(q) - 14];
   function main() {
     const s = S(), n = H.person(), k = H.street(); if (n && n.who < 3) { const id = H.PEOPLE[n.who].id, q = H.place(n.who); return { kind: 'person', id, face: id, u: q.u, at: spot(q), cta: `Visit ${short(id)}`, ...WANT[id] }; }
-    const p = s.lv && !B.total() && !s.nb ? B.firstPlot() : null; if (p) return { kind: 'build', id: p.id, p, face: 'fibs', u: p.u, ic: HAMMER, at: spot(p), title: SEAT[p.id], why: `Three neighbours have an idea. You have ${Math.round(s.light)} light.`, get: ['Something new in town', 'It helps you play'], cta: 'Build there' };
+    const b = H.homes.due(); if (b) return H.homes.step(b);
+    // stavba na námestí hneď na začiatku, ďalšia vždy po dokončenej uličke; kto ju odloží, toho už karta nenaháňa
+    const nb = Math.min(3, 1 + ['bak', 'clk', 'sea'].filter(q => lane.count(q) > 5).length), p = s.lv && (s.nb || 0) < nb && B.spots().filter(o => o.a).length < nb ? B.firstPlot() : null; if (p) return { kind: 'build', nb, id: p.id, p, face: 'fibs', u: p.u, ic: HAMMER, at: spot(p), title: SEAT[p.id], why: `Three neighbours have an idea. You have ${Math.round(s.light)} light.`, get: ['Something new in town', 'It helps you play'], cta: 'Build there' };
     if (k) return street(k);
     if (n) { const q = H.place(3); return { kind: 'fibs', id: 'fibs', face: 'fibs', u: q.u, at: spot(q), cta: 'Hear the dare', ...WANT.fibs }; }
     const a = F.shift(H.night().job, s.night), by = a.say[0], q = F.met(by) && by !== 'fibs' ? F.at(by) : null; return { kind: 'night', id: s.night, face: by, u: q ? q[2] : .5, at: q ? () => { const [x, y] = F.at(by); return [x, y + 82 / G.S]; } : null, title: `Night shift ${s.night + 1}`, why: a.why, get: ['Light to build with'], cta: 'Help out' };
@@ -25,10 +27,11 @@ window.makeNext = (G, H) => {
   function card(e, d, b) { b.textContent = d.cta; const p = h('div', 'np' + (d.item ? ' it' : ''), img(d.item || 'face_' + d.face)); if (d.item) p.append(img('face_' + d.face)); e.replaceChildren(p, h('div', 'nt', h('b', '', d.title), h('span', '', d.why)), h('div', 'nb', h('div', 'ng', h('small', '', d.head || 'You get'), ...d.get.map(t => h('i', '', t))), b)); }
 
   // ---------- drobnosti: vedľa hlavného kroku najviac jedna, za návštevu najviac dve, z toho najviac jedna nová ----------
-  const HELLO = { wish: 'A wish came true. Go and see the face.', talk: 'Somebody wants to sit with you. No bread, no clocks. Just talk.', mend: 'That one is dark because of you. You can still mend it.', plot: 'There is room for something new. And you have the light.', up: 'Light makes things grow. Even that.', ripe: 'Somebody kept a small promise there. It left you light. Tap it.', bottle: "Something is floating in the water. It isn't mine. Probably.", book: 'You have a book now. It remembers every promise. I would rather it did not.' };
+  const HELLO = { site: 'That wall is still up. I only leaned on it once.', wish: 'A wish came true. Go and see the face.', talk: 'Somebody wants to sit with you. No bread, no clocks. Just talk.', mend: 'That one is dark because of you. You can still mend it.', plot: 'There is room for something new. And you have the light.', up: 'Light makes things grow. Even that.', ripe: 'Somebody kept a small promise there. It left you light. Tap it.', bottle: "Something is floating in the water. It isn't mine. Probably.", book: 'You have a book now. It remembers every promise. I would rather it did not.' };
   let v = {}, now = null, side = null, look = 0, acc = 0;
   function all() {
     const s = S(), l = [], add = (k, id, o) => l.push({ k, id, key: k + ':' + id, ...o }), who = id => H.PEOPLE.findIndex(p => p.id === id), head = id => () => { const [x, y] = F.at(id); return [x, y + 82 / G.S]; };
+    for (const k of H.homes.KS) if (!H.homes.of(k) && H.homes.wins() >= SITES[k].from && now?.site !== k) { const d = H.homes.step(k), p = s.part?.[k]; add('site', k, { face: d.face, t: p ? 'Keep building' : d.title, u: d.u, at: d.at, f: () => H.build(k) }); } // odložená stavba počká ako drobnosť vedľa hlavného kroku
     for (const id of WHO) if (B.wish(id)?.done) add('wish', id, { face: id, t: `${short(id)}'s wish came true`, u: F.at(id)[2], at: head(id), f: () => B.person(who(id)) });
     for (const id of [...WHO, ...MORE]) if (F.wants(id)) add('talk', id, { face: id, t: `${short(id)} wants to talk`, u: F.at(id)[2], at: head(id), f: () => B.tell(lane.who(id)) });
     for (const id of WHO) if (s.word[id] === -1) add('mend', id, { face: id, t: `Make it right with ${short(id)}`, u: F.at(id)[2], at: head(id), f: () => B.person(who(id)) });
@@ -50,12 +53,13 @@ window.makeNext = (G, H) => {
   function tags() {
     const s = S(), l = []; H.PEOPLE.forEach((p, i) => { if (i < s.lv && p.id !== now.id && side?.id !== p.id) l.push(el('tag', p.name, short(p.id), () => B.person(i), spot(H.place(i)))); });
     for (const o of B.spots()) if (s.lv >= o.p.at && side?.id !== o.p.id && now.id !== o.p.id) l.push(el('tag', o.p.name, o.a ? B.KIND[o.a.k].name : 'Empty for now', () => B.plot(o.p), () => { const g = B.geo(o.p); return [g.x, g.y - (o.a ? B.KIND[o.a.k].h[o.a.s - 1] * g.hu / o.p.up : 30)]; }));
+    for (const o of H.homes.tags()) l.push(el('tag', o.name, o.name, () => H.visit(o.k), o.at));
     ['bak', 'clk', 'sea'].forEach((k, i) => { if (s.lv <= i || now.k === k) return; const c = lane.count(k); l.push(el('tag', lane.STREET[k].name, lane.STREET[k].name + (c < 6 ? ` ${c}/6` : ''), () => H.leaveTo(k), () => [spotX(lane.STREET[k].pin), spotY(lane.STREET[k].pin) + 26])); }); return l;
   }
   function pins() {
     now = main(); const was = side; side = pick(); const l = []; if (now.at) l.push(el('pin now' + (now.ic ? ' plot' : ''), now.title, now.ic ? `<u>${now.ic}</u>` : `<img src="assets/face_${now.face}.webp" alt=""><u>!</u>`, () => H.go(), now.at));
     if (side && side.at) { const o = side, b = el('sd' + (o.key === was?.key ? '' : ' in'), o.t, `${o.face ? `<img src="assets/face_${o.face}.webp" alt="">` : `<i class="${o.gem ? 'gm' : ''}">${o.ic || ''}</i>`}<span></span>`, () => open(o), o.at); b.lastChild.textContent = o.t; l.push(b); }
-    l.push(...tags()); $('pins').replaceChildren(...l); card($('next'), now, $('go')); $('pill').innerHTML = `<b>${S().done ? book.title().name : 'Truehaven'}</b>${B.pillHtml()}`; const s = S(); $('book').hidden = !s.met?.book; $('book').classList.toggle('new', side?.k === 'book'); $('bookt').textContent = side?.k === 'book' ? side.t : '';
+    l.push(...tags()); $('pins').replaceChildren(...l); card($('next'), now, $('go')); $('pill').innerHTML = `<b>${S().done ? book.title().name : 'Truehaven'}</b>${B.pillHtml()}${H.wick.pill()}`; const s = S(); $('book').hidden = !s.met?.book; $('book').classList.toggle('new', side?.k === 'book'); $('bookt').textContent = side?.k === 'book' ? side.t : '';
     if (side?.fresh) { side.fresh = 0; hello(side); } tick(0);
   }
   const open = async o => { if (o.u !== undefined) { const b = G.L.b.m; H.to('cu', clamp(o.u, .5 - b, .5 + b), .5); } o.f(); };

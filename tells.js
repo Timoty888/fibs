@@ -52,7 +52,7 @@ window.makeTells = G => {
   }
   async function settle(q, trust) {
     const right = trust !== q.lie, f = mem(), saw = SIG.filter(k => q.sig[k]), free = !!st.tut; fibs.ask = null; hold = 1; $('ask').hidden = true; $('say').classList.remove('on'); st.busy = true; Sound.start(); fibs.cool = 4; fibs.sulk = 0; let spot = null, late = null;
-    if (!free) { f.n++; if (right) f.ok++; f.log.push({ t: q.t, s: saw, l: +q.lie, r: +right }); } if (q.lie && right) { fibs.caught++; G.count('catch'); if (!free && saw.includes(f.k) && ++f.c > 2) { late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14);
+    if (!free) { f.n++; if (right) f.ok++; if (q.lie) S().lies = (S().lies || 0) + 1; f.log.push({ t: q.t, s: saw, l: +q.lie, r: +right }); } if (q.lie && right) { fibs.caught++; G.count('catch'); if (!free && saw.includes(f.k) && ++f.c > 2) { late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14);
     const i = q.t !== 'pair' ? 0 : trust ? q.side : 1 - q.side, m = items[i], sp = m.inn, mine = q.t === 'warn' ? !trust : trust; /* mine = otváraš ju ty */ const note = (q.lie ? 'She lied' : 'She told the truth') + (saw.length ? ': ' + saw.map(k => SAW[k]).join(', ') : ': she never moved') + '.';
     pose(right ? 'tense' : 'l_ur', 3); await open(m);
     if (right) {
@@ -86,5 +86,6 @@ window.makeTells = G => {
 
   // ---------- zápisky: len to, čo bolo vidieť; záver si musí spraviť hráč ----------
   const notes = () => { const f = S().fib; return !f?.log.length ? null : { ok: f.ok, n: f.n, rows: f.log.slice().reverse().map(e => e.x ? { x: `She caught you watching ${HER[e.x]}. She stopped.` } : { lie: e.l, right: e.r, t: e.s.length ? e.s.map(k => SAW[k]).join(', ') : 'nothing moved' }) }; };
-  return { ask, answer, tap, leave, tick, under, draw, reset, ready, notes, mem, SIG, get lean() { return lean; }, get used() { return used; }, get items() { return items; } };
+  const mark = (t, sig, lie, right) => { const f = mem(), saw = SIG.filter(k => sig[k]); f.n++; if (right) f.ok++; if (lie) S().lies = (S().lies || 0) + 1; f.log.push({ t, s: saw, l: +lie, r: +right }); if (lie && right) { fibs.caught++; G.count('catch'); if (saw.includes(f.k) && ++f.c > 2) { const late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14); }; // zápis tvrdenia zo staveniska
+  return { signs, mark, ask, answer, tap, leave, tick, under, draw, reset, ready, notes, mem, SIG, get lean() { return lean; }, get used() { return used; }, get items() { return items; } };
 };
