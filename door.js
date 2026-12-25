@@ -63,7 +63,7 @@
     try { r = await sw.register('sw.js'); use(r.waiting); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); if (had) await r.update(); } catch (e) {}
     document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (Date.now() - away > 60000) back = Date.now(); use(r?.waiting); if (Date.now() - asked > 300000) { asked = Date.now(); r?.update().catch(() => {}); } });
   });
-  // displej nezhasne, kým hráč premýšľa; v pozadí hra stíchne
+  // displej nezhasne, kým hráč premýšľa
   let lock = null; const awake = async () => { if (!app || document.hidden || lock) return; try { lock = await nav.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch (e) {} };
-  addEventListener('pointerup', awake); document.addEventListener('visibilitychange', () => { const c = Sound.ctx; if (document.hidden) c?.suspend?.().catch?.(() => {}); else { Sound.wakeUp(); awake(); } });
+  addEventListener('pointerup', awake); document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });
 })();

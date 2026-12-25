@@ -1,11 +1,18 @@
 // Zvuk je celý syntetizovaný. Všetky tóny sú z jednej päťtónovej stupnice, takže ladia s hudbou aj medzi sebou.
 const Sound = {
-  on: true, ctx: null, energy: 0,
+  on: true, ctx: null, energy: 0, watch: 0, stuck: 0,
   scale: [0, 2, 4, 7, 9], note(i) { const o = Math.floor(i / 5); return 293.66 * 2 ** ((this.scale[((i % 5) + 5) % 5] + 12 * o) / 12); },
   // iPhone pustí zvuk až po zdvihnutí prsta a po návrate do prehliadača ho treba zobudiť
-  wakeUp() { const c = this.ctx; if (c && c.state !== 'running') c.resume().catch(() => {}); },
+  // a niekedy zvuk po návrate tvrdí, že beží, ale čas v ňom stojí: najprv ho skús uspať a zobudiť, potom ho postav nanovo
+  wakeUp() {
+    const c = this.ctx; if (!c) return; if (c.state !== 'running') c.resume().catch(() => {}); if (this.watch || this.stuck > 4) return; const t = c.currentTime;
+    this.watch = setTimeout(() => { this.watch = 0; if (this.ctx !== c || document.hidden) return; if (c.currentTime > t) { this.stuck = 0; return; } this.stuck++; if (this.stuck < 2) c.suspend().then(() => c.resume()).catch(() => {}); else this.renew(); }, 600);
+  },
+  renew() { const c = this.ctx; if (!c) return; clearInterval(this.timer); clearTimeout(this.watch); this.watch = 0; this.ctx = null; try { c.close().catch(() => {}); } catch (e) {} this.start(); },
+  // v tichom režime iPhone stránku stíši, kým nepovie, že zvuk k nej patrí (od iOS 17); keď hráč zvuk vypne, pustí jeho vlastnú hudbu
+  route() { try { if (navigator.audioSession) navigator.audioSession.type = this.on ? 'playback' : 'ambient'; } catch (e) {} },
   start() {
-    if (this.ctx) { this.wakeUp(); return; }
+    if (this.ctx) { this.wakeUp(); return; } this.route();
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; let c; try { c = this.ctx = new AC(); } catch (e) { return; }
     c.resume?.().catch?.(() => {});
     const m = this.master = c.createGain(); m.gain.value = this.on ? .8 : 0; const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; m.connect(cp); const mk = c.createGain(); mk.gain.value = 1.7; cp.connect(mk); mk.connect(c.destination);
@@ -15,7 +22,7 @@ const Sound = {
     const nb = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     this.next = c.currentTime + .2; this.step = 0; this.timer = setInterval(() => this.music(), 90);
   },
-  toggle() { this.on = !this.on; if (this.master) this.master.gain.setTargetAtTime(this.on ? .8 : 0, this.ctx.currentTime, .05); return this.on; },
+  toggle() { this.on = !this.on; this.route(); if (this.on) { this.stuck = 0; this.renew(); this.bell(4, .05, .2); this.bell(7, .17, .2); } if (this.master) this.master.gain.setTargetAtTime(this.on ? .8 : 0, this.ctx.currentTime, .05); return this.on; },
   out(g, pan = 0, wet = .4) { const c = this.ctx, p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(this.dry); const w = c.createGain(); w.gain.value = wet; p.connect(w); w.connect(this.wet); },
   tone(f, t, len, vol, o = {}) { const c = this.ctx; if (!c) return; t = Math.max(0, t) + c.currentTime; const g = c.createGain(), s = c.createOscillator(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || len)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (o.att || .003)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(g); this.out(o.lp ? this.filt(g, 'lowpass', o.lp) : g, o.pan, o.wet); s.start(t); s.stop(t + len + .02); },
   filt(n, type, f, q = .7) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; n.connect(b); return b; },
@@ -63,3 +70,5 @@ const Sound = {
     }
   }
 };
+// v pozadí hra stíchne, po návrate sa zobudí
+document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.ctx?.suspend?.().catch?.(() => {}); else { Sound.stuck = 0; Sound.wakeUp(); } });
