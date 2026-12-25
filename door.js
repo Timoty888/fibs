@@ -55,7 +55,14 @@
   };
 
   // súbory hry ostanú v telefóne, takže beží aj bez internetu; nová verzia sa použije pri ďalšom spustení
-  if ('serviceWorker' in nav && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', () => nav.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in nav && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', async () => {
+    // Stiahnutá nová verzia sa použije hneď, keď hráč stojí na úvodnej obrazovke alebo sa vráti do mesta po prestávke. Uprostred levelu nikdy.
+    const sw = nav.serviceWorker, had = !!sw.controller, on = (id, c) => $(id).classList.contains(c), start = () => on('tap', 'on') || on('door', 'on'), town = () => on('ui', 'town') && !on('ui', 'film') && !on('sheet', 'on'); let gone = 0, back = 0, away = 0, asked = Date.now(), r = null;
+    const free = () => start() || (Date.now() - back < 4000 && town()), use = w => { if (w && had && free()) w.postMessage('now'); }, see = w => w?.addEventListener('statechange', () => { if (w.state === 'installed') use(w); });
+    sw.addEventListener('controllerchange', () => { if (had && !gone && free()) { gone = 1; location.reload(); } });
+    try { r = await sw.register('sw.js'); use(r.waiting); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); if (had) await r.update(); } catch (e) {}
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (Date.now() - away > 60000) back = Date.now(); use(r?.waiting); if (Date.now() - asked > 300000) { asked = Date.now(); r?.update().catch(() => {}); } });
+  });
   // displej nezhasne, kým hráč premýšľa; v pozadí hra stíchne
   let lock = null; const awake = async () => { if (!app || document.hidden || lock) return; try { lock = await nav.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch (e) {} };
   addEventListener('pointerup', awake); document.addEventListener('visibilitychange', () => { const c = Sound.ctx; if (document.hidden) c?.suspend?.().catch?.(() => {}); else { Sound.wakeUp(); awake(); } });
