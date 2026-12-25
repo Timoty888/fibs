@@ -88,8 +88,8 @@ window.makeStory = G => {
   // ---------- 5. verí jej, či nie ----------
   async function trust() {
     const ask = async o => { for (let i = 0; i < 40 && G.marbles.some(m => m.fall); i++) await wait(.05); st.tut = () => {}; st.busy = false; const done = new Promise(r => { st.answered = r; }); askFibs(o); const r = await done; st.busy = true; st.queue = null; return r; };
-    fibs.cool = 0; pose('l_ul', 1.6); await wait(.4); say('I can see what falls next.', 2.6); await wait(2.0); await ask({ lie: false, n: 4, sig: {} }); await wait(2.6);
-    say('One more. For free.', 2); pose('l_r', 1); await wait(1.7); fibs.cool = 0; const r = await ask({ lie: true, n: 5, sig: { pause: 1, gaze: 1, blink: 1, twitch: 1, sugar: 1 } }); await wait(3.0); pose('kind', 2); say(r.trust ? 'I lie sometimes. Watch my ears.' : 'So you watch my ears. Noted.', 2.8); await wait(2.2); fibs.cool = 0; fibs.sulk = 0;
+    const none = {}, all = { ear: 1, gaze: 1, blink: 1, tilt: 1, sweet: 1 }; fibs.cool = 0; pose('l_ul', 1.6); await wait(.4); say('I hide things in marbles.', 2.6); await wait(2.1); await ask({ t: 'gift', lie: false, sig: none, at: [3, 3] }); await wait(1.5);
+    say("You can't see in. You can see me.", 2.8); pose('l_r', 1); await wait(2.4); fibs.cool = 0; const r = await ask({ t: 'gift', lie: true, sig: all }); await wait(1.4); pose('kind', 2); say(r.trust ? 'I lie sometimes. Watch my ears.' : 'So you watch my ears. Noted.', 2.8); await wait(2.4); fibs.cool = 0; fibs.sulk = 0;
   }
   // ---------- 6. veľká guľa a celé nábrežie ----------
   async function big() {

@@ -25,7 +25,7 @@ window.makeBook = (G, H) => {
 
   // ---------- strany ----------
   const when = e => e.d ? new Date(e.d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + new Date(e.d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Before the book';
-  const tabs = i => h('div', 'tabs', ...['Promises', 'People', 'That night'].map((t, j) => btn(j === i ? 'on' : '', () => { if (j !== i) open(j); }, t)));
+  const tabs = i => h('div', 'tabs', ...['Promises', 'People', 'That night', ...(H.fibNotes?.() ? ['Fibs'] : [])].map((t, j) => btn(j === i ? 'on' : '', () => { if (j !== i) open(j); }, t)));
   function promises() {
     const l = all(), q = sum(), by = new Map(); for (const e of l) { const k = e.k === 'n' ? 'n' + e.i : e.k; if (!by.has(k)) by.set(k, []); by.get(k).push(e); } const rows = [...by.values()].reverse().map(g => { const a = about(g[0]), last = g.at(-1).e; return h('li', last === 'broke' ? 'shut' : GOOD[last] ? 'lit' : '', img('face_' + a.who, short(a.who)), h('div', '', h('span', 'vow', a.kind === undefined ? null : gem(a.kind), h('q', '', a.vow)), h('div', 'beads', ...g.map(e => h('small', 'e ' + e.e, h('i'), `${EV[e.e]}. `, h('em', '', when(e))))))); });
     panel(`${H.lane.name()}'s book`, rows.length ? `${q.kept} kept${q.mended ? `, ${q.mended} mended` : ''}${q.broke ? `, ${q.broke} broken` : ''}. Nothing is ever erased.` : 'Every promise you give is written here.', tabs(0), rows.length ? h('ul', 'saw proms', ...rows) : h('p', 'fx', 'Empty. For now.'), q.glow ? h('p', 'fx', `${q.glow} ${q.glow > 1 ? 'lanterns hang' : 'lantern hangs'} over the town. One for each kept word.`) : null);
@@ -34,7 +34,10 @@ window.makeBook = (G, H) => {
     const F = H.F, ids = ['mabel', 'wren', 'barn', 'otto', 'moss', 'juno', 'fibs'].filter(F.met); panel('People', 'What you do changes how they are with you.', tabs(1), h('ul', 'saw ppl', ...ids.map(id => { const w = F.wants(id), b = btn('', () => { if (w) return H.B.tell(H.lane.who(id)); const i = H.PEOPLE.findIndex(p => p.id === id); if (i >= 0) { close(); if (H.m.on) H.B.person(i); else open(1); } }, img('face_' + id, short(id)), h('div', '', h('b', '', short(id)), h('small', '', F.LEVEL[id][F.stepOf(id)])), w ? h('u', '', '…') : h('span', 'pips', ...[1, 2, 3].map(k => h('i', k <= F.stepOf(id) ? 'y' : '')))); return h('li', '', b); })));
   }
   const letter = () => S().letter === undefined ? null : S().letter ? h('div', '', h('p', 'q', 'The letter with your name'), h('blockquote', '', H.lane.LETTER)) : btn('cta', () => { close(); H.lane.readLetter(); }, 'Open the letter with your name');
-  const open = (i = 0) => [promises, people, () => H.B.dark(tabs(2), letter())][i]();
+  const open = (i = 0) => [promises, people, () => H.B.dark(tabs(2), letter()), fox][i]();
+  function fox() { // zápisky o Fibs: čo robila a či klamala; z čoho sa prezradí, si musí všimnúť hráč
+    const n = H.fibNotes(); if (!n) return open(0); panel('Notes on Fibs', `You read her right ${n.ok} of ${n.n} times. One of her habits gives her away.`, tabs(3), h('ul', 'saw notes', ...n.rows.map(r => r.x ? h('li', 'chg', h('span', '', r.x)) : h('li', r.lie ? 'lie' : 'tru', h('b', '', r.lie ? 'Lie' : 'Truth'), h('i', r.right ? 'y' : '', r.right ? 'you knew' : 'she got you'), h('span', '', r.t[0].toUpperCase() + r.t.slice(1) + '.')))));
+  }
 
   // ---------- spomienky: najviac jedna naraz, najskôr po piatich leveloch, tá istá nikdy dvakrát ----------
   const REC = {
