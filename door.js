@@ -1,0 +1,62 @@
+// Dvere do hry na vlastnej adrese. V prehliadači ukážu rozsvietené mesto a poradia, ako si hru pridať na plochu.
+// Keď je hra spustená z ikony, dvere sa neukážu vôbec.
+(() => {
+  const nav = navigator, ua = nav.userAgent, $ = id => document.getElementById(id);
+  const app = nav.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1), android = /Android/.test(ua);
+  const inside = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|TikTok|musical_ly|Line\//.test(ua) || (ios && !/Safari\//.test(ua)); // prehliadač vnútri inej apky nevie pridať ikonu
+  if (app) document.documentElement.classList.add('app');
+
+  // názvy tlačidiel sú v jazyku telefónu, presne ako ich píše Apple
+  const L = {
+    en: { sub: 'Free. Straight on your home screen.', share: ['Tap <b>Share</b>', 'Can’t see it? Tap ••• next to the address first.'], add: ['Choose <b>Add to Home Screen</b>', 'It is a little further down the list.'], ok: ['Tap <b>Add</b>', 'Then open the game from its icon.'], menu: ['Tap <b>⋮</b> at the top', 'That is the menu of your browser.'], inst: ['Choose <b>Add to Home screen</b>', 'Some phones say Install app.'], out: ['Open this page in <b>Safari</b>', 'This window can’t add icons. Copy the link and paste it there.'], outA: ['Open this page in <b>Chrome</b>', 'This window can’t add icons. Copy the link and paste it there.'], copy: 'Copy the link', copied: 'Copied!', install: 'Install the game', here: 'Play here for now', scan: ['Play it on your phone', 'Point your phone’s camera at the code.'], play: 'Play on this computer' },
+    sk: { sub: 'Zadarmo a rovno na tvojej ploche.', share: ['Ťukni na <b>Zdieľať</b>', 'Nevidíš ho? Najprv ťukni na ••• vedľa adresy.'], add: ['Vyber <b>Pridať na plochu</b>', 'Je o kúsok nižšie v zozname.'], ok: ['Ťukni na <b>Pridať</b>', 'Hru potom spúšťaj z jej ikony.'], menu: ['Ťukni hore na <b>⋮</b>', 'To je ponuka tvojho prehliadača.'], inst: ['Vyber <b>Pridať na plochu</b>', 'Niekde je tam Inštalovať aplikáciu.'], out: ['Otvor túto stránku v <b>Safari</b>', 'Toto okno nevie pridať ikonu. Skopíruj odkaz a vlož ho tam.'], outA: ['Otvor túto stránku v <b>Chrome</b>', 'Toto okno nevie pridať ikonu. Skopíruj odkaz a vlož ho tam.'], copy: 'Skopírovať odkaz', copied: 'Skopírované!', install: 'Nainštalovať hru', here: 'Zatiaľ hrať tu', scan: ['Zahraj si ju v mobile', 'Namier na kód fotoaparát telefónu.'], play: 'Hrať v počítači' },
+    cs: { sub: 'Zdarma a rovnou na tvé ploše.', share: ['Klepni na <b>Sdílet</b>', 'Nevidíš ho? Nejdřív klepni na ••• vedle adresy.'], add: ['Vyber <b>Přidat na plochu</b>', 'Je o kousek níž v seznamu.'], ok: ['Klepni na <b>Přidat</b>', 'Hru pak spouštěj z její ikony.'], menu: ['Klepni nahoře na <b>⋮</b>', 'To je nabídka tvého prohlížeče.'], inst: ['Vyber <b>Přidat na plochu</b>', 'Někde je tam Instalovat aplikaci.'], out: ['Otevři tuto stránku v <b>Safari</b>', 'Toto okno neumí přidat ikonu. Zkopíruj odkaz a vlož ho tam.'], outA: ['Otevři tuto stránku v <b>Chrome</b>', 'Toto okno neumí přidat ikonu. Zkopíruj odkaz a vlož ho tam.'], copy: 'Zkopírovat odkaz', copied: 'Zkopírováno!', install: 'Nainstalovat hru', here: 'Zatím hrát tady', scan: ['Zahraj si ji v mobilu', 'Namiř na kód fotoaparát telefonu.'], play: 'Hrát v počítači' }
+  }, lang = (nav.language || 'en').slice(0, 2), T = L[lang] || L.en;
+  const I = {
+    share: '<svg viewBox="0 0 24 24"><path d="M12 14.500V3.500M8.300 7 12 3.300 15.700 7M8 10.500H6.500a1.500 1.500 0 0 0-1.500 1.500v7a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500H16"/></svg>',
+    add: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.200"/><path d="M12 8.300v7.400M8.300 12h7.400"/></svg>',
+    ok: '<svg viewBox="0 0 24 24"><path d="m5.500 12.700 4.200 4.200 8.800-9.600"/></svg>',
+    menu: '<svg viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.400"/></svg>',
+    out: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m15.700 8.300-2.300 5.100-5.100 2.300 2.300-5.100z"/></svg>'
+  };
+  const step = (ic, t, i) => `<li style="--i:${i}"><i class="b${i}">${I[ic]}</i><span>${t[0]}<small>${t[1]}</small></span></li>`;
+
+  // zdržanlivý klik na ikonu Androidu: prehliadač dovolí inštaláciu jedným tlačidlom
+  let offer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; paint(); });
+  let paint = () => {};
+
+  // obrázok, ktorý iPhone ukáže hneď po ťuknutí na ikonu, kým sa hra nenačíta
+  function splash(im) { try { const d = devicePixelRatio || 1, w = Math.min(screen.width, screen.height) * d, h = Math.max(screen.width, screen.height) * d, c = document.createElement('canvas'), g = c.getContext('2d'), s = w * .34, x = (w - s) / 2, y = (h - s) / 2 - h * .03; c.width = w; c.height = h; g.fillStyle = '#06041a'; g.fillRect(0, 0, w, h); const q = g.createRadialGradient(w / 2, y + s / 2, 0, w / 2, y + s / 2, w * .62); q.addColorStop(0, 'rgba(150,70,240,.42)'); q.addColorStop(1, 'rgba(6,4,26,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.beginPath(); g.roundRect(x, y, s, s, s * .225); g.clip(); g.drawImage(im, x, y, s, s); const l = document.createElement('link'); l.rel = 'apple-touch-startup-image'; l.media = '(orientation: portrait)'; l.href = c.toDataURL('image/png'); document.head.append(l); } catch (e) {} }
+
+  window.fpDoor = (G, start, seen) => {
+    if (app) { if (!seen) return false; start(); return true; } // z ikony: kto už hral, je hneď v meste
+    if (sessionStorage.getItem('fp_in')) return false;
+    const { sc, SPOTS, town } = G, d = $('door'), phone = ios || android; G.story.stage0(); $('ui').classList.add('atdoor');
+    const lit = () => { for (const q of [...SPOTS, ...town.lamps]) { q.on = q.res = 1; q.t = 2; if (q.type === 'w' && !q.who) q.who = Math.random() < .2 ? 2 : Math.random() < .75 ? 1 : 0; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); };
+    lit(); Object.assign(sc, { dim: 1, al: 1, eyes: 0, near: 0, boat: 1, pz: 1, px: 0, py: 0 }); sc.orb = G.WIDE ? null : { boat: 1, x: 0, y: 0, r: 104, q: 1, ember: 0, dead: 0, a: 1, k: 1, ringT: 0 }; Sound.energy = .6; Sound.quiet(1, 1);
+    const im = new Image(); im.onload = () => { if (ios) splash(im); }; im.src = 'icon-512.png';
+    paint = () => {
+      let h = `<div class="top"><img src="icon-512.png" alt="" width="84" height="84"><p><b>Fibs</b><span>${T.sub}</span></p></div>`;
+      if (!phone) h += `<div class="qr"><img src="qr.svg" alt="${location.host + location.pathname}"><p><b>${T.scan[0]}</b><span>${T.scan[1]}</span></p></div><button class="cta" id="dplay">${T.play}</button>`;
+      else if (offer) h += `<button class="cta" id="dinst">${T.install}</button>`;
+      else if (inside) h += `<ol>${step('out', ios ? T.out : T.outA, 0)}</ol><button class="cta" id="dcopy">${T.copy}</button>`;
+      else if (ios) h += `<ol>${step('share', T.share, 0)}${step('add', T.add, 1)}${step('ok', T.ok, 2)}</ol>`;
+      else h += `<ol>${step('menu', T.menu, 0)}${step('add', T.inst, 1)}</ol>`;
+      if (phone) h += `<button class="plain" id="dplay">${T.here}</button>`; $('dcard').innerHTML = h;
+      $('dplay').onclick = () => { Sound.start(); try { sessionStorage.setItem('fp_in', 1); } catch (e) {} open(); };
+      if ($('dcopy')) $('dcopy').onclick = async e => { const u = location.origin + location.pathname; try { await nav.clipboard.writeText(u); } catch (x) { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } e.target.textContent = T.copied; };
+      if ($('dinst')) $('dinst').onclick = async () => { const o = offer; offer = null; o.prompt(); await o.userChoice.catch(() => {}); };
+    };
+    let on = 1; const title = () => { G.words = []; if (!on) return; const w = $('dtitle').getBoundingClientRect().width / G.S; if (G.WIDE) G.word('FIBS & PROMISES', 0, 1.12, 6, { hold: 1, free: 1, max: 2200, dom: $('dt1') }); else { G.word('FIBS &', 0, 1.24, 6, { hold: 1, free: 1, dom: $('dt1') }); G.wait(.22).then(() => on && G.word('PROMISES', 0, 1.3, 6, { hold: 1, free: 1, max: 1190, dom: $('dt2') })); } };
+    const open = () => { on = 0; const f = $('fade'); f.classList.add('on'); setTimeout(() => { d.classList.remove('on'); $('ui').classList.remove('atdoor'); G.reset(); G.words = []; start(); f.classList.remove('on'); }, 300); };
+    addEventListener('appinstalled', () => { offer = null; });
+    d.classList.toggle('desk', !phone); d.classList.add('on'); paint(); title(); (async () => { while (on) { G.firework(); await G.wait(1.1 + Math.random() * 1.6); } })(); return true;
+  };
+
+  // súbory hry ostanú v telefóne, takže beží aj bez internetu; nová verzia sa použije pri ďalšom spustení
+  if ('serviceWorker' in nav && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', () => nav.serviceWorker.register('sw.js').catch(() => {}));
+  // displej nezhasne, kým hráč premýšľa; v pozadí hra stíchne
+  let lock = null; const awake = async () => { if (!app || document.hidden || lock) return; try { lock = await nav.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch (e) {} };
+  addEventListener('pointerup', awake); document.addEventListener('visibilitychange', () => { const c = Sound.ctx; if (document.hidden) c?.suspend?.().catch?.(() => {}); else { Sound.wakeUp(); awake(); } });
+})();
