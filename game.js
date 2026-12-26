@@ -370,11 +370,11 @@ function lesson() { // každá rada zaznie len raz za celú hru
 let drag = null, idle = 0, ptr = { x: 0, y: 0, on: 0 };
 // Hrá vždy len jeden prst. Dlaň alebo palec opretý o sklo nesmie strhnúť guľu ani ukončiť ťah; kto však len leží, prepustí miesto prstu, ktorý hrá.
 const finger = (() => {
-  let id = null, x = 0, y = 0, far = 0, last = null; const busy = () => far || roll && !roll.arm || sc.hold?.on;
+  let id = null, x = 0, y = 0, far = 0, last = null; const busy = () => far || roll && !roll.arm || sc.hold?.on, miss = () => { for (const d of [world_?.m?.drag, world_?.lane?.ln?.drag]) if (d) d.far = 99; }; // odložený alebo prerušený prst v meste na nič neťukol
   return {
-    down(e) { if (id !== null && id !== e.pointerId) { if (!e.isPrimary && busy()) return; id = null; for (const d of [world_?.m?.drag, world_?.lane?.ln?.drag]) if (d) d.far = 99; /* odložený prst v meste na nič neťukol */ up(last); } id = e.pointerId; x = e.clientX; y = e.clientY; far = 0; last = evt(e); down(e); },
+    down(e) { if (id !== null && id !== e.pointerId) { if (!e.isPrimary && busy()) return; id = null; miss(); up(last); } id = e.pointerId; x = e.clientX; y = e.clientY; far = 0; last = evt(e); down(e); },
     move(e) { if (id === null ? e.pointerType !== 'mouse' : e.pointerId !== id) return; if (id !== null) { last = evt(e); if (Math.hypot(e.clientX - x, e.clientY - y) > 12) far = 1; } move(e); },
-    up(e) { if (id !== null && e.pointerId !== id) return Sound.wakeUp(); id = null; up(e); }
+    up(e) { if (id !== null && e.pointerId !== id) return Sound.wakeUp(); id = null; if (e.type === 'pointercancel') miss(); up(e); }
   };
 })();
 const cellAt = (x, y) => { const c = Math.round(x / C + (N - 1) / 2), r = Math.round((y - L.by) / C + (N - 1) / 2); return at(r, c); };
