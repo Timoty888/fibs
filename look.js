@@ -7,7 +7,7 @@ window.makeLook = (G, H) => {
   const GLASS = [
     { id: 'g0', t: 'Plain glass', say: 'Back to normal. Whatever that is.' },
     { id: 'g1', t: 'Candy glass', how: "Finish every door in Baker's Row", did: "For every door in Baker's Row.", n: () => num(H.lane.count('bak'), H.lane.STREET.bak.levels.length), from: 'Mabel dipped them. Do not lick the board.', say: 'I licked one. Worth it.' },
-    { id: 'g2', t: 'Frost glass', how: "Win all three stars behind every door in Clockmakers' Lane", did: 'For three stars behind every clock door.', n: () => three('clk'), from: 'Barnaby left the window open. For exactly one hour.', say: 'My paw stuck to one. Do not ask.' },
+    { id: 'g2', t: 'Frost glass', how: "Win all three stars behind every door in Clockmakers' Steps", did: 'For three stars behind every clock door.', n: () => three('clk'), from: 'Barnaby left the window open. For exactly one hour.', say: 'My paw stuck to one. Do not ask.' },
     { id: 'g3', t: 'Soap bubble', how: 'Win all three stars behind every door on Saltwater Steps', did: 'For three stars on all of Saltwater Steps.', n: () => three('sea'), from: 'Juno washed them. All of them. With great joy.', say: "They don't pop. I mean, they do. You know what I mean." },
     { id: 'g4', t: 'Midnight glass', how: 'Collect all seven stamps, one for each odd night', did: 'For all seven stamps, one for each odd night.', n: () => num(H.week.count(), 7), from: 'Seven nights, melted into glass.', say: 'Now you can see what I see at night. Everything.' },
     { id: 'g5', t: 'Gold leaf', how: 'Win all three stars everywhere on the white pier', did: 'For three stars everywhere on the white pier.', n: () => three('pier'), from: 'Real gold. I bit it.', say: 'Fancy. Suspiciously fancy.' },
