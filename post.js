@@ -15,7 +15,7 @@ window.makePost = (G, H) => {
     c: two(() => dil('sea'), 'A captain begged me for his own letter. I kept it from him.', 'A captain begged me for his own letter. I gave in.'),
     a: two(() => dil('bak'), "I kept a child's secret from her own mother.", "I told a mother her child's biggest secret."),
     b: two(() => dil('clk'), 'I let a man play loud music in the middle of the night.', 'I asked a lonely musician to stay quiet.'),
-    o: { v: () => { const l = H.lf.due(); return l.length ? l.at(-1) : H.lf.found().length > 1 ? '0' : undefined; }, f: v => v === '0' ? any(H.lf.found()) : '0', t: k => k === '0' ? 'I gave back every lost thing I ever found.' : `I found ${low(G.dig.IT[k].t)} on the beach. I have not told anybody.` },
+    o: { v: () => { return H.lf.found().length > 1 ? '0' : undefined; }, f: v => v === '0' ? any(H.lf.found()) : '0', t: k => k === '0' ? 'I gave back every lost thing I ever found.' : `I found ${low(G.dig.IT[k].t)} on the beach. I have not told anybody.` },
     g: { v: () => { const q = H.book.sum(); return q.kept + q.broke ? +!!q.broke : undefined; }, f: v => 1 - v, t: v => +v ? 'I broke a promise. They still remember.' : 'I have never broken a promise.', eye: () => WHO.some(k => S().word[k] === -1) },
     h: { v: () => { const f = S().fib; return f?.n > 3 ? f.n - f.ok : undefined; }, f: v => v ? any([0, v * 3 + 2]) : 7, t: v => +v ? `A fox has fooled me ${+v === 1 ? 'once' : v + ' times'}.` : 'A fox has never fooled me. Not once.' },
     i: { v: () => clean(S().site?.sea?.label) || undefined, f: v => any(SHIPS.filter(q => q !== v)), t: v => `I named a ship “${v}”.`, eye: () => 1 },
@@ -95,6 +95,6 @@ window.makePost = (G, H) => {
     for (const k of KS) { const g = S().site[k] && H.homes.geo(k); if (near(g, g?.w * .8 || 0, g?.h * 2 || 0)) { Sound.tick(0); return t(k === 'sea' ? [`${n} named that ship. Look at the name.`] : [`${n} stacked that wall. I only leaned on it once.`]); } }
     const w = SPOTS.filter(q => q.type === 'w').map(q => [q, Math.hypot(G.spotX(q) - x, G.spotY(q) - y)]).sort((a, b) => a[1] - b[1])[0]; if (w && w[1] < 70) { Sound.tick(0); return H.mini(G.spotX(w[0]), G.spotY(w[0]) - 24, w[0].on ? any([`${n}? Odd hours. Nice light.`, 'Do not ask the fox.', `We like ${n}. Most days.`, 'A visitor! Put the kettle on.', `${n} waved at us once.`, 'Is it the second one? Shh.']) : '...'); }
   }
-  const step = () => S().pc ? S().ch && (S().pc.ch || 0) < (S().ve?.t ? 3 : 2) : 1; // ponúkne sa prvý raz a potom po každej kapitole
+  const step = () => S().ch && (S().pc?.ch || 0) < (S().ve?.t ? 3 : 2); // ponúkne sa po každej dokončenej kapitole
   return { FACT, known, ok, text, deal, compose, open, read, arrive, pins, tap, paste, pack, unpack, due: () => ok() && !!step(), get guest() { return guest; }, get cur() { return cur; }, set cur(v) { cur = v; }, get card() { return card; }, guess };
 };

@@ -7,7 +7,7 @@ window.makeYear = (G, H) => {
   const { $, any, clamp, lerp, wait, tween, sc, spr, A, P, rnd, hot, pose, say, word, E, spotX, spotY, town } = G, { h, btn, img, panel, close, gem } = H.B.ui, S = () => H.S, me = () => (S().yr ||= {});
   let off = 0, busy = 0; const now = () => new Date(Date.now() + off), set = t => { off = t ? new Date(t) - Date.now() : 0; };
   const winter = () => { const m = now().getMonth(); return m === 11 || m < 2; }, season = () => { const d = now(); return d.getFullYear() + (d.getMonth() > 6 ? 1 : 0); }, MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const ready = () => S().lv > 1, clockOk = () => S().word.barn !== -1;
+  const ready = () => H.lane.count('bak') > 5, clockOk = () => S().word.barn !== -1;
   const phase = () => { if (!ready()) return ''; const d = now(), Y = d.getFullYear(), m = d.getMonth(), n = d.getDate(), y = me(); return m === 11 && n > 25 && y.off !== Y ? 'old' : m === 0 && n < 8 && y.ny !== Y ? 'new' : y.pr && !y.pr.end && y.pr.y === Y && m > (y.pr.m || 0) ? 'ask' : ''; };
 
   // ---------- zima: sneh berie pozadie samo, budovám navrchu ho treba položiť ----------

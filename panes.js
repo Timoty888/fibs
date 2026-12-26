@@ -4,7 +4,7 @@
 // S.pn = { own: [ktoré má], on: [ktoré svietia], offer: [tri na výber], w: výhry pri poslednom, n: { sklíčko: spoločné výhry }, h: { sklíčko: koľkokrát sa už predstavilo } }
 window.makePanes = (G, H) => {
   const { $, wait, any, say, pose, P, st, rnd } = G, { h, btn, img, panel } = H.B.ui, S = () => H.S;
-  const AT = [6, 11, 16, 22, 28, 34, 41, 48, 55, 63, 71, 80], ROOM = [0, 3, 6]; // po koľkých výhrach príde ďalšie; koľko ich treba na druhé a tretie okienko
+  const AT = [39, 45, 51, 58, 65, 72, 80, 88, 96, 105, 114, 124], ROOM = [0, 3, 6]; // po koľkých výhrach príde ďalšie; koľko ich treba na druhé a tretie okienko
   const ALL = [
     { t: 'Long Tail', k: 'far', c: '#3aa6ee', w: ['Long', 'Comet'], up: 'Comets fly almost twice as far', dn: 'The ball fills slower', by: 'fibs', q: 'It was on a kite. The kite does not need it. Anymore.', f: { far: 8, fill: .7 } },
     { t: 'High Noon', k: 'sun', c: '#ffa02e', w: ['Bright', 'Noon'], up: 'Suns burst a whole circle wider', dn: 'Comets fly shorter', by: 'mabel', q: 'From the old oven door. It remembers being hot.', f: { sun: .95, far: -3 } },
@@ -19,7 +19,7 @@ window.makePanes = (G, H) => {
     { t: 'Twins', k: 'meet', c: '#4a86ee', w: ['Twin', 'Stars'], up: 'Two sparkly ones merge even from two steps away', dn: 'The ball fills a little slower', by: 'mabel', q: 'They came as a pair. They hate being apart.', f: { meet: 1, fill: .85 } },
     { t: 'Rainmaker', k: 'rain', c: '#74a8c4', w: ['Rainy', 'Cloud'], up: 'Every fourth move a comet falls', dn: 'Two moves less', by: 'moss', q: 'Storm glass. It reads the rain. Sometimes it causes it.', f: { rain: 1, moves: -2 } }];
   const FIRST = [0, 1, 4, 9, 2], D = () => (S().pn ||= { own: [], on: [], w: -9, n: {}, h: {} }), has = () => !!S()?.pn?.own?.length, total = () => H.kin.total(), room = () => ROOM.filter(n => D().own.length >= n).length, left = () => D().own.length < AT.length ? Math.max(1, AT[D().own.length] - total(), 2 - (total() - D().w)) : 0;
-  const due = () => { const s = S(); if (!s?.lv || s.lv < 2 || H.post?.guest) return false; const n = s.pn?.own.length || 0, w = total(); return n < AT.length && w >= AT[n] && w - (s.pn?.w ?? -9) >= 2; };
+  const due = () => { const s = S(); if (!s?.lv || !H.pace.ok('panes')) return false; const n = s.pn?.own.length || 0, w = total(); return n < AT.length && w >= AT[n] && w - (s.pn?.w ?? -9) >= 2; };
   const pic = (i, cls = '') => { const e = h('i', 'gk ' + cls); if (i >= 0) e.style.backgroundPosition = `${i % 4 * 100 / 3}% ${(i / 4 | 0) * 50}%`; e.style.setProperty('--c', ALL[i]?.c || '#8a7ad0'); return e; };
   const name = () => { const l = D().on.map(i => ALL[i].w); return !l.length ? 'No glass, no light' : l.length < 2 ? `The ${l[0][1]} lamp` : 'The ' + [...l.slice(0, -1).map(w => w[0]), l.at(-1)[1]].join(' '); };
 

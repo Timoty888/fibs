@@ -36,7 +36,7 @@ window.makeRoof = (G, H) => {
     ['Do you like it when it rains?', 'I ordered some rain for you. It may take a while.', 'No rain for you today. I had a word with the sky.']];
 
   let open_ = 0, bell = null, rung = 0, halt = 0, ear = 0, calm = 'calm', talking = 0, T0 = 0;
-  const due = () => H.lane.count('bak') > 5 && (S().n || 0) >= Math.max(9, S().rf?.at || 0) && !S().fail && !H.post.guest && !H.dare.guest, main = () => due() && n() < 3;
+  const due = () => H.pace.ok('roof') && (S().n || 0) >= (S().rf?.at || 0) && !S().fail, main = () => due() && !n();
   const face = p => { if (sc.pose !== p) setPose(p); };
 
   // tvár: žmurkanie, hovoriace ústa a drobnosti, ktoré ju prezradia

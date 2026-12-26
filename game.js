@@ -360,7 +360,7 @@ function lesson() { // každá rada zaznie len raz za celú hru
   if (cat.hello() || bird.hello() || beam.hello() || dig.hello() || ship.hello() || bridge.hello() || guest.hello()) return;
   const m = marbles.find(m => special(m) && mates(m).length); if (m && !world_.told('merge')) { const q = mates(m)[0]; pose('advise', 3); say('Two sparkly ones, touching. Push them together!', 6); sc.guide = { a: m, b: q, set: [m, q], t: 0 }; return; }
   if (marbles.some(special) && steps() >= 4 && world_.S.n && !world_.told('feed')) { pose('advise', 3); return say('Roll the big ball over the sparkly one. It eats them.', 5); }
-  if (Object.values(st.kit || {}).filter(Boolean).length > 1 && st.played > 2 && !world_.told('duo')) { pose('advise', 3); return say('Two friends at once? Tap one face, then the other.', 5); }
+  if (Object.values(st.kit || {}).filter(Boolean).length > 1 && st.played > 2 && world_.S.n > 7 && !world_.told('duo')) { pose('advise', 3); return say('Two friends at once? Tap one face, then the other.', 5); }
   if (lvl.def.ice && st.played < 2 && !world_.told('ice')) say('The grey ones went cold. Pop something beside them.', 5);
 }
 

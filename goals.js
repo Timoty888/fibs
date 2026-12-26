@@ -4,7 +4,7 @@ window.makeGoals = G => {
   // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier)
   const OF = {
     oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 16',
-    b1: 'step 2,chain 5', b2: 'spark 2,cat 4', b3: 'ball 16,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
+    b1: 'step 2,chain 5', b2: 'spark 2,chain 5', b3: 'ball 16,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
     c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 16,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 7',
     h1: 'step 2,sun 1', h2: 'ball 18,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 7', h6: 'solo,comet 5',
     p1: 'step 8,sun 2', p2: 'chain 5,step 25', p3: 'left 5,ball 18', p4: 'chain 5,step 16', p5: 'step 2,big 44', p6: 'comet 4,left 7',
@@ -46,7 +46,7 @@ window.makeGoals = G => {
   function reset(d, o = {}) { list = pick(d); M = zero(); have0 = 0; pops = 0; rolled = 0; held = list.map(() => 1); hide(); if (!o.quiet) intro = 1; }
   let intro = 0, held = [];
   // po rozdaní dosky sa na chvíľu ukáže, za čo sú ďalšie dve hviezdy
-  function hello() { if (!intro || st.tut) return; intro = 0; open('hi', 6.5, rows().slice(1)); }
+  function hello() { if (!intro || st.tut) return; intro = 0; if ((G.world_?.S.n ?? 9) > 3) open('hi', 6.5, rows().slice(1)); } // v prvých leveloch má prednosť samotná úloha
   function mark() { have0 = lvl.have; pops = 0; rolled = 0; if (mode === 'hi') hideT = Math.min(hideT, G.time + .5); }
   function ev(k, n = 1) {
     if (st.tut || !lvl.def) return; if (/^k\d$/.test(k)) { M.pop[+k[1]] += n; pops += n; M.big = Math.max(M.big, pops); } else if (k === 'chain') M.chain = Math.max(M.chain, n); else if (k === 'ball') { M.ball = Math.max(M.ball, n); rolled = 1; } else if (k === 'merge' || k === 'spark') M.spark += n; else if (k === 'make') M.comet += n; else if (k === 'sun' || k === 'cat' || k === 'help') M[k] += n; else return; check();

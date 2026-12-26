@@ -189,7 +189,7 @@ window.makeTable = (G, H) => {
   }
 
   // ---------- stolík na nábreží ----------
-  const U = .846, V_ = .8845, W_ = 118, ready = () => S().lv > 3 && !H.post.guest && !H.dare.guest, spot = () => [G.spotX({ u: U }), G.spotY({ v: V_ }) - 128]; let hop = -9;
+  const U = .846, V_ = .8845, W_ = 118, ready = () => H.pace.ok('table'), spot = () => [G.spotX({ u: U }), G.spotY({ v: V_ }) - 128]; let hop = -9;
   function draw() {
     if (sc.map < .3 || !ready()) return; const { R, T: X, time } = G, x = G.spotX({ u: U }), y = G.spotY({ v: V_ }), al = clamp(sc.map * 2 - 1); if (Math.abs(x) > G.W / 2 + 160) return; if (!X.table) return void G.loadT('table', 'table.webp'); const fl = .9 + .1 * Math.sin(time * 7.3) * Math.sin(time * 3.1), q = Math.exp(-(time - hop) * 5) * Math.sin((time - hop) * 22) * .05;
     R.mode('sprite', X.fx); spr(A.shadow, x, y - 6, W_ * 1.05, 22, 0, [1, 1, 1], .75 * al); spr(A.glow, x, y - 96, 210, 170, 0, [.72 * fl * al, .42 * fl * al, .16 * al], 1, 0, 0, 1); R.mode('sprite', X.table); R.quad(x, y - W_ * .633 * .86, W_, W_ * .633, q, 0, 0, 1, 1, 1, .97, 1.02, al, 0, .3, 0, 0); R.mode('sprite', X.fx); spr(A.glow, x, y - 112, 44, 48, 0, [1.1 * fl * al, .7 * fl * al, .25 * al], 1, 0, 0, 1);

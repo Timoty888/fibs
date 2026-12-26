@@ -121,7 +121,7 @@ window.makeDare = (G, H) => {
   }
 
   // ---------- lampáše na vode: jeden za každú odohranú noc, dnešný čaká zhasnutý ----------
-  const spot = () => [spotX({ u: .545 }) + Math.sin(G.time * .37 + 2) * 12, spotY({ v: .972 }) + Math.sin(G.time * 1.2) * 5], ready = () => S().lv > 1, fr = x => x - Math.floor(x);
+  const spot = () => [spotX({ u: .545 }) + Math.sin(G.time * .37 + 2) * 12, spotY({ v: .972 }) + Math.sin(G.time * 1.2) * 5], ready = () => H.pace.ok('dare'), fr = x => x - Math.floor(x);
   function lamp(x, y, s, on, ph) {
     const { R, T, time } = G, fl = on * (.92 + .08 * Math.sin(time * 9 + ph * 3)); R.mode('sprite', T.fx); if (on > .1) { spr(A.glow, x, y, s * 3, s * 3, 0, [.62 * fl, .30 * fl, .08], 1, 0, 0, 1); spr(A.glow, x, y + s * 1.9, s * 1.4, s * 2.3, 0, [.40 * fl, .18 * fl, .05], 1, 0, 0, 1); for (let i = 0; i < 3; i++) spr(A.streak, x + Math.sin(time * 1.7 + i * 2 + ph) * s * .16, y + s * (1.25 + i * .5), s * (.8 - i * .14), s * .12, 0, [1.2 * fl, .58 * fl, .2], .5 - i * .11, 0, 0, 1); }
     const t = .34 + .74 * on; R.mode('sprite', T.lantern); spr(G.U1, x, y, s, s, Math.sin(time * 1.1 + ph) * .05, [t, t * .96, t * .94 + (1 - on) * .16], 1);

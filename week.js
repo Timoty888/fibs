@@ -1,6 +1,5 @@
 'use strict';
-// Sedem zvláštnych nocí: prvá nočná zmena každého dňa v týždni má vlastné pravidlo a vlastného človeka. Výhra dá pečiatku, celý týždeň odmenu.
-// Pečiatky neprepadávajú: kto príde o týždeň neskôr, pokračuje tam, kde prestal.
+// Sedem zvláštnych nocí: prvá nočná zmena každého dňa v týždni má vlastné pravidlo a vlastného človeka. Po výhre sa povie, čo príde zajtra; za všetkých sedem je odmena.
 window.makeWeek = (G, H) => {
   const { h } = H.B.ui, DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], COL = ['hearts', 'stars', 'clovers', 'drops', 'moons'], FULL = 70, PAY = 10;
   const SONGS = ['The moon went out for milk tonight and never said how long.', 'My hat is on the river now. It looks like it is fine.', 'Somebody left a light for me. I think I know who did.', 'We danced on Friday, very badly. Nobody will ever know. Good.'];
@@ -21,6 +20,6 @@ window.makeWeek = (G, H) => {
   // vlastná noc príde prvý raz až po obyčajnej zmene, aby bolo voči čomu ju porovnať; prehra nič nezoberie
   const ready = () => S().lv > 3 && S().night > 0 && wk().d !== day(), next = () => { const t = dow(day() + 1); return `Tomorrow: ${NIGHT[t].name}`; };
   function row(fresh = -1) { const g = wk().got, e = h('div', 'wkr', ...[1, 2, 3, 4, 5, 6, 0].map(i => h('span', (g.includes(i) || fresh === i ? 'y' : '') + (fresh === i ? ' in' : ''), DAYS[i][0]))); e.setAttribute('aria-label', `${count()} of 7 nights stamped`); return e; }
-  function won(i) { const k = wk(), had = k.got.includes(i); k.d = day(); if (!had) k.got.push(i); const e = row(i), n = k.got.length; let all = 0; if (n > 6) { all = 1; k.got = []; k.full = (k.full || 0) + 1; } return { row: e, all, pay: PAY + (all ? FULL : 0), note: all ? `The whole week! ${FULL} light for you.` : had ? `${DAYS[i]} again. ${n} of 7 stamped.` : `${DAYS[i]} is stamped. ${n} of 7.` }; }
+  function won(i) { const k = wk(), had = k.got.includes(i); k.d = day(); if (!had) k.got.push(i); const e = row(i), n = k.got.length; let all = 0; if (n > 6) { all = 1; k.got = []; k.full = (k.full || 0) + 1; } return { row: all ? e : null, all, pay: PAY + (all ? FULL : 0), note: all ? `All seven odd nights! ${FULL} light for you.` : next() + '.' }; }
   return { def, ready, won, row, next, count, get day() { return DAYS[dow(day())]; }, NIGHT };
 };

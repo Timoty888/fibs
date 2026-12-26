@@ -1,6 +1,6 @@
 'use strict';
-// Nočná loď: každý deň privezie tri bedne. Štítky na ne písala Fibs a presne toľko z nich klame, koľko je napísané hore. Hádanka má vždy práve jedno riešenie.
-// V správnej bedni je hračka na parapet; ťuknutie na ňu niečo spraví s celým mestom. Pri každej je lístok od niekoho z druhej strany vody.
+// Nočná loď: od druhého dňa hrania privezie každú noc jednu debnu. Je v nej hračka na parapet a lístok od niekoho z druhej strany vody.
+// Ťuknutie na hračku niečo spraví s celým mestom. Keď sú všetky doma, v debne je svetlo a jeden z odkazov, ktoré si navzájom odporujú.
 window.makeCrate = (G, H) => {
   const { wait, tween, clamp, lerp, E, any, say, pose, P, rnd, sc, spr, town, fox, spotX, spotY, hot } = G, { h, btn, img } = H.B.ui, A = G.A, S = () => H.S, c = () => S().cr ||= { n: 0, d: 0, got: [], ok: 0 };
   const TOYS = [
@@ -12,43 +12,20 @@ window.makeCrate = (G, H) => {
     { t: 'Box of rockets', note: 'For when you have something to celebrate. I never used mine.', say: ['What are we celebrating? Me? Good.', 'Barnaby counted them. He is still counting.', 'Again. AGAIN.'] },
     { t: 'Kaleidoscope', note: 'Same window, every night. This helps.', say: ['The whole town looks like the inside of my head.', 'Now it is Tuesday everywhere.', 'I like the purple ones. They lie the best.'] },
     { t: 'Bottled morning', note: 'I saved you a morning. I had one left.', say: ['...So that is what it looks like.', 'It is always night here. I forgot that it does not have to be.', 'Everybody looks smaller in the morning. And nicer.'] }];
-  const COL = ['red', 'blue', 'yellow'], CAP = ['Red', 'Blue', 'Yellow'], day = () => H.dare.day(), ok = () => S().lv > 2 && H.lane.count('bak') > 3 && !H.post.guest, due = () => ok() && c().d !== day(), left = () => TOYS.map((_, i) => i).filter(i => !c().got.includes(i)), prize = () => left()[0] ?? (H.look.have(H.look.of('g7')) ? -2 : -1);
+const NOTES = ['I saw two people on the quay. Or one, and her reflection.', 'He said he would write. He did. I never opened it.', 'The fox was singing that night. Nobody sings when they lie.', 'I promised my father I would stay. I am writing this from a boat.', 'The last ferry left at two. The clock says ten to.', 'If you love someone, do you keep their secret or break it?', 'I told her it was fine. It was not fine.', 'Somebody paid for my bread that winter. I never found out who.', 'She came back once. We pretended not to see her.', 'I kept every promise I ever made. I made very few.', 'Ask the fox whose scarf that is.', 'To whoever finds this: you are not late.'];
+  const day = () => H.dare.day(), ok = () => S().lv > 0 && !H.post.guest && !H.dare.guest && day() > H.pace.day0, due = () => ok() && c().d !== day(), left = () => TOYS.map((_, i) => i).filter(i => !c().got.includes(i)), prize = () => left()[0] ?? (H.look.have(H.look.of('g7')) ? -2 : -1);
 
-  // ---------- hádanka: náhodné štítky, z ktorých prejde len tá trojica, čo má jediné riešenie a aspoň jednu lákavú lož ----------
-  const seeded = s => { let a = s | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-  function tag(kind, i, j, r) { // čo je na štítku i: text a kedy je pravda (l = kde to je, v = pravdivosť štítkov)
-    const p = l => l[r() * l.length | 0];
-    return kind === 'in' ? { kind, j, x: i === j ? p(['It is in here.', 'In here. Obviously.', 'Right here. Hello.']) : p([`It is in the ${COL[j]} one.`, `The ${COL[j]} one has it.`]), f: l => l === j } : kind === 'not' ? { kind, j, x: i === j ? p(['It is not in here.', 'Not in here. Sorry.']) : p([`It is not in the ${COL[j]} one.`, `Not the ${COL[j]} one.`]), f: l => l !== j } : kind === 'near' ? { kind, x: 'It is right next to me.', f: l => Math.abs(l - i) === 1 } : kind === 'fib' ? { kind, j, x: p([`The ${COL[j]} tag is a fib.`, `Do not believe the ${COL[j]} tag.`]), f: (l, v) => !v[j] } : { kind, j, x: `The ${COL[j]} tag is true.`, f: (l, v) => !!v[j] };
-  }
-  function solve(T, fibs) { const r = []; for (let l = 0; l < 3; l++) for (let b = 0; b < 8; b++) { const v = [b & 1, b >> 1 & 1, b >> 2 & 1]; if (3 - v[0] - v[1] - v[2] === fibs && T.every((t, i) => !!t.f(l, v) === !!v[i])) r.push({ l, v }); } return r; }
-  function make(n, d) {
-    const r = seeded(d * 7349 + n * 101 + 5), tier = n < 1 ? 0 : n < 3 ? 1 : n < 7 ? 2 : 3, want = r() * 3 | 0;
-    for (let q = 0; q < 4000; q++) {
-      const fibs = tier < 2 ? 1 : r() < .5 ? 1 : 2, KIND = [['in', 'not'], ['in', 'not', 'not'], ['in', 'not', 'fib', 'near'], ['in', 'not', 'fib', 'true', 'near', 'fib']][tier];
-      const T = [0, 1, 2].map(i => { const k = KIND[r() * KIND.length | 0]; if (k === 'near') return i === 1 ? tag('not', 1, 1, r) : tag(k, i, 0, r); let j = r() * 3 | 0; if (tier < 1 && r() < .7) j = i; if (k === 'fib' || k === 'true') while (j === i) j = r() * 3 | 0; return tag(k, i, j, r); });
-      if (new Set(T.map(t => t.x)).size < 3 || T.every(t => t.kind === 'not') && tier) continue; const m = T.filter(t => t.kind === 'fib' || t.kind === 'true').length; if (m > 1 || tier === 3 && !m) continue;
-      const s = solve(T, fibs); if (s.length !== 1) continue; const { l, v } = s[0]; if (l !== want && q < 3000) continue; if (!T.some((t, i) => !v[i] && (t.kind === 'in' || t.kind === 'not' && t.j === l))) continue; return { T, fibs, l, v };
-    }
-    return { T: [tag('in', 0, 0, r), tag('not', 1, 1, r), tag('not', 2, 0, r)], fibs: 1, l: 2, v: [0, 1, 1] };
-  }
-
-  // ---------- okno s bedňami ----------
-  const rule = f => f === 1 ? h('b', '', 'Exactly one tag is a fib.') : h('b', '', 'Exactly two tags are fibs.');
+  // ---------- okno: jedna debna, jedno ťuknutie, jeden darček ----------
   function open() {
-    if (!due()) return; const k = c(), z = make(k.n, day()), first = !k.n, mark = [0, 0, 0]; let pick = -1, out = -1, busy = 0; ship.in ||= 1; Sound.wave();
-    const top = h('div', 'lfsay on', img('face_fibs', 'Fibs'), h('q', '', first ? 'I wrote the tags. One of them is a fib. Only one. I counted twice.' : any(['I wrote these with my good paw.', 'My best work. Read slowly.', 'Take your time. I did not.', 'I am very proud of one of these.', 'Go on. I will watch your face.'])));
-    const go = btn('cta', () => pick >= 0 && !busy && unpack(), 'Pick a crate'), ru = h('p', 'crr', rule(z.fibs), h('small', '', 'One crate has a present. Two have straw.')), el = z.T.map((t, i) => { const tg = btn('crt', () => { if (busy) return; mark[i] = (mark[i] + 1) % 3; tg.dataset.m = mark[i]; Sound.tick(mark[i]); }, h('q', '', t.x), h('i')), im = img(`cr_${i}`, `${CAP[i]} crate`), b = btn('crb', () => choose(i), im, h('span', '', CAP[i])); return { tg, b, im, e: h('div', 'cr1', tg, b) }; });
-    const hi = h('p', 'fx crh', 'Tap a tag to mark it true or fib.'), box = h('div', 'crs', ...el.map(o => o.e)); go.classList.add('wait'); H.B.ui.panel('The night boat', 'Three crates, once a day.', top, ru, box, hi, go); for (let i = 0; i < 3; i++) new Image().src = `assets/cr_${i}o.webp`; if (prize() >= 0) new Image().src = `assets/toy_${prize() + 1}.webp`;
-    function choose(i) { if (busy || i === out) return; pick = i; el.forEach((o, j) => o.b.classList.toggle('on', j === i)); Sound.tick(1); go.classList.remove('wait'); go.textContent = `Open the ${COL[i]} one`; }
+    if (!due()) return; const k = c(), first = !k.n, i = k.n % 3; let busy = 0; ship.in ||= 1; Sound.wave();
+    const top = h('div', 'lfsay on', img('face_fibs', 'Fibs'), h('q', '', first ? 'It came for you. I only shook it once. Twice.' : any(['Same boat. New crate. Open it, open it.', 'It rattles. I love it when they rattle.', 'I did not look inside. There is a small hole. I did not look.', 'Somebody over there likes you.', 'Quick. Before it goes home again.'])));
+    const im = img(`cr_${i}`, 'A crate'), b = btn('crb', () => unpack(), im), go = btn('cta', () => unpack(), 'Open it'); H.B.ui.panel('The night boat', 'One crate a night is yours. From across the water.', top, h('div', 'cr1', b), go); new Image().src = `assets/cr_${i}o.webp`; if (prize() >= 0) new Image().src = `assets/toy_${prize() + 1}.webp`;
     async function unpack() {
-      busy = 1; const i = pick, o = el[i], win = i === z.l; hi.style.visibility = 'hidden'; go.classList.add('off'); o.b.classList.add('shake'); for (let q = 0; q < 3; q++) wait(q * .22).then(() => Sound.clink(.4 + q * .15)); await wait(.75); o.b.classList.remove('shake'); o.im.src = `assets/cr_${i}o.webp`; o.b.classList.add('open'); Sound.land(1, 0); straw(o.b);
-      if (!win && first && out < 0) { await wait(.5); out = i; pick = -1; busy = 0; o.e.classList.add('gone'); o.b.classList.remove('on'); hi.style.visibility = ''; top.lastChild.textContent = 'Straw. Everybody gets the first one wrong. Go on. Once more.'; go.classList.remove('off'); go.classList.add('wait'); go.textContent = 'Pick again'; return; }
-      const pr = prize(); k.d = day(); k.n++; if (win) { k.ok++; if (pr >= 0) k.got.push(pr); if (pr === -1) H.look.k().got.push('g7'); } H.save(); await wait(.45); z.T.forEach((t, j) => wait(j * .2).then(() => { el[j].tg.classList.add(z.v[j] ? 'tr' : 'fb'); el[j].tg.lastChild.textContent = z.v[j] ? 'True' : 'Fib'; Sound.tick(z.v[j] ? 2 : 0); })); await wait(1.1);
-      const fb = z.T.map((t, j) => z.v[j] ? '' : COL[j]).filter(Boolean).join(' and the '); if (win) prizeOut(o, pr, fb); else { const w = el[z.l]; w.im.src = `assets/cr_${z.l}o.webp`; w.b.classList.add('open'); top.lastChild.textContent = `Straw. Very good straw. It was in the ${COL[z.l]} one.`; ru.replaceChildren(h('b', '', `The ${fb} ${z.fibs > 1 ? 'tags were fibs' : 'tag was the fib'}.`), h('small', '', pr >= 0 ? 'It goes back on the boat. It will be here again tomorrow.' : 'The boat comes back tomorrow.')); Sound.no(); pose('kind', 2); go.classList.remove('off'); go.textContent = 'Keep the straw  +5'; go.onclick = () => { H.B.close(); H.B.gain(5, 0, G.H * .5); ship.away = 1; }; }
+      if (busy) return; busy = 1; const pr = prize(); k.d = day(); k.n++; if (pr >= 0) k.got.push(pr); if (pr === -1) H.look.k().got.push('g7'); H.save(); go.classList.add('off'); b.classList.add('shake'); for (let q = 0; q < 3; q++) wait(q * .22).then(() => Sound.clink(.4 + q * .15)); await wait(.75); b.classList.remove('shake'); im.src = `assets/cr_${i}o.webp`; b.classList.add('open'); Sound.land(1, 0); straw(b); await wait(.6); prizeOut(pr);
     }
-    function prizeOut(o, pr, fb) {
+    function prizeOut(pr) {
       Sound.win(); pose('wow', 2); const t = TOYS[pr], n = c().got.length, big = h('div', 'lkn', pr >= 0 ? img(`toy_${pr + 1}`, t.t) : pr === -1 ? H.look.pic(H.look.of('g7'), 'big') : h('em', 'lt big', h('i'), '+30')); big.classList.add('toy');
-      const kids = [big]; if (pr >= 0) kids.push(h('blockquote', 'sm', t.note), h('p', 'fx', `The ${fb} ${z.fibs > 1 ? 'tags were fibs' : 'tag was the fib'}. You read her well. ${n} of ${TOYS.length} found.`)); else kids.push(h('blockquote', 'sm', pr === -1 ? 'The last one. If you can see my window, wave.' : any(['Nothing today. Only light. We have enough.', 'Your town looks closer at night.', 'I told the crab about you.'])), h('p', 'fx', `The ${fb} ${z.fibs > 1 ? 'tags were fibs' : 'tag was the fib'}.`));
+      const kids = [big, h('blockquote', 'sm', pr >= 0 ? t.note : pr === -1 ? 'The last one. If you can see my window, wave.' : NOTES[k.n % NOTES.length])]; if (pr >= 0) kids.push(h('p', 'fx', `${n} of ${TOYS.length} toys. Tap it on the sill and see.`));
       const end = f => { H.B.onClose = null; H.B.close(); ship.away = 1; f?.(); }; H.B.ui.panel(pr >= 0 ? t.t : pr === -1 ? 'Pearl glass' : 'Light, neatly packed', pr >= 0 ? 'From the night boat' : pr === -1 ? 'New glass for your marbles' : 'From the night boat', ...kids, btn('cta', () => end(() => { if (pr >= 0) { put(pr); wait(.9).then(() => H.m.on && play()); } else if (pr === -1) { H.look.put(H.look.of('g7')); say('It looks like the moon broke. Nicely.', 3.4); } else H.B.gain(30, 0, G.H * .5); }), pr >= 0 ? 'Put it on the sill' : pr === -1 ? 'Play with it' : 'Take it')); H.B.onClose = () => { ship.away = 1; if (pr >= 0) put(pr); if (pr === -2) H.B.gain(30, 0, G.H * .5); };
       wait(.3).then(() => { for (let i = 0; i < 24; i++) P(i % 2 ? 'flare' : 'dot', rnd(-220, 220), G.H * .3 + rnd(-120, 120), rnd(-200, 200), rnd(-420, -80), rnd(.6, 1.4), rnd(8, 24), [2.4, 1.7, .7], { g: 600, tw: 1 }); });
     }
@@ -95,5 +72,5 @@ window.makeCrate = (G, H) => {
     if (up > .9 && Math.random() < .5) P('dot', whale.x - 26, y - hh * 1.8, rnd(-120, 90), rnd(-420, -260), rnd(.6, 1), rnd(6, 13), [.9, 1.3, 2], { g: 760, tw: 1 });
   }
   function tick(dt) { if (flies.t > 0) flies.t -= dt; if (whale.t > 0) whale.t -= dt; if (ship.away) { ship.v = lerp(ship.v, 1, dt); if (!H.m.sheet) ship.x += dt * (60 + ship.x * .9 + 40); if (ship.x > 2200) { ship.away = ship.in = 0; ship.x = 0; } } else if (ship.x < 0) { ship.x = Math.min(0, ship.x + dt * Math.min(330, 30 - ship.x * 1.3)); ship.v = clamp(-ship.x / 200); } }
-  return { TOYS, open, due, ok, draw, desk, hit, tap, tick, play, put, make, solve, at, on, left, ship, c };
+  return { TOYS, open, due, ok, draw, desk, hit, tap, tick, play, put, at, on, left, ship, c };
 };
