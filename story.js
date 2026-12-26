@@ -45,6 +45,7 @@ window.makeStory = G => {
 
   // ---------- 1. tma, more, guľka v dlani ----------
   async function sea() {
+    G.tricks.meetLoad(); // jej tvár zblízka príde o pol minúty, nech je po ruke
     const o = sc.orb = { boat: 1, x: 0, y: 0, r: G.WIDE ? 98 : 104, q: .06, ember: 1, dead: 0, a: 1, k: 0, ringT: 0 }; tween(.8, t => { o.ringT = t; }); await wait(.7);
     lab('Hold it.', (G.WIDE ? G.H * .40 : G.H * .565)); if (mem.get('fp_seen')) $('skip').classList.add('on');
     await hold(o, 2.3, q => { sc.pz = 1.10 + .13 * q; sc.py = 34 + 60 * q; sc.dim = .16 * q; if (sc.hold?.on && q > .3) lab(); cam.sh = Math.max(cam.sh, 5 * Math.max(0, q - .55)); }, () => lab('Keep holding.', G.WIDE ? G.H * .40 : G.H * .565));
@@ -76,7 +77,7 @@ window.makeStory = G => {
     const near = dark('w').filter(q => q.v > .74).sort((a, b) => Math.abs(spotX(a)) - Math.abs(spotX(b))); sc.home = near[1] || near[0]; if (sc.home) sc.home.res = 1; st.want = [near[0] === sc.home ? near[2] : near[0], near[3] || near[2]].filter(Boolean); const w0 = st.want[0];
     say('Show me.', 4); await turn(...STEP[0], () => { $('ui').classList.remove('film'); });
     // prvé svetlo: ukáže líšku
-    clearHint(); Sound.quiet(.55, 1.5); Sound.energy = .15; st.want = null; await wait(.35); light(G.L.fx + 60, G.L.fy - 160, 620, [1.5, 1.0, .5], 1.4); to('eyes', 0, .5); to('dim', .52, .8); await wait(.45); pose('blink', .5); fox.sv += 5; say('Ow. Bright.', 1.7); mini(w0, 'Hello?'); to('hud', 1, .8, E.back); later(.45, () => Sound.land(.7, 0)); await wait(1.5);
+    clearHint(); Sound.quiet(.55, 1.5); Sound.energy = .15; st.want = null; await wait(.35); await to('eyes', 1, .01); await tween(.08, t => { sc.eo = 1 - t; }); await wait(.55); const met = await G.tricks.meet(beat); light(G.L.fx + 60, G.L.fy - 160, 620, [1.5, 1.0, .5], 1.4); to('eyes', 0, .5); to('dim', .52, .8); await wait(.45); pose('blink', .5); fox.sv += 5; if (!met) say('Ow. Bright.', 1.7); mini(w0, 'Hello?'); to('hud', 1, .8, E.back); later(.45, () => Sound.land(.7, 0)); await wait(1.5);
     await turn(...STEP[1]); to('dim', .66, .8); const w1 = any(lit().filter(q => q.type === 'w' && seen(q))); if (w1) mini(w1, 'Is it morning?'); await wait(.7);
     pose('advise', 1.6); say('Now four. Watch.', 4); await turn(...STEP[2]); clearHint(); const co = G.marbles.find(m => m.k === 5); if (co) { co.cold = co.coldTo = 0; }
     // sklená guľa dopadne na stojan ešte pred výbuchom, aby si ju kométa začala plniť
@@ -111,7 +112,7 @@ window.makeStory = G => {
 
   return {
     async play() { stage0(); const o = await sea(); await glory(o); await eyes(); await first(); await trust(); await big(); await promise(); await secret(); level(); },
-    skip() { const f = $('fade'); if (f.classList.contains('on')) return; f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
+    skip() { const f = $('fade'); if (f.classList.contains('on')) return; G.tricks.hide(); f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
     stage0, parts: { sea, glory, eyes, first, trust, big, promise, secret, level }
   };
 };

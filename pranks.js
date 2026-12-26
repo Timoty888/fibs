@@ -40,8 +40,8 @@ window.makePranks = (G, K) => {
   // ---------- kto prvý žmurkne: drž prst na skle a nepusti. Vie klamať slovami, oči ju prezradia. ----------
   const face = n => { for (const i of star.querySelectorAll('img')) i.classList.toggle('on', i.dataset.n === n); };
   async function stare() {
-    star ||= mk('stare', `<div class="sf">${NAMES.map(n => `<img data-n="${n}" src="assets/fb_${n}.webp" alt="">`).join('')}</div><div class="sr"><i></i><b>HOLD</b></div>`); if (!await ready(star)) return; const n = K.seenT('stare'), first = n < 2, o = K.cur = { type: 'stare' }, here = () => K.cur === o; pose('l_u', 1.4); say(first ? 'Staring contest! You and me. Now.' : any(['Staring contest. I have been practising.', 'Look at me. No, LOOK at me.', 'Rematch. My eyes are fresh.']), 2.2); await wait(1.1); K.hush();
-    const top = L().hud, y0 = (top.y + top.h) * G.S, by = L().by * G.S, w = C * 8.5 * G.S; star.style.setProperty('--w', w + 'px'); star.style.setProperty('--y', by + 'px'); face('st0'); star.className = 'on'; Sound.whisper?.(); await duck(true); if (!here()) return end(star);
+    if (!await load()) return; const n = K.seenT('stare'), first = n < 2, o = K.cur = { type: 'stare' }, here = () => K.cur === o; pose('l_u', 1.4); say(first ? 'Staring contest! You and me. Now.' : any(['Staring contest. I have been practising.', 'Look at me. No, LOOK at me.', 'Rematch. My eyes are fresh.']), 2.2); await wait(1.1); K.hush();
+    place(); face('st0'); star.className = 'on'; Sound.whisper?.(); await duck(true); if (!here()) return end(star);
     say(first ? 'Put a finger on the glass and hold it. Let go and you blinked!' : any(['Finger on the glass. Hold.', 'Hold the glass. Do not let go.']), 9); star.classList.add('ask'); let t0 = G.gt; if (K.auto === undefined) while (here() && !G.ptr.on && G.gt - t0 < 10) await wait(.05); star.classList.remove('ask'); if (!here()) return end(star);
     if (!G.ptr.on && K.auto === undefined) { face('st4'); say(any(['Nobody? Then I win. Against nobody. Again.', 'Scared of my eyes. Everybody is.']), 3); await wait(1.4); return out(o, star); }
     const T = first ? 5.2 : rnd(5.4, 8.6), k = v => star.style.setProperty('--k', v), D = [ // čím ťa skúša rozptýliť
@@ -55,8 +55,16 @@ window.makePranks = (G, K) => {
     if (held) { K.pay(); face('st3'); star.classList.add('hit'); Sound.boom(.35); Sound.special(); k(0); await wait(.55); say(any(['Something was in my eye. It was your face.', 'I did not blink. I rested. Twice.', 'How do you DO that?']), 3.4); face('st1'); await wait(.9); await out(o, star, 1); prize(plain(), 6, 'SHE BLINKED!'); pose('tense', 2); await wait(.6); }
     else { face('st4'); Sound.no(); star.classList.add('hit'); say(t < 1 ? 'That was one second. ONE.' : any(['HA! You let go! I win!', 'You blinked! With your finger!', 'So close. My eyes were melting.']), 3.2); await wait(1.5); await out(o, star); pose('happy', 2); }
   }
+  // prvé stretnutie: malé oči v tme zhasnú, buchne to a na skle je zblízka ona, aj s vlastnou visačkou
+  const mkStar = () => star ||= mk('stare', `<div class="sf">${NAMES.map(n => `<img data-n="${n}" src="assets/fb_${n}.webp" alt="">`).join('')}</div><div class="sr"><i></i><b>HOLD</b></div>`);
+  let badge; const place = () => { star.style.setProperty('--w', C * 8.5 * G.S + 'px'); star.style.setProperty('--y', L().by * G.S + 'px'); star.style.setProperty('--k', 0); };
+  function load() { mkStar(); if (!badge) { badge = document.createElement('div'); badge.className = 'stg'; badge.innerHTML = '<img src="assets/tag_fibs.webp" alt="">'; star.prepend(badge); } return ready(star); }
+  async function meet(beat) {
+    if (!await load()) return false; place(); face('st3'); const hi = G.WIDE ? '' : ' hi', sy = document.getElementById('say'); sy.style.setProperty('--my', (L().by - C * 4.15) * G.S + 'px'); star.className = 'on' + hi; fox.duck = 1; Sound.land(1, 0); Sound.boom(.45); G.shake(9); window.Feel?.buzz(28); await wait(.45); say('Ow. Bright.', 2.2); await beat(1.5); face('st0'); star.classList.add('hit'); Sound.bell(9, 0, .08); await wait(.35); star.classList.remove('hit'); say('Oh. You are new.', 2.4); await beat(1.9);
+    badge.className = 'stg on tgs' + (G.WIDE ? ' wd' : ''); Sound.noise(0, .10, .08, 700, 1900); Sound.clink(.6); await wait(.3); say('I am Fibs. It is written here.', 3); await beat(2.4); face('st4'); say('Never lied in my life!', 2.4); Sound.tone(520, 0, .10, .06, { to: 760 }); Sound.tone(620, .12, .12, .06, { to: 900 }); await beat(1.9); badge.className = 'stg'; sy.classList.remove('on'); await out(null, star); pose('happy', 1.2); return true;
+  }
   const end = e => { if (e) e.className = ''; fox.duck = 0; };
-  async function out(o, e, keep) { e.classList.remove('on', 'ask'); e.classList.add('off'); await Promise.all([duck(false), wait(.4)]); e.className = ''; if (K.cur === o) K.cur = null; if (!keep) await wait(.2); }
+  async function out(o, e, keep) { e.classList.remove('on', 'ask'); e.classList.add('off'); await Promise.all([duck(false), wait(.4)]); e.className = ''; if (o && K.cur === o) K.cur = null; if (!keep) await wait(.2); }
 
   // ---------- kartónová ceduľa: niekedy je na nej pravda. Kto klame, uhýba očami. ----------
   async function board() {
@@ -80,5 +88,5 @@ window.makePranks = (G, K) => {
     if (o.type !== 'mouse') return; const { R, T } = G, d = o.dir, w = 316 * G.S, f = o.fall || 0, bob = Math.abs(Math.sin(o.t * 17)) * 5 + Math.sin(o.hop * Math.PI) * 60, [x, y] = px([o.x, o.y - bob]); mys.style.transform = `translate(${x}px,${y}px) rotate(${d * (Math.sin(o.t * 17) * 2.4 + f * 215)}deg) scale(${d * w / 345},${w / 345})`; mys.style.opacity = f > .7 ? (1 - f) / .3 : 1; mys.firstChild.style.transform = `scaleX(${Math.cos(o.t * 13 + f * 30).toFixed(3)})`;
     R.mode('sprite', T.fx); G.spr(G.A.shadow, o.x, o.y + 60, 170, 34, 0, [1, 1, 1], .5 * (1 - f)); if (o.done) return; const bx = o.x - d * 250, by = o.y + 22 + Math.sin(o.t * 17 + 1) * 3, c = COL[5]; G.spr(G.A.glow, bx, by, 130, 130, 0, hot(c, .9, .1), 1, 0, 0, 1); G.spr(G.A.shadow, bx, by + 44, 62, 20, 0, [1, 1, 1], .4); R.mode('marble', T.marb, setM); R.quad(bx, by, 58, 58, 0, 3 + 2.6 * Math.sin(o.t * 9), 3, 5, 0, c[0], c[1], c[2], 1, 0, .35, 1, 0); if (Math.random() < .5) P('flare', bx, by, -d * rnd(20, 120), rnd(-40, 40), rnd(.3, .6), rnd(8, 18), [1.0, 1.9, 2.4], { tw: 1 });
   }
-  return { mouse, stare, sign: board, draw, reset() { for (const e of [mys, star, sign]) if (e) e.className = ''; if (fox.duck) fox.duck = 0; } };
+  return { mouse, stare, sign: board, meet, load, draw, reset() { for (const e of [mys, star, sign]) if (e) e.className = ''; if (badge) badge.className = 'stg'; if (fox.duck) fox.duck = 0; } };
 };
