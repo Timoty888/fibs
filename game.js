@@ -5,7 +5,7 @@ const E = { out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 4 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // lineárne HDR farby: rubín, jantár, smaragd, zafír, ametyst, kométa, slnko
 const COL = [[1, .10, .20], [1, .50, .05], [.16, .95, .22], [.08, .50, 1], [.58, .16, 1], [.45, .95, 1], [1, .55, .18], [1, .62, .25], [1, .45, .55], [1, .74, .46], [1, .62, .25]];
-const SYM = ['heart', 'star', 'clover', 'drop', 'moon'], any = a => a[Math.random() * a.length | 0];
+const SYM = ['heart', 'star', 'clover', 'drop', 'moon'], any = window.anyOf;
 const BALLNEED = 40, STEPS = 12; let GOAL = 100;
 let R, T = {}, W = 1080, H = 1920, S = 1, dpr = 1, time = 0, gt = 0, slow = 1, slowTo = 1, last = 0, L = {}, ready = false;
 const grid = []; let marbles = [], parts = [], orbs = [], lights = [], shocks = [], words = [], tweens = [], waits = [], rockets = [];
@@ -363,7 +363,7 @@ function lesson() { // každá rada zaznie len raz za celú hru
   const m = marbles.find(m => special(m) && mates(m).length); if (m && !world_.told('merge')) { const q = mates(m)[0]; pose('advise', 3); say('Two sparkly ones, touching. Push them together!', 6); sc.guide = { a: m, b: q, set: [m, q], t: 0 }; return; }
   if (marbles.some(special) && canRoll() && world_.S.n && !world_.told('feed')) { pose('advise', 3); return say('Roll the big ball over the sparkly one. It eats them.', 5); }
   if (Object.values(st.kit || {}).filter(Boolean).length > 1 && st.played > 2 && world_.S.n > 7 && !world_.told('duo')) { pose('advise', 3); return say('Two friends at once? Tap one face, then the other.', 5); }
-  if (lvl.def.ice && st.played < 2 && !world_.told('ice')) say('The grey ones went cold. Pop something beside them.', 5);
+  if (lvl.def.ice && st.played < 2 && !world_.told('ice') && !/grey/.test(lvl.def.tip || '')) say('The grey ones went cold. Pop something beside them.', 5);
 }
 
 // ---------- ťah prstom ----------
@@ -585,7 +585,7 @@ function wordsTick(dt) {
   if (loot) { loot.t += dt; if (loot.t > 2.5) loot = null; }
 }
 const GRABS = ['Mine now.', "What letter? There was no letter.", 'Shiny! I mean... oops.', "You weren't using that, were you?"];
-function steal(l, x, y, k) { loot = { l, x, y, k, t: 0 }; wait(.42).then(() => { pose('happy', st.over ? 99 : 1.5); fox.hv = -420; if ((world_?.S.n || !fibs.grab) && gt > sayT) { fibs.grab = 1; say(GRABS[Math.random() * GRABS.length | 0], 2); } Sound.lift(); }); }
+function steal(l, x, y, k) { loot = { l, x, y, k, t: 0 }; wait(.42).then(() => { pose('happy', st.over ? 99 : 1.5); fox.hv = -420; if ((world_?.S.n || !fibs.grab) && gt > sayT) { fibs.grab = 1; say(any(GRABS), 2); } Sound.lift(); }); }
 const letSet = w => (gl, u) => { gl.uniform1f(u.time, time); gl.uniform1f(u.k, Math.max(.2, w.k * S * dpr)); gl.uniform1f(u.sw, w.sw ?? -9999); gl.uniform3f(u.CB, 1, .32, .62); gl.uniform2f(u.G, LET.cols, LET.rows); gl.uniform2f(u.CELL, LET.cw, LET.ch); };
 function letQuad(l, x, y, k, sx, sy, rot, pass, flash, fill, al = 1) { const [a, b, c, d] = glyphUV(l.i), e = l.col; R.quad(x, y, LET.cw / 2 * k * sx, LET.ch / 2 * k * sy, rot, a, b, c, d, e[0], e[1], e[2], al, pass, flash, l.seed, fill); }
 function drawWord(w) {

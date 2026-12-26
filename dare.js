@@ -5,19 +5,19 @@
 window.makeDare = (G, H) => {
   const { $, N, any, clamp, lerp, wait, sc, st, lvl, A, say, pose, word, spotX, spotY, town, SPOTS, spr } = G, { h, btn, img, panel, close } = H.B.ui, S = () => H.S;
   const NAME = ['hearts', 'stars', 'clovers', 'drops', 'moons'], MOVE = ['calm', 'clock', 'tide', 'heat', 'wheel'], TWIST = ['lucky', 'suns', 'long', 'echo', 'comets', 'ball'], T0 = 20812, SITE = 'https://timoty888.github.io/fibs/';
-  const SC = 'j89bfadkg4cl8e9f8ga1gvig9i7vo0a5br82cudcj885a48cdsf1bucbd2g8ma998z52hlksbrapcrdbcxk7hpapizg3b37em3gobldkake1f09gd0b9g8bgf7'; // skóre skúšobného hráča: dve číslice v sústave 36 na jednu noc, od noci T0 (testy/noci.js)
+  const SC = 'j89bfac6ilcc9m87f7g8cw6oa77sbdd5dg8r8ad4da6aa2bdav9c7a9k8gfcid8v8k8yjtbe96dd99eeeh8hb077i3cn7y7sdmmh8sbaan7vfd6thw8t8pc3gp8r8jccmy9yb3h395eofff79z76ko'; // skóre skúšobného hráča: dve číslice v sústave 36 na jednu noc, od noci T0 (testy/noci.js)
   const day = () => { const d = new Date(Date.now() - 4 * 36e5); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }; // noc sa končí o štvrtej ráno
 
   // ---------- doska jednej noci ----------
   function make(d) {
-    const r = G.lcg(d * 2654435 + 91), mv = MOVE[d % 5], tw = TWIST[(d + Math.floor(d / 5)) % 6], c = r() * 5 | 0, cells = []; while (cells.length < 4) { const q = [2 + (r() * 3 | 0), 1 + (r() * 5 | 0)]; if (!cells.some(z => Math.abs(z[0] - q[0]) + Math.abs(z[1] - q[1]) < 2)) cells.push(q); }
+    const r = G.lcg(d * 2654435 + 91), mv = MOVE[d % 5], tw = TWIST[(d + Math.floor(d / 5) * (d < 20815 ? 1 : 2)) % 6] /* 30 rôznych nocí; do 27. 12. 2026 sa dokola striedalo len päť */, c = r() * 5 | 0, cells = []; while (cells.length < 4) { const q = [2 + (r() * 3 | 0), 1 + (r() * 5 | 0)]; if (!cells.some(z => Math.abs(z[0] - q[0]) + Math.abs(z[1] - q[1]) < 2)) cells.push(q); }
     const TIP = { lucky: `Tonight ${NAME[c]} shine three times.`, suns: 'Two suns on the board. I did not put them there.', long: 'Sixteen moves tonight. The moon is late.', echo: 'Chains shine double tonight.', comets: 'Three comets. Count them. I did.', ball: 'The big ball is full. Somebody fed it.' }[tw];
     const NOTE = { lucky: `${NAME[c][0].toUpperCase() + NAME[c].slice(1)} shine three times`, suns: 'Two suns to start with', long: 'Four extra moves', echo: 'Chains shine double', comets: 'Three comets to start with', ball: 'The big ball starts full' }[tw], HOW = { calm: 'The board stands still', clock: 'The middle turns', tide: 'The low rows drift', heat: 'Marbles rise', wheel: 'The board turns' }[mv];
     return { id: 'dare', job: 'glow', day: d, seed: d * 7 + 3, calm: 1, tw, how: HOW, note: NOTE, lucky: tw === 'lucky' ? c : -1, echo: tw === 'echo', pre: tw === 'suns' ? cells.slice(0, 2).map(q => [...q, 6]) : tw === 'comets' ? cells.slice(0, 3).map(q => [...q, 5]) : null, charge: tw === 'ball' ? 1 : .25, moves: tw === 'long' ? 16 : 12, need: 200, move: mv === 'calm' ? {} : { [mv]: mv === 'wheel' ? 3 : 1 }, kind: mv === 'calm' || mv === 'heat' ? undefined : mv, goal: 'Light all you can', goalLong: 'Light all you can', word: 'LIGHT IT UP!', win: 'WHAT A NIGHT!', tip: 'Every pop is a light. ' + TIP, mid: {}, cl: .5 };
   }
   // čo Fibs na tejto doske naozaj spravila (t) a čo o tom tvrdí (c)
   function fibs(d) {
-    const r = G.lcg(d * 40503 + 17), i = (d - T0) * 2, a = r(), t = i >= 0 && i + 1 < SC.length ? parseInt(SC.slice(i, i + 2), 36) : Math.round(462 * (.6 + a * .8)), lie = r() < .55, up = r() < .75, c = Math.round(t * (up ? 1.14 + r() * .5 : .62 + r() * .24));
+    const r = G.lcg(d * 40503 + 17), i = (d - T0) * 2, a = r(), t = i >= 0 && i + 1 < SC.length ? parseInt(SC.slice(i, i + 2), 36) : Math.round(397 * (.6 + a * .8)), lie = r() < .55, up = r() < .75, c = Math.round(t * (up ? 1.14 + r() * .5 : .62 + r() * .24));
     return { t, lie, c: lie ? c : t };
   }
   const played = () => { const q = S().dare; return q?.d === day() ? q : null; }, clean = s => String(s || '').replace(/[<>{}&"|]/g, '').trim().slice(0, 12), GN = 'fp_me', me = () => { let g = ''; try { g = localStorage.getItem(GN); } catch (e) {} return clean(S().name || g); };

@@ -2,7 +2,7 @@
 // Stavenisko: tri stavby z kociek medzi guličkovými levelmi (Mabelina pekáreň, Barnabyho dielňa s vežou, Mossova poštová loď).
 // Kreslí na to isté plátno ako hra (G.R), ale má vlastné hodiny, rozmery a obrázky. Pravidlá sú v rules.js, texty a zvláštnosti stavieb v sites.js, miesta dielov v meta.js.
 window.makeYard = G => {
-const $ = id => document.getElementById('y' + id), N = 8, TAU = Math.PI * 2, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, any = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById('y' + id), N = 8, TAU = Math.PI * 2, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, any = window.anyOf;
 const E = { out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, lin: t => t };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WHT = [1, 1, 1], BASE = ['brick', 'wood', 'stone', 'tile', 'win'];
 let D = SITES.bak, META = YARD_META.bk, HEAT = 7, GOAL = 14, ROWS = 26, on = 0, gen = 0, done = null, late = 0; // D = práve stavaná stavba
