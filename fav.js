@@ -42,12 +42,12 @@ window.makeFav = (G, H) => {
     const { again, ask, rule, vow, say, ok, long, back, ...q } = NIGHT[i], { why = ask, ok: fine = ok, long: full = long, ...a } = more ? again : {}, d = { id: 'night', kin: i, max: 2, mid: {}, quota: 20, cl: .5, move: {}, ...q, ...a, why: { vow, why, ok: fine, say } }; d.goalLong = full || d.goal; if (!more) { d.tip2 = d.tip; d.tip = rule; } return d;
   }
   // do bežných nocí: každá šiesta a tretia noc patrí niekomu, koho pravidlo už hráč pozná
-  function pool(n) { const l = done(); if (!l.length || !(l.length > 2 ? n % 6 === 2 || n % 6 === 4 : l.length > 1 ? n % 6 === 4 : n % 12 === 4)) return null; /* kým hráč pozná len jedno či dve pravidlá, neopakujú sa stále dokola */ return def(l[Math.floor(n / 6 * 2) % l.length].i, 1); }
+  function pool(n) { const l = done(); if (!l.length || !(l.length > 2 ? n % 6 === 2 || n % 6 === 4 : l.length > 1 ? n % 6 === 4 : n % 12 === 4)) return null; /* kým hráč pozná len jedno či dve pravidlá, neopakujú sa stále dokola */ const z = H.S.fl, was = z && n - z[1] < 3 ? z[0] : -1, j = Math.floor(n / (l.length > 2 ? 3 : 6)) % l.length, o = [l[j], l[(j + 1) % l.length]].find(o => o.i !== was); /* čo sa hralo pred chvíľou, nevráti sa hneď */ return o ? def(o.i, 1) : null; }
   const next = () => { const o = H.post.guest || H.dare.guest ? null : todo(); return o ? o.i : undefined; };
   function open(i = next()) {
     if (i === undefined) return; const q = NIGHT[i], o = list().find(o => o.i === i), p = H.kin.WHO[i], old = !!o?.n;
     panel(old ? short(i) + ' again' : q.name, p.sub, h('div', 'ks', H.kin.pic(i), h('div', 'lfsay on', h('q', '', old ? q.again.why : q.ask))), h('ul', 'facts', h('li', 'y', h('b', '', 'New rule'), h('small', '', q.rule)), h('li', 'y', h('b', '', 'You get'), h('small', '', old ? 'Light, like any night.' : `${PAY} extra light. And more nights like this one.`))), btn('cta', () => { close(); H.night_(def(i, old)); }, `Help ${short(i)}`), btn('txt', () => close(), 'Not now')); Sound.tick(1);
   }
-  function won(d) { const o = list().find(o => o.i === d.kin), first = o && !o.n; if (o) o.n = (o.n || 0) + 1; return { pay: first ? PAY : 0, row: h('div', 'fvr', H.kin.pic(d.kin)), note: first ? `${PAY} extra light. ${NIGHT[d.kin].back}` : `${short(d.kin)} waves from the quay.` }; }
+  function won(d) { const o = list().find(o => o.i === d.kin), first = o && !o.n; if (o) o.n = (o.n || 0) + 1; H.S.fl = [d.kin, H.S.night]; return { pay: first ? PAY : 0, row: h('div', 'fvr', H.kin.pic(d.kin)), note: first ? `${PAY} extra light. ${NIGHT[d.kin].back}` : `${short(d.kin)} waves from the quay.` }; }
   return { NIGHT, has, def, pool, next, open, won, done, PAY, name: i => NIGHT[i].name };
 };
