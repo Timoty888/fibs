@@ -3,7 +3,7 @@
 // Uložené je to isté, čo si pamätá Barnabyho vrátenie ťahu, plus čísla okolo (guľa, hviezdy, pomocníci).
 window.makeRun = (G, H) => {
   const KEY = 'fp_run', DAY = 864e5, { N, st, lvl, any, wait } = G; let from = null;
-  const NUMS = ['have', 'raw', 'turn', 'bird', 'handTo', 'clock', 'sec', 'go', 'cleared', 'crept', 'slot', 'songX', 'need', 'tok', 'pos', 'quota', 'flipK'], STS = ['moves', 'free', 'charge', 'cols', 'lit', 'stars', 'played', 'kit', 'again', 'bestCombo', 'promise', 'fav'];
+  const NUMS = ['have', 'raw', 'turn', 'bird', 'handTo', 'clock', 'sec', 'go', 'cleared', 'crept', 'slot', 'songX', 'need', 'tok', 'pos', 'quota', 'flipK', 'wet', 'word'], STS = ['moves', 'free', 'charge', 'cols', 'lit', 'stars', 'played', 'kit', 'again', 'bestCombo', 'promise', 'fav'];
   // z objektov pravidiel len obyčajné údaje: žiadne guľky, obrázky ani rozbehnuté animácie
   const plain = o => o === undefined || o === null ? null : JSON.parse(JSON.stringify(o, (k, v) => v && typeof v === 'object' && (v instanceof Element || v instanceof Set || v instanceof Map || typeof v.then === 'function' || 'tvx' in v) ? undefined : v));
   const pick = (o, l) => Object.fromEntries(l.map(k => [k, o[k]])), whole = d => { let ok = 1; JSON.stringify(d, (k, v) => { if (typeof v === 'function') ok = 0; return v; }); return ok; };
@@ -11,7 +11,7 @@ window.makeRun = (G, H) => {
   function route(c) { if (c.lane) return ['lane', c.id]; const i = H.LEVELS.indexOf(c); return i >= 0 ? ['lv', i] : whole(c) ? ['def', c] : null; }
   function data() {
     const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over || st.played < 1 || c.id === 'dare' || c.id === 'table' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
-    return { v: 1, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
+    return { v: 1, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, pn: H.panes.live, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
   }
   function save() { try { const d = data(); if (d) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { clear(); } }
   function take() { // hneď sa aj zmaže: keby s ňou niečo nebolo v poriadku, nabudúce hra začne v meste
