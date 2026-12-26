@@ -61,7 +61,7 @@ window.makePost = (G, H) => {
   }
   // na iPhone otvorí odkaz Safari, nie ikona na ploche; preto sa dá odkaz vložiť aj priamo v hre
   function paste() {
-    const x = h('input', 'nm'), e = btn('txt', async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (q) {} if (!use(t)) { x.hidden = false; e.hidden = true; x.focus(); } }, 'I have a link from a friend'), use = t => { const m = /#([fv])\.[\w-]{8,1200}/.exec(t || ''); if (!m || !(m[1] === 'f' ? D.read(m[0]) : read(m[0]))) return 0; H.save(); history.replaceState(null, '', location.pathname + location.search + m[0]); location.reload(); return 1; };
+    const x = h('input', 'nm'), e = btn('txt', async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (q) {} if (!use(t)) { x.hidden = false; e.hidden = true; x.focus(); } }, 'I have a link from a friend'), use = t => { const m = /#([fvt])\.[\w-]{8,1200}/.exec(t || ''); if (!m || !(m[1] === 'f' ? D.read(m[0]) : m[1] === 't' ? H.mail.read(m[0]) : read(m[0]))) return 0; H.save(); history.replaceState(null, '', location.pathname + location.search + m[0]); location.reload(); return 1; };
     x.placeholder = 'paste the link here'; x.hidden = true; x.autocomplete = 'off'; x.spellcheck = false; x.setAttribute('aria-label', 'Link from a friend'); x.oninput = () => { if (x.value.length > 12 && !use(x.value)) { x.classList.remove('no'); void x.offsetWidth; x.classList.add('no'); } }; return h('div', '', e, x);
   }
 

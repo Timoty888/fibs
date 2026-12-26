@@ -130,5 +130,6 @@ window.makeDare = (G, H) => {
     if (sc.map < .3 || !G.T.lantern) return; const l = S().dn || [], d = day(), today = l.includes(d); for (let i = 0; i < l.length; i++) { if (l[i] === d) continue; const j = i + 1, v = .958 + fr(j * .37) * .03, x = spotX({ u: .04 + fr(j * .618 + .2) * .92 }) + Math.sin(G.time * .3 + j) * 10, y = spotY({ v }) + Math.sin(G.time * 1.1 + j * 2) * 4; if (Math.abs(x) < G.W / 2 + 60) lamp(x, y, 15 + (v - .958) * 260, 1, j); }
     if (ready() && (today || H.nx.shows('dare'))) { const [x, y] = spot(); if (!today) { const k = .5 + .5 * Math.sin(G.time * 2.4); G.R.mode('sprite', G.T.fx); spr(A.glow, x, y, 120, 80, 0, [.5 + .3 * k, .3 + .16 * k, .9], .8, 0, 0, 1); } lamp(x, y, 32, today ? 1 : .12 + .10 * Math.sin(G.time * 2.4), 1); }
   }
-  return { make, fibs, rival, read, link, open_, post, scene, open, play, won, turn, arrive, played, ready, day, spot, draw, home, get guest() { return guest; }, get riv() { return riv; } };
+  const name = x => { if (guest) try { localStorage.setItem(GN, x); } catch (e) {} store(s => { s.name ||= x; }); };
+  return { make, fibs, rival, read, link, open_, post, scene, me, clean, store, name, open, play, won, turn, arrive, played, ready, day, spot, draw, home, get guest() { return guest; }, get riv() { return riv; } };
 };
