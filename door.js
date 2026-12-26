@@ -33,7 +33,7 @@
 
   window.fpDoor = (G, start, seen) => {
     if (app) { if (!seen) return false; start(); return true; } // z ikony: kto už hral, je hneď v meste
-    if ((ios || android) && sessionStorage.getItem('fp_in')) return false; /* na počítači je kód pre mobil po každom otvorení */
+    let been = 0; try { been = sessionStorage.getItem('fp_in'); } catch (e) {} /* Safari so zakázanými cookies hodí chybu */ if ((ios || android) && been) return false; /* na počítači je kód pre mobil po každom otvorení */
     const { sc, SPOTS, town } = G, d = $('door'), phone = ios || android; G.story.stage0(); $('ui').classList.add('atdoor');
     const lit = () => { for (const q of [...SPOTS, ...town.lamps]) { q.on = q.res = 1; q.t = 2; if (q.type === 'w' && !q.who) q.who = Math.random() < .2 ? 2 : Math.random() < .75 ? 1 : 0; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); };
     lit(); Object.assign(sc, { dim: 1, al: 1, eyes: 0, near: 0, boat: 1, pz: 1, px: 0, py: 0 }); sc.orb = G.WIDE ? null : { boat: 1, x: 0, y: 0, r: 104, q: 1, ember: 0, dead: 0, a: 1, k: 1, ringT: 0 }; Sound.energy = .6; Sound.quiet(1, 1);
