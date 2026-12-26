@@ -19,7 +19,7 @@ window.makeGoals = G => {
   const parse = s => s.split(',').map(q => { const [a, n] = q.split(' '), k = a.replace(/\d$/, ''); return { k, c: +a.slice(k.length), n: +n || 1 }; });
   // nočné zmeny: každá noc iná dvojica, z toho, čo sa v tej práci naozaj dá
   function pick(d) {
-    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare') return parse('chain 5,spark 1'); const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
+    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return parse('chain 5,spark 1'); const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
     const from = l => l.filter(Boolean)[r() * l.filter(Boolean).length | 0], step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job], a = from(['chain 4', 'spark 1', 'comet 2', 'sun 1', 'ball 14', 'last', 'left 3', 'solo', `pop${r() * 5 | 0} 26`, d.cat && 'cat 2', step]);
     const same = q => parse(q)[0].k === parse(a)[0].k || T[parse(q)[0].k].keep && T[parse(a)[0].k].keep; return parse(a + ',' + from(['chain 5', 'spark 3', 'comet 4', 'sun 2', 'ball 18', 'big 40', 'left 5', `pop${r() * 5 | 0} 42`, d.cat && 'cat 3'].filter(q => q && !same(q))));
   }

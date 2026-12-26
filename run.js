@@ -10,7 +10,7 @@ window.makeRun = (G, H) => {
   const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
   function route(c) { if (c.lane) return ['lane', c.id]; const i = H.LEVELS.indexOf(c); return i >= 0 ? ['lv', i] : whole(c) ? ['def', c] : null; }
   function data() {
-    const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over || st.played < 1 || c.id === 'dare' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
+    const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over || st.played < 1 || c.id === 'dare' || c.id === 'table' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
     return { v: 1, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
   }
   function save() { try { const d = data(); if (d) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { clear(); } }
