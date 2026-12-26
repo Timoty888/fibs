@@ -11,7 +11,7 @@ window.makeTricks = G => {
   // po ťahu: je čas niečo skúsiť?
   async function turn(free, did) {
     if (dare) await judge(did); if (!free) dry(); if (sent && !sent.done && !free && !st.tut && !st.over && !lvl.done() && --sent.n <= 0 && st.moves > 1) return deliver(); if (free || st.tut || lvl.done() || st.over || fibs.ask) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
-    const can = { steal: 1, hide: 1, fog: 1, photo: !lvl.def.dark && lvl.def.job !== 'dig', sing: 1, paint: !wet, mine: G.moves().some(m => m.g), shell: !!shellRow(), dare: st.moves > 4 && !!puzzle(), tip: G.tells.ready() && seenT('steal') > 0, repay: stash > 0 }, order = plan.max === 1 ? ['steal'] : ALL.filter(k => can[k] && k !== plan.last); if (!order.length) { plan.next = 1; return; }
+    const can = { steal: 1, hide: 1, fog: 1, photo: !lvl.def.dark && lvl.def.job !== 'dig', sing: 1, paint: !wet, mine: !lvl.def.slide && lvl.def.job !== 'theory' && G.moves().some(m => m.g), shell: !!shellRow(), dare: !lvl.def.slide && st.moves > 4 && !!puzzle(), tip: G.tells.ready() && seenT('steal') > 0, repay: stash > 0 }, order = plan.max === 1 ? ['steal'] : ALL.filter(k => can[k] && k !== plan.last); if (!order.length) { plan.next = 1; return; }
     const tell_ = plan.fib && can.tip, fresh = tell_ ? 'tip' : order.find(k => !seenT(k) && k !== 'repay'), k = fresh || any(order.flatMap(k => k === 'tip' ? [k] : k === 'repay' ? [k, k, k] : [k, k])); plan.fib = 0; plan.n++; plan.last = k; plan.next = 5 + (Math.random() * 3 | 0); learn(k); clear(); await ({ steal, shell, repay, hide, fog, mine, photo, sing, paint })[k]?.(); return k === 'dare' ? offer : k === 'tip' ? tip : null;
   }
   // zásielka od kamaráta: Fibs vyliezie s trikom, ktorý jej niekto zaplatil
