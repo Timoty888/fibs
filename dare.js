@@ -25,15 +25,20 @@ window.makeDare = (G, H) => {
   // ---------- odkaz: všetko, čo druhý telefón potrebuje; pravda je v ňom zamiešaná, aby sa nedala prečítať očami ----------
   const KEY = 'fibsandpromises', mix = i => KEY.charCodeAt(i % 15) + i * 7 & 255;
   const enc = a => { const b = new TextEncoder().encode(a.join('|')); let c = 7, s = ''; b.forEach((v, i) => { c = c * 31 + v & 255; s += String.fromCharCode(v ^ mix(i)); }); return btoa(s + String.fromCharCode(c)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  function read(hash) {
-    const m = /^#f\.([\w-]{8,400})$/.exec(hash || ''); if (!m) return null;
+  function open_(hash, k) { // rozbalí odkaz na políčka; poškodený alebo upravený odkaz vráti null
+    const m = /^#(\w)\.([\w-]{8,1200})$/.exec(hash || ''); if (m?.[1] !== k) return null;
     try {
-      const s = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), n = s.length - 1, b = new Uint8Array(n); let c = 7; for (let i = 0; i < n; i++) { b[i] = s.charCodeAt(i) ^ mix(i); c = c * 31 + b[i] & 255; } if (c !== s.charCodeAt(n)) return null;
-      const [v, d, name, t, cl, to, tt, tc, tb] = new TextDecoder().decode(b).split('|'), num = x => clamp(Math.round(+x) || 0, 0, 9999); if (v !== '1' || !(+d > T0 - 5 && +d < T0 + 9000)) return null;
+      const s = atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), n = s.length - 1, b = new Uint8Array(n); let c = 7; for (let i = 0; i < n; i++) { b[i] = s.charCodeAt(i) ^ mix(i); c = c * 31 + b[i] & 255; } if (c !== s.charCodeAt(n)) return null;
+      return new TextDecoder().decode(b).split('|');
+    } catch (e) { return null; }
+  }
+  function read(hash) {
+    try {
+      const a = open_(hash, 'f'); if (!a) return null; const [v, d, name, t, cl, to, tt, tc, tb] = a, num = x => clamp(Math.round(+x) || 0, 0, 9999); if (v !== '1' || !(+d > T0 - 5 && +d < T0 + 9000)) return null;
       return { d: +d, name: clean(name) || 'Somebody', t: num(t), c: num(cl), re: to === undefined ? null : { name: clean(to) || 'You', t: num(tt), c: num(tc), b: +tb } };
     } catch (e) { return null; }
   }
-  const link = a => (/github\.io$|^localhost$|^127\./.test(location.hostname) ? location.origin + location.pathname : SITE) + '#f.' + enc(a);
+  const link = (a, k = 'f') => (/github\.io$|^localhost$|^127\./.test(location.hostname) ? location.origin + location.pathname : SITE) + `#${k}.` + enc(a);
   async function post(t) { try { if (navigator.share) { await navigator.share({ text: t }); return 1; } } catch (e) { if (e.name === 'AbortError') return 0; } try { await navigator.clipboard.writeText(t); return 2; } catch (e) { return 3; } }
 
   // ---------- hra ----------
@@ -90,13 +95,15 @@ window.makeDare = (G, H) => {
   }
   function open() { // v meste: pozvanie, alebo výsledok, ak už dnes hral
     const p = played(); if (p) return result(p); const d = day(), def = make(d), f = rival(d), k = (S().dn || []).length;
-    panel("Tonight's Fib", 'One board a night. The same one for everybody.', h('div', 'who', img('face_fibs'), h('span', 'vow', h('q', '', `I got ${f.c} lights. Or did I?`))), h('ul', 'facts tn', h('li', 'y', h('b', '', 'Tonight'), def.note), h('li', 'y', h('b', '', 'Careful'), def.how)), h('p', 'fx', `${def.moves} moves. Nothing to lose, no candle needed.${k ? ` Lanterns on the water: ${k}.` : ''}`), btn('cta', () => play(f), 'Play tonight’s board'));
+    panel("Tonight's Fib", 'One board a night. The same one for everybody.', h('div', 'who', img('face_fibs'), h('span', 'vow', h('q', '', `I got ${f.c} lights. Or did I?`))), h('ul', 'facts tn', h('li', 'y', h('b', '', 'Tonight'), def.note), h('li', 'y', h('b', '', 'Careful'), def.how)), h('p', 'fx', `${def.moves} moves. Nothing to lose, no candle needed.${k ? ` Lanterns on the water: ${k}.` : ''}`), btn('cta', () => play(f), 'Play tonight’s board'), H.post.paste());
   }
 
   // ---------- príchod cez odkaz ----------
+  function scene() { // mesto v plnom svetle ako pozadie; do uloženej hry sa odtiaľto nezapisuje
+    guest = 1; H.home(); for (const o of [...SPOTS, ...town.lamps]) { o.on = o.res = 1; o.t = 2; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); st.tut = null; Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, orb: null, pz: 1, px: 0, py: 0, map: 1, board: 0, hud: 0, open: 0, cu: .5 }); $('ui').classList.add('town', 'film', 'dared'); (async () => { while (sc.map > .9 && guest) { G.firework(); await wait(1.2 + Math.random() * 1.6); } })();
+  }
   function arrive(q) {
-    guest = 1; H.home(); for (const o of [...SPOTS, ...town.lamps]) { o.on = o.res = 1; o.t = 2; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); st.tut = null; Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, orb: null, pz: 1, px: 0, py: 0, map: 1, board: 0, hud: 0, open: 0, cu: .5 }); $('ui').classList.add('town', 'film', 'dared');
-    const go = () => { $('ui').classList.remove('film', 'dared'); play(q); }, title = t => { word(t, G.H * .15, 1.3, 6, { free: 1, hold: 1, max: G.WIDE ? 1700 : 1080 }); }; (async () => { while (sc.map > .9 && guest) { G.firework(); await wait(1.2 + Math.random() * 1.6); } })();
+    scene(); const go = () => { $('ui').classList.remove('film', 'dared'); play(q); }, title = t => { word(t, G.H * .15, 1.3, 6, { free: 1, hold: 1, max: G.WIDE ? 1700 : 1080 }); };
     const shut = () => $('sheet').querySelector('.shx').remove();
     if (!q.re) { title('A DARE!'); panel(`${q.name} lit ${q.c} lights`, `${make(q.d).moves > 12 ? 'Sixteen' : 'Twelve'} moves in a town called Truehaven. You get the very same board.`, h('div', 'who', ball(q.name), h('span', 'vow', h('q', '', `Beat ${q.c}. If you believe it.`))), h('p', 'fx', 'Swap two neighbours, line up three. At the end you say if that number was a fib.'), btn('cta', go, 'Play the same board')); return shut(); }
     const r = q.re, lie = r.c !== r.t; title(lie ? r.b ? 'GOT AWAY!' : 'BUSTED!' : r.b ? 'TRUSTED!' : 'DOUBTED!');
@@ -114,5 +121,5 @@ window.makeDare = (G, H) => {
     if (sc.map < .3 || !G.T.lantern) return; const l = S().dn || [], d = day(), today = l.includes(d); for (let i = 0; i < l.length; i++) { if (l[i] === d) continue; const j = i + 1, v = .958 + fr(j * .37) * .03, x = spotX({ u: .04 + fr(j * .618 + .2) * .92 }) + Math.sin(G.time * .3 + j) * 10, y = spotY({ v }) + Math.sin(G.time * 1.1 + j * 2) * 4; if (Math.abs(x) < G.W / 2 + 60) lamp(x, y, 15 + (v - .958) * 260, 1, j); }
     if (ready() && (today || H.nx.shows('dare'))) { const [x, y] = spot(); if (!today) { const k = .5 + .5 * Math.sin(G.time * 2.4); G.R.mode('sprite', G.T.fx); spr(A.glow, x, y, 120, 80, 0, [.5 + .3 * k, .3 + .16 * k, .9], .8, 0, 0, 1); } lamp(x, y, 32, today ? 1 : .12 + .10 * Math.sin(G.time * 2.4), 1); }
   }
-  return { make, fibs, rival, read, link, open, play, won, turn, arrive, played, ready, day, spot, draw, home, get guest() { return guest; }, get riv() { return riv; } };
+  return { make, fibs, rival, read, link, open_, post, scene, open, play, won, turn, arrive, played, ready, day, spot, draw, home, get guest() { return guest; }, get riv() { return riv; } };
 };

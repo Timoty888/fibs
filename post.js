@@ -1,0 +1,100 @@
+'use strict';
+// Pohľadnica: dve pravdy a jedno klamstvo. Hráč pošle kamarátovi svoje mesto a tri vety o tom, čo v hre naozaj spravil. Jedna z nich je vymyslená.
+// Kamarát sa po cudzom meste poprechádza (niečo z toho sa dá overiť očami), nájde klamstvo a pošle odpoveď. Hráč sa dozvie, ktorej pravde neuveril. Bez servera, všetko je v odkaze.
+window.makePost = (G, H) => {
+  const { $, any, clamp, wait, sc, st, say, pose, word, SPOTS, town } = G, { h, btn, img, panel, close } = H.B.ui, S = () => H.S, D = H.dare, KS = ['bak', 'clk', 'sea'], ST = [...KS, 'pier'], WHO = ['mabel', 'barn', 'moss'];
+  const clean = (s, n = 14) => String(s ?? '').replace(/[<>{}&"|,;~]/g, '').trim().slice(0, n), big = n => { const t = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); return /^[A-Z0-9 ]+$/.test(t) ? `${t}'S TOWN` : 'A POSTCARD!'; }, low = t => /^(The|A|Half)\b/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, an = t => (/^[aeiou]/i.test(t) ? 'an ' : 'a ') + t;
+
+  // ---------- vety: v = ako to naozaj bolo, f = ako by to mohlo byť, t = ako sa to povie, eye = dá sa to v meste vidieť ----------
+  const dil = k => S().dil?.[k]?.c, ve = () => S().ve || {}, two = (get, a, b) => ({ v: get, f: v => 1 - v, t: v => +v ? b : a });
+  const SHIPS = ['Soggy Biscuit', 'HMS Maybe', 'Queen of Crumbs', 'The Late Again', 'Lady Teapot'], hill = i => ({ v: () => { const p = H.B.PLOTS[i], a = p && H.B.active(p); return a ? a.k : undefined; }, f: v => any(H.B.PLOTS[i].kinds.filter(k => k !== v)), t: k => `There is ${an(H.B.KIND[k].name.toLowerCase())} ${i === 1 ? 'on my hill' : 'in my harbour'}.`, eye: () => 1 });
+  const FACT = {
+    d: two(() => ve().c, 'A stranger asked me for a hundred lights. I said no.', 'I lent a stranger a hundred lights.'),
+    q: two(() => ve().a === undefined ? undefined : ve().n ? 1 : 0, 'I never once checked if my friend was lying.', "I went behind a friend's back to check if she was lying."),
+    e: two(() => ve().e, 'A harbour far away blinked at us. I blinked back.', 'A harbour far away blinked at us. I kept our light at home.'),
+    c: two(() => dil('sea'), 'A captain begged me for his own letter. I kept it from him.', 'A captain begged me for his own letter. I gave in.'),
+    a: two(() => dil('bak'), "I kept a child's secret from her own mother.", "I told a mother her child's biggest secret."),
+    b: two(() => dil('clk'), 'I let a man play loud music in the middle of the night.', 'I asked a lonely musician to stay quiet.'),
+    o: { v: () => { const l = H.lf.due(); return l.length ? l.at(-1) : H.lf.found().length > 1 ? '0' : undefined; }, f: v => v === '0' ? any(H.lf.found()) : '0', t: k => k === '0' ? 'I gave back every lost thing I ever found.' : `I found ${low(G.dig.IT[k].t)} on the beach. I have not told anybody.` },
+    g: { v: () => { const q = H.book.sum(); return q.kept + q.broke ? +!!q.broke : undefined; }, f: v => 1 - v, t: v => +v ? 'I broke a promise. They still remember.' : 'I have never broken a promise.', eye: () => WHO.some(k => S().word[k] === -1) },
+    h: { v: () => { const f = S().fib; return f?.n > 3 ? f.n - f.ok : undefined; }, f: v => v ? any([0, v * 3 + 2]) : 7, t: v => +v ? `A fox has fooled me ${+v === 1 ? 'once' : v + ' times'}.` : 'A fox has never fooled me. Not once.' },
+    i: { v: () => clean(S().site?.sea?.label) || undefined, f: v => any(SHIPS.filter(q => q !== v)), t: v => `I named a ship “${v}”.`, eye: () => 1 },
+    l: { v: () => { const i = H.book.style(); return i < 0 ? undefined : i; }, f: v => (+v + any([1, 2])) % 3, t: v => ['I win with long, sparkly chains.', 'I solve most things with a very big ball.', 'I win because people owe me favours.'][v] },
+    m: hill(1), n: hill(2),
+    k: { v: () => S().night > 1 ? S().night : undefined, f: v => +v + any([9, 14, 23]), t: v => `I have worked ${v} night shifts for people who do not exist.` }
+  };
+  const known = () => Object.keys(FACT).filter(k => { try { return FACT[k].v() !== undefined; } catch (e) { return false; } }), ok = () => !!S().name && known().length > 3, text = ([k, v]) => { try { return FACT[k].t(v); } catch (e) { return '...'; } };
+
+  // ---------- mesto v odkaze: len to, čo z neho vidno ----------
+  const W1 = { undefined: '_', '-1': 'x', 0: '0', 1: '1', 2: '2' }, W2 = { x: -1, 0: 0, 1: 1, 2: 2 }, b36 = i => i.toString(36);
+  function pack() {
+    const s = S(), site = k => { const q = s.site?.[k]; return q ? `${q.stars}${q.pick}${+!!q.bent}${clean(q.label)}` : ''; }, sk = (s.sky?.c || []).filter(c => c.p.every(i => i < 36)).slice(-3).map(c => `${c.s}${+!!c.z}${c.p.map(b36).join('')}.${clean(c.n, 18)}`);
+    return [s.lv, WHO.map(k => W1[s.word[k]] ?? '_').join(''), ST.map(k => H.lane.count(k)).join(''), H.B.PLOTS.map(p => { const a = H.B.active(p); return a ? `${p.kinds.indexOf(a.k) + 1}${a.s}` : '00'; }).join(''), ...KS.map(site), `${+!!s.ch}${+!!s.end}${+!!ve().t}${ve().e ?? '_'}`, H.book.style() + 1, KS.map(k => dil(k) ?? '_').join(''), SPOTS.filter(q => q.on).length, sk.join(';')].join(',');
+  }
+  function unpack(t, name) {
+    const [lv, w, n, bl, a, b, c, fl, sty, dl, lit, sk] = String(t).split(','), i = (x, m) => clamp(parseInt(x, 10) || 0, 0, m), s = { name, seen: 1, guest: 1, lv: i(lv, 4), word: {}, done: {}, dil: {}, build: {}, site: {}, hi: {}, kp: {}, light: 0, log: [], met: { book: 1 }, n: 99, nb: 9 };
+    WHO.forEach((k, j) => { const v = W2[(w || '')[j]]; if (v !== undefined) s.word[k] = v; }); ST.forEach((k, j) => { const m = i((n || '')[j], 6); if (m) s.hi[k] = 1; H.lane.STREET[k].levels.forEach((l, x) => { if (x < m) s.done[l.id] = 2; }); if (m > 5 && j < 3) s.kp[k] = 1; });
+    H.B.PLOTS.forEach((p, j) => { const k = p.kinds[i((bl || '')[j * 2], 3) - 1], q = i((bl || '')[j * 2 + 1], 3); if (k && q) s.build[p.id] = { c: k, st: { [k]: q }, t: Date.now() }; }); KS.forEach((k, j) => { const q = [a, b, c][j]; if (q) s.site[k] = { stars: i(q[0], 3), pick: i(q[1], 2), bent: i(q[2], 1), label: clean(q.slice(3)), put: 40, best: 40, n: 1 }; const v = (dl || '')[j]; if (v === '0' || v === '1') s.dil[k] = { w: 1, c: +v, v: 1 }; });
+    const f = fl || ''; s.ch = i(f[0], 1); s.end = i(f[1], 1); if (s.hi.pier) s.ve = { met: 1, gone: 1, r: 1, t: i(f[2], 1), ...(f[3] === '0' || f[3] === '1' ? { e: +f[3] } : {}) }; s.sty = [0, 0, 0]; if (i(sty, 3)) s.sty[i(sty, 3) - 1] = 60; const m = SPOTS.length, z = i(lit, m); s.lit = SPOTS.map((q, j) => [j, (j * 7919 + 13) % 97]).sort((x, y) => x[1] - y[1]).slice(0, z).map(q => q[0]);
+    if (sk) s.sky = { w: [], d: D.day(), c: sk.split(';').map(q => { const r = /^(\d+)([01])([0-9a-z]+)\.(.*)$/.exec(q); return r && { s: +r[1].slice(0, 2), z: +r[2], p: [...r[3]].map(x => parseInt(x, 36)), n: clean(r[4], 18), by: 'fibs', d: 0, k: 0 }; }).filter(Boolean) }; return s;
+  }
+  // odkaz: #v.<…>; bez poľa re je to pohľadnica, s ním odpoveď na ňu
+  function read(hash) { const a = D.open_(hash, 'v'); if (!a || a[0] !== '1') return null; const [, id, name, fib, l, t, to, g] = a, f = l?.split(';').map(q => [q[0], q.slice(1)]).filter(q => FACT[q[0]]); if (f?.length !== 3 || !(+fib >= 0 && +fib < 3)) return null; return { id, name: clean(name, 12) || 'Somebody', fib: +fib, f, t, re: to === undefined ? null : { name: clean(to, 12) || 'Somebody', g: clamp(+g || 0, 0, 2) } }; }
+  const list = f => f.map(q => q[0] + q[1]).join(';'), store = f => { try { const s = JSON.parse(localStorage.getItem(H.KEY) || 'null'); if (!s?.seen) return 0; f(s); localStorage.setItem(H.KEY, JSON.stringify(s)); return 1; } catch (e) { return 0; } }, mine = () => { try { return JSON.parse(localStorage.getItem(H.KEY) || 'null')?.name || ''; } catch (e) { return ''; } };
+  const lines = (f, cls = () => '', mark) => h('ol', 'tfl', ...f.map((q, i) => h('li', cls(i), mark?.(i) || h('b', '', String(i + 1)), h('span', '', text(q)))));
+
+  // ---------- písanie pohľadnice ----------
+  let cur = null;
+  function deal() { // dve najzaujímavejšie pravdy a klamstvo, ktoré znie rovnako dobre
+    const l = known(), top = l.slice(0, 5), k = any(top), r = l.filter(q => q !== k), a = r.splice(Math.random() * Math.min(3, r.length) | 0, 1)[0], b = r.splice(Math.random() * Math.min(3, r.length) | 0, 1)[0], o = [[a, FACT[a].v(), 1], [b, FACT[b].v(), 1], [k, FACT[k].f(FACT[k].v()), 0]]; for (let i = 2; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [o[i], o[j]] = [o[j], o[i]]; } return o;
+  }
+  const other = i => { const q = cur[i], used = cur.map(c => c[0]), l = known(), n = l.length, at = l.indexOf(q[0]); for (let j = 1; j <= n; j++) { const k = l[(at + j) % n]; if (k !== q[0] && used.includes(k)) continue; cur[i] = [k, q[2] ? FACT[k].v() : FACT[k].f(FACT[k].v()), q[2]]; return; } };
+  const MY = ['That fib is good. I am a little jealous.', 'They will never guess. Or straight away.', 'I would believe it. And I know better.', 'Look innocent. Practise in a spoon.', 'Tell it like it is boring. That is the trick.'];
+  function compose() {
+    cur ||= deal(); const best = Object.entries(S().pc?.kn || {}).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]).slice(0, 3).map(([n, [a, b]]) => `${n} ${a} of ${b}`).join(', '), box = h('div', 'tfs'), q = h('q', '', any(MY)), f = () => cur.map(c => [c[0], String(c[1])]), url = () => D.link(['1', b36(Date.now() % 1e9), clean(S().name, 12), cur.findIndex(c => !c[2]), list(f()), pack()], 'v');
+    const draw = () => box.replaceChildren(...cur.map((c, i) => { const b = btn('tfr ' + (c[2] ? 'y' : 'f'), () => { other(i); Sound.swap(); draw(); q.textContent = any(MY); box.children[i].classList.add('in'); paint(); }, h('i', '', c[2] ? 'True' : 'Fib'), h('span', '', text(c)), h('u')); b.setAttribute('aria-label', `${text(c)} Tap for another one.`); return b; })); draw();
+    const sent = k => { if (!k) return; const s = S(), p = s.pc ||= { n: 0 }; p.n++; p.ch = s.ch ? s.ve?.t ? 3 : 2 : 1; H.save(); Sound.star(1); pose('happy', 2); go.textContent = 'Send it to somebody else'; q.textContent = k === 2 ? 'Copied. Paste it to somebody who thinks they know you.' : 'Sent. Now we wait. I am bad at waiting.'; };
+    const go = btn('cta', async () => { const u = url(), k = await D.post(`Two truths and a fib about me. Find the fib in my town:\n${u}`); if (k === 3) { const x = h('input', 'nm'); x.value = u; x.readOnly = true; go.after(x); x.select(); q.textContent = 'Copy this and send it to somebody who thinks they know you.'; return; } sent(k); }, 'Send it to a friend');
+    let blob = null, turn = 0; const paint = () => { const t = ++turn; blob = null; wait(.5).then(() => t === turn && !pic.hidden && H.book.picture(f().map(text)).then(b => { if (t === turn) blob = b; })).catch(e => console.error(e)); }; // obrázok je hotový vopred: iPhone dovolí zdieľať len hneď po ťuknutí
+    const pic = btn('txt', async () => { if (!blob) return Sound.no(); const d = { files: [new File([blob], 'truehaven.jpg', { type: 'image/jpeg' })] }, u = { ...d, text: `Find the fib in my town:\n${url()}` }; try { await navigator.share(navigator.canShare(u) ? u : d); sent(1); } catch (e) {} }, 'Or send it as a picture'); pic.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'a.jpg', { type: 'image/jpeg' })] }));
+    panel('Two truths and a fib', 'Three things about you. Your friend walks through your town and looks for the fib.', box, h('p', 'fx', 'Tap a line for another one.'), h('div', 'who', img('face_fibs'), h('span', 'vow', q)), best ? h('p', 'fx', `Who knows you: ${best}.`) : null, go, pic, paste()); H.B.onClose = null; paint();
+  }
+  // na iPhone otvorí odkaz Safari, nie ikona na ploche; preto sa dá odkaz vložiť aj priamo v hre
+  function paste() {
+    const x = h('input', 'nm'), e = btn('txt', async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (q) {} if (!use(t)) { x.hidden = false; e.hidden = true; x.focus(); } }, 'I have a link from a friend'), use = t => { const m = /#([fv])\.[\w-]{8,1200}/.exec(t || ''); if (!m || !(m[1] === 'f' ? D.read(m[0]) : read(m[0]))) return 0; H.save(); history.replaceState(null, '', location.pathname + location.search + m[0]); location.reload(); return 1; };
+    x.placeholder = 'paste the link here'; x.hidden = true; x.autocomplete = 'off'; x.spellcheck = false; x.setAttribute('aria-label', 'Link from a friend'); x.oninput = () => { if (x.value.length > 12 && !use(x.value)) { x.classList.remove('no'); void x.offsetWidth; x.classList.add('no'); } }; return h('div', '', e, x);
+  }
+
+  // ---------- návšteva v cudzom meste ----------
+  let guest = 0, card = null, seen = 0, tip = 0;
+  const shut = () => $('sheet').querySelector('.shx')?.remove(), title = t => word(t, G.H * .2, 1.3, 6, { free: 1, hold: 1, max: G.WIDE ? 1700 : 1080 }), out = () => btn('txt', D.home, mine() ? 'Back to my town' : 'Start my own town');
+  function arrive(q) {
+    guest = 1; card = q; if (q.re) return answer(q); H.guest(unpack(q.t, q.name)); H.home(); H.relight(); st.tut = null; Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, orb: null, pz: 1, px: 0, py: 0, map: 1, board: 0, hud: 0, open: 0, cu: .5, twin: null }); st.busy = true; const m = H.m; $('ui').classList.add('town', 'visit'); H.B.enter(); H.puss.enter(); H.homes.warm(); if (S().ve) H.lane.warm('pier'); Object.assign(m, { on: 0, v: 0, sheet: 0 }); pins();
+    (async () => { await wait(.5); title(big(q.name)); Sound.rise?.(); await wait(1.9); G.words = []; pose('kind', 4); say(`This is ${q.name}'s town. I live here, too. Obviously.`, 3.6); await wait(2.9); m.on = 1; $('map').classList.add('on'); H.to('card', 1, .6); pose('advise', 4); say('Three things on that card. One is a fib. Look around first.', 4.6); })();
+  }
+  function pins() { // jediná karta dole a názov hore; nič z cudzieho mesta sa nedá minúť ani pokaziť
+    $('pins').replaceChildren(); const q = card; H.nx.card($('next'), { face: 'fibs', title: `${q.name} sent you a card`, why: 'Two truths and a fib. Some of it you can see from here.', head: 'Find out', get: [`How well you know ${q.name}`] }, $('go')); $('go').textContent = 'Find the fib'; $('pill').innerHTML = '<b></b>'; $('pill').firstChild.textContent = `${q.name}'s Truehaven`; $('book').hidden = true;
+  }
+  function open() { if (!guest) return compose(); if (seen) return; const q = card; panel('Which one is the fib?', `Two of these are true. ${q.name} swears.`, h('div', 'tfs', ...q.f.map((c, i) => btn('tfr', () => guess(i), h('i', '', String(i + 1)), h('span', '', text(c))))), btn('txt', () => close(), 'Look around first')); }
+  function guess(i) {
+    const q = card, hit = i === q.fib; seen = 1; q.g = i; Sound[hit ? 'win' : 'no'](); G.words = []; H.to('hud', 0, .3); word(hit ? 'CAUGHT!' : 'FOOLED!', G.WIDE ? 200 : G.H * .095, 1.2, 6, { free: 1, hold: 1, max: 1040 }); if (hit) for (let j = 0; j < 3; j++) wait(.3 + j * .5).then(() => G.firework()); pose(hit ? 'wow' : 'happy', 5);
+    const paid = hit && store(s => { const p = s.pc ||= { n: 0 }, l = p.in ||= []; if (l.includes('g' + q.id)) return; l.push('g' + q.id); if (l.length > 40) l.shift(); s.due = (s.due || 0) + 10; }), nm = mine() ? null : h('input', 'nm'); if (nm) { nm.maxLength = 12; nm.placeholder = 'your name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.setAttribute('aria-label', 'Your name'); }
+    const why = FACT[q.f[i][0]], see = why.eye?.(), line = hit ? see ? 'You looked. Most people do not look.' : any(['You know that face. Even in writing.', 'I told them to use a smaller fib.']) : see ? 'That one you could see from here. I am just saying.' : any([`That one is true. ${q.name} is more fun than you think.`, `True. You will look at ${q.name} differently now.`]);
+    const go = btn('cta', async () => { let me = mine(); if (nm) { me = clean(nm.value, 12); if (!me) { nm.classList.remove('no'); void nm.offsetWidth; nm.classList.add('no'); Sound.no(); return nm.focus(); } nm.blur(); } const u = D.link(['1', q.id, q.name, q.fib, list(q.f), '', me, i], 'v'), k = await D.post(`${hit ? `I found your fib, ${q.name}.` : `You got me, ${q.name}?`} Look:\n${u}`); if (k === 3) { const x = h('input', 'nm'); x.value = u; x.readOnly = true; go.after(x); x.select(); return; } if (k) { go.textContent = k === 2 ? 'Copied. Paste it' : 'Sent'; Sound.star(1); } }, `Tell ${q.name}`);
+    panel(hit ? `You know ${q.name}` : `${q.name} got you`, hit ? `That never happened.${paid ? ' 10 light for your own town.' : ''}` : 'The fib was somewhere else.', lines(q.f, j => (j === q.fib ? 'f' : 'y') + (j === i ? ' me' : ''), j => h('b', '', j === q.fib ? 'Fib' : 'True')), h('div', 'who', img('face_fibs'), h('span', 'vow', h('q', '', line))), nm, go, out()); shut(); H.m.sheet = 2;
+  }
+  function answer(q) { // kamarát uhádol, alebo neuveril niečomu, čo je pravda
+    D.scene(); $('ui').classList.add('dared'); const r = q.re, hit = r.g === q.fib, paid = store(s => { const p = s.pc ||= { n: 0 }, l = p.in ||= [], k = 'a' + q.id + r.name; if (l.includes(k)) return; l.push(k); if (l.length > 40) l.shift(); s.due = (s.due || 0) + 20; (p.kn ||= {})[r.name] = [(p.kn[r.name]?.[0] || 0) + +hit, (p.kn[r.name]?.[1] || 0) + 1]; });
+    title(hit ? 'CAUGHT!' : 'GOT AWAY!'); panel(hit ? `${r.name} caught your fib` : `${r.name} fell for it`, hit ? 'Straight away. Like reading a menu.' : `${r.name} was sure that this one is the fib:`, hit ? lines([q.f[q.fib]], () => 'f me', () => h('b', '', 'Fib')) : lines([q.f[r.g]], () => 'y me', () => h('b', '', 'True')), h('div', 'who', img('face_fibs'), h('span', 'vow', h('q', '', hit ? any([`${r.name} knows you. Keep that one. Or run.`, 'We need to work on your face.']) : any([`And it is true. What does ${r.name} think of you?`, 'The truth sounded worse than the fib. That happens to me.'])))), paid ? h('p', 'fx', '20 light is waiting in your town.') : null, btn('cta', D.home, S().seen ? 'Back to my town' : 'See the whole game')); shut();
+  }
+  // ťuknutie počas návštevy: Fibs má na všetko názor a raz za návštevu poradí, pravdivo alebo nie
+  function hint() { const q = card; if (seen) return; if (tip) { pose('l_r', 2); return say(any(['I already helped. Or did I.', 'Nope. One tip per visitor.']), 2.6); } tip = 1; const lie = Math.random() < .5, no = lie ? q.fib : any([0, 1, 2].filter(i => i !== q.fib)); pose(lie ? 'tense' : 'kind', 4); say(`It is not number ${['one', 'two', 'three'][no]}. ${lie ? 'Trust me.' : 'You can have that for free.'}`, 4.4); }
+  function tap(x, y) {
+    if (seen) return; const n = card.name, up = G.L.lift * sc.card; if (Math.abs(x - G.L.fx) < 180 * G.L.fs && y > G.L.fy - up - 170 * G.L.fs) return hint(); const t = (l, d = 3.2) => { pose(any(['advise', 'l_r', 'kind']), 2); say(any(l), d); }, near = (g, w, hh) => g && Math.abs(x - g.x) < w && y < g.y + 20 && y > g.y - hh;
+    for (const p of H.B.PLOTS) { const a = H.B.active(p), g = a && H.B.geo(p); if (a && near(g, 130, H.B.KIND[a.k].h[a.s - 1] * g.hu / p.up)) { Sound.tick(0); return t([`${n} built that. I supervised.`, `${n} could have built two other things there. ${n} did not.`]); } }
+    for (const k of KS) { const g = S().site[k] && H.homes.geo(k); if (near(g, g?.w * .8 || 0, g?.h * 2 || 0)) { Sound.tick(0); return t(k === 'sea' ? [`${n} named that ship. Look at the name.`] : [`${n} stacked that wall. I only leaned on it once.`]); } }
+    const w = SPOTS.filter(q => q.type === 'w').map(q => [q, Math.hypot(G.spotX(q) - x, G.spotY(q) - y)]).sort((a, b) => a[1] - b[1])[0]; if (w && w[1] < 70) { Sound.tick(0); return H.mini(G.spotX(w[0]), G.spotY(w[0]) - 24, w[0].on ? any([`${n}? Odd hours. Nice light.`, 'Do not ask the fox.', `We like ${n}. Most days.`, 'A visitor! Put the kettle on.', `${n} waved at us once.`, 'Is it the second one? Shh.']) : '...'); }
+  }
+  const step = () => S().pc ? S().ch && (S().pc.ch || 0) < (S().ve?.t ? 3 : 2) : 1; // ponúkne sa prvý raz a potom po každej kapitole
+  return { FACT, known, ok, text, deal, compose, open, read, arrive, pins, tap, paste, pack, unpack, due: () => ok() && !!step(), get guest() { return guest; }, get cur() { return cur; }, set cur(v) { cur = v; }, get card() { return card; }, guess };
+};

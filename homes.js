@@ -68,5 +68,5 @@ window.makeHomes = (G, H) => {
   }
   const tap = (x, y) => { const k = KS.find(k => { if (!M[k]) return; const g = geo(k); return Math.abs(x - g.x) < g.w * .8 && y < g.y + 10 && y > g.y - g.h * g.up * .92; }); if (!k) return false; H.visit(k); return true; };
   const tags = () => KS.filter(k => of(k)).map(k => ({ k, name: k === 'sea' ? of(k).label || 'The mail ship' : k === 'bak' ? 'Mabel’s bakery' : 'The clock house', at: () => { const g = geo(k); return [g.x, g.y - g.h * g.up * .98]; } }));
-  return { KS, due, step, go, draw, tap, tags, warm, wins, of, WANT, AT };
+  return { KS, geo, due, step, go, draw, tap, tags, warm, wins, of, WANT, AT };
 };
