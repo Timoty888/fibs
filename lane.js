@@ -4,7 +4,7 @@
 window.makeLane = (G, H) => {
   const { $, TAU, rnd, any, clamp, lerp, E, COL, P, hot, st, sc, lvl, fox, wait, tween, boom, shock, word, pose, say, setPose } = G, S = () => H.S, WHT = [1, 1, 1], { h, btn, img, panel, close: shut } = H.B.ui;
   G.to = H.to; const N = () => S().name || 'Keeper', nm = t => t.replace(/\{n\}/g, N());
-  const FOLK = { wren: { id: 'wren', name: 'Wren', tex: 'wren', bg: 'bak' }, otto: { id: 'otto', name: 'Otto', tex: 'otto', bg: 'clk' }, juno: { id: 'juno', name: 'Juno', tex: 'juno', bg: 'sea' }, vera: window.PIER.who, ...Object.fromEntries(Object.entries(window.FAR.folk).map(([id, name]) => [id, { id, name }])), truly: window.FAR.who }, who = id => FOLK[id] || H.PEOPLE.find(p => p.id === id) || { id, name: H.kin.WHO[id.slice(1)]?.n || '' };
+  const FOLK = { wren: { id: 'wren', name: 'Wren', tex: 'wren', bg: 'bak' }, otto: { id: 'otto', name: 'Otto', tex: 'otto', bg: 'clk' }, juno: { id: 'juno', name: 'Juno', tex: 'juno', bg: 'sea' }, vera: window.PIER.who, maybe: { id: 'maybe', name: 'The Great Maybe' }, ...Object.fromEntries(Object.entries(window.FAR.folk).map(([id, name]) => [id, { id, name }])), truly: window.FAR.who }, who = id => FOLK[id] || H.PEOPLE.find(p => p.id === id) || { id, name: H.kin.WHO[id.slice(1)]?.n || '' };
 
   // ---------- 18 levelov: nové pravidlo sa vždy najprv ukáže samo, potom sa mieša ----------
   const FOG = { a: ['0000000', '0111110', '0122210', '0122210', '0122210', '0111110', '0000000'], b: ['0110110', '1221221', '1221221', '0110110', '0000000', '0011100', '0011100'], c: ['1111111', '0000000', '0122210', '0122210', '0122210', '0000000', '1111111'] };
