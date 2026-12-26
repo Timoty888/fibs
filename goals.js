@@ -4,9 +4,9 @@ window.makeGoals = G => {
   // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier)
   const OF = {
     oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 16',
-    b1: 'step 2,chain 5', b2: 'spark 2,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
-    c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 20,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 7',
-    h1: 'step 2,sun 1', h2: 'ball 21,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
+    b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
+    c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 20,cat 3', c5: 'last,comet 4', c6: 'chain 5,step 7',
+    h1: 'sun 1,step 2', h2: 'ball 21,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
     p1: 'step 8,sun 2', p2: 'chain 5,step 25', p3: 'left 4,ball 20', p4: 'chain 5,step 16', p5: 'step 2,big 44', p6: 'comet 4,left 4',
     f1: 'spark 2,left 4', f2: 'chain 5,comet 4', f3: 'sun 1,ball 20', f4: 'spark 2,chain 5', f5: 'left 3,big 28', f6: 'solo,last'
   };
