@@ -19,7 +19,7 @@ window.makeTells = G => {
   let items = [], lean = 0, hold = 0, used = 0, was = false;
   const S = () => G.world.S, mem = () => (S().fib ||= { k: 'ear', c: 0, ok: 0, n: 0, log: [] }), wide = () => G.WIDE;
   const signs = lie => { const f = mem(), s = {}; for (const k of SIG) s[k] = Math.random() < (k === f.k ? (lie ? .88 : .10) : k === f.old ? (lie ? .30 : .58) : .36); return s; };
-  const reset = () => { fibs.ask = null; items = []; hold = 0; used = 0; }, pier = () => G.world_?.pier, ready = () => fibs.cool < 1 && used < 3 && !lvl.def?.calm && !pier()?.mute();
+  const reset = () => { fibs.ask = null; items = []; hold = 0; used = 0; }, pier = () => G.world_?.pier, ready = () => fibs.cool < 1 && used < 3 && !lvl.def?.calm && !pier()?.mute() && !G.world_?.far?.cast;
   const place = n => wide() ? [...Array(n)].map((_, i) => [L().fx + (n > 1 ? (i ? 178 : -178) : 0) * L().fs, L().fy - 660 * L().fs, (n > 1 ? 100 : 120) * L().fs]) : [...Array(n)].map((_, i) => [n > 1 ? (i ? 408 : 172) : 280, L().fy - (n > 1 ? 440 : 452), n > 1 ? 104 : 132]);
   const orb = (x, y, r, inn) => ({ x, y, y0: y, r, inn, t: rnd(6), a: 0, s: 0, open: 0, sh: 0, fl: 0, hue: rnd(TAU) });
 
