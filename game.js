@@ -581,8 +581,15 @@ function stepMarble(m, d) { // malé pevné kroky: rovnako hladké pri 60 aj 120
   m.ovx += (-m.ox * 360 - m.ovx * 19) * d; m.ovy += (-m.oy * 360 - m.ovy * 19) * d; m.ox = clamp(m.ox + m.ovx * d, -34, 34); m.oy = clamp(m.oy + m.ovy * d, -34, 34);
 }
 const orbAt = (o, k) => { k = clamp(k); const e = k * k * (3 - 2 * k) * .55 + k * k * k * .45, a = 1 - e; return [a * a * o.x0 + 2 * a * e * o.cxp + e * e * o.x1, a * a * o.y0 + 2 * a * e * o.cyp + e * e * o.y1]; };
+// čo práve hrá: miesto dá melódiu, hotové dvere a postup v leveli pridávajú nástroje, posledné tri ťahy tep
+let tuneT = 0;
+function tune(dt) {
+  if ((tuneT -= dt) > 0 || !world_) return; tuneT = .4; const w = world_, d = w.cur, on = sc.board > .5 && !!lvl.def, k = sc.lane > .5 ? w.lane.ln.k : on && d?.lane; if (st.tut) return Sound.scene('town', 0); if (yard?.on) return Sound.scene('yard', 6);
+  const p = on ? prog() : 0, late = on && !st.over && st.moves < 4 && p < 1; if (k) return Sound.scene(k, 2 + w.lane.count(k) * .75 + p * 1.5, late); if (on && (d?.id === 'dare' || d?.who === 3)) return Sound.scene('dare', 3 + p * 3, late); if (on && d?.id === 'night') return Sound.scene('night', 3 + p * 3, late);
+  Sound.scene('town', w.S.lv ? 2 + w.S.lv * .75 + (w.S.ch ? 1 : 0) + p * 1.5 : p * 3, late);
+}
 function update(dt) {
-  if (yard?.on) return yard.update(dt); time += dt; holdTick(dt); mapTick(); world_?.tick(dt); world_?.vow?.tick(dt); slow = lerp(slow, slowTo, 1 - Math.exp(-dt * (slow < slowTo ? 5 : 14))); const d = dt * slow; gt += d; idle += dt;
+  tune(dt); if (yard?.on) return yard.update(dt); time += dt; holdTick(dt); mapTick(); world_?.tick(dt); world_?.vow?.tick(dt); slow = lerp(slow, slowTo, 1 - Math.exp(-dt * (slow < slowTo ? 5 : 14))); const d = dt * slow; gt += d; idle += dt;
   for (let i = waits.length - 1; i >= 0; i--) if (gt >= waits[i].t) waits.splice(i, 1)[0].r();
   for (let i = tweens.length - 1; i >= 0; i--) { const q = tweens[i]; q.t += d / q.d; const k = Math.min(1, q.t); q.f(q.e(k)); if (q.t >= 1) { tweens.splice(i, 1); q.r(); } }
   par.x += (par.tx * (calm ? 0 : 1) - par.x) * (1 - Math.exp(-dt * 3.2)); par.y += (par.ty * (calm ? 0 : 1) - par.y) * (1 - Math.exp(-dt * 3.2)); if (!par.over) { par.tx = Math.sin(time * .31) * .55; par.ty = Math.sin(time * .23) * .4; } par.hov = lerp(par.hov, par.over || ptr.on ? 1 : 0, 1 - Math.exp(-dt * 5)); L.R = L.R0.slice(); L.R[0] -= par.x * 13;

@@ -93,9 +93,10 @@ window.makeSteps = (G, H) => {
   }
   // prvý vyhratý dom v ulici: Fibs ukáže, čo sa pohlo
   const first = { bak: 'Fire! In the little oven! Come here. It is WARM.', clk: 'Did you see that? The wheels. They MOVED.', sea: 'Water! In the pool! It came BACK!' };
+  const tune = { bak: 'Shh. The street is whistling again.', clk: 'Little bells! Listen. The clocks are humming.', sea: 'Listen. Somebody found the squeezebox.', far: 'That is OUR song. But backwards.' }; // po druhých dverách dostane ulica melódiu
   // celá ulica hotová: ožije naraz
   const party = async k => { if (k === 'bak') for (let i = 0; i < 4; i++) { pop(5, 7); if (!i) mill.kick = 9; await G.wait(.42); } if (k === 'clk') { g_.forEach(s => { s.kick = 10; }); pd.kick = .32; } if (k === 'sea') for (let i = 0; i < 5; i++) { const g = L().geo(); splash((POOL[i][0] - .5) * g.w, g.top + POOL[i][1] * g.h, POOL[i][2] * g.w, 1); if (i === 4) bl.kick = .3; await G.wait(.2); } };
   // čo sa má okrem domu rozsvietiť s ním: jazierko a vodopád z neho
   const holes = (k, i) => k === 'bak' ? [...(i < 5 ? [[OV[i][0], OV[i][1] - .004, OV[i][2] * 2.3, OV[i][2] * .95]] : []), ...(i === 3 ? [[.82, .30, .20, .13]] : [])] : k !== 'sea' || i > 4 ? [] : [[POOL[i][0], POOL[i][1], POOL[i][2] * 1.45, POOL[i][3] * 2.2 + .012], ...(i ? [[FALL[i - 1][0], (FALL[i - 1][1] + FALL[i - 1][2]) / 2, FALL[i - 1][3] * 3.4, (FALL[i - 1][2] - FALL[i - 1][1]) * .85]] : [])];
-  return { first, holes, party, OV, ov, buns, mill, pop, POOL, FALL, fish, bl, draw: (k, ...a) => { if (k === 'clk') clk(...a); else if (k === 'sea') sea(...a); else if (k === 'bak') bak(...a); }, tap, GEAR, PEND, g_, pd };
+  return { first, tune, holes, party, OV, ov, buns, mill, pop, POOL, FALL, fish, bl, draw: (k, ...a) => { if (k === 'clk') clk(...a); else if (k === 'sea') sea(...a); else if (k === 'bak') bak(...a); }, tap, GEAR, PEND, g_, pd };
 };
