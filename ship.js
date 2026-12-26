@@ -45,7 +45,7 @@ window.makeShip = G => {
     see_.clear(); if (!set || !on()) return; const s = new Set(set); for (const m of ships()) { let n = 0; while (m.c + n + 1 < N && s.has(at(m.r, m.c + n + 1))) n++; if (n) see_.set(m, n); }
   }
   function tap(m) { honk(m); m.sv += 7; m.ovx += 160; puff(m, 5); G.say(told('1') ? any([`"${who(m).nm}". Somebody painted that on in the dark.`, 'Pop the marble in front of her.', 'She only goes right. I respect that.', 'She honks at everybody. It is not you.']) : 'Pop the marble in front of her. She sails right.', 3); }
-  function hello() { if (on() && !told('2')) { G.say('She only goes right. Pop the marble in front of her.', 5); G.pose('advise', 3); return true; } }
+  function hello() { } // čo robiť, povie už rada na začiatku levelu
   function put(l) { load(); bag = []; o = { next: null, i: Math.random() * 3 | 0 }; see_.clear(); outs = []; } // samotné loďky postaví fill() podľa def.at
   const start = () => { if (on()) { put(); } else { o.next = null; outs = []; } };
   const keep = () => on() ? { l: ships().map(m => [m.r, m.c, who(m)]), next: o.next && { ...o.next }, i: o.i } : null, back = q => { if (!q) return; for (const [r, c, z] of q.l) { const m = at(r, c); if (m) m.sh = z; } o.next = q.next && { ...q.next }; o.i = q.i; see_.clear(); };

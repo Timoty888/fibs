@@ -59,7 +59,7 @@ window.makeDig = G => {
   // ---------- rady: koľko má guľka cenu, čo sa ukáže, čo povie Fibs ----------
   const near = (r, c) => D().l.some(o => !o.got && o.n && !open(r, c) && cells(o).some(([a, b]) => open(a, b) && Math.abs(a - r) + Math.abs(b - c) === 1)), value = m => { const d = D(); return !d || !d.s[m.r]?.[m.c] ? 0 : near(m.r, m.c) ? 3 : .8; };
   function hello() {
-    if (!has()) return; if (!told('1')) { G.say('Every pop digs. The shelf up there shows what to look for.', 5.5); G.pose('advise', 3); return true; }
+    if (!has()) return; if (!D().l.some(o => o.got || part(o)) && !told('1')) { G.say('The shelf up there shows what to look for.', 5); G.pose('advise', 3); return true; }
     if (D().l.some(o => !o.got && part(o)) && !told('2')) { G.say('Something sticks out! Now dig around it.', 5); G.pose('wow', 2.4); S.clink(1); return true; }
   }
   const LINE = { plain: ['The $? On the @. I saw it go down.', 'Dig on the @. That is where the $ is.', 'I know burying. The $: @.'], sweet: ['For you, darling, the truth. The $ is on the @.', 'Would I send you digging for nothing? The $. On the @.', 'Cross my heart, sweetheart. The $ is on the @.'] };

@@ -30,7 +30,7 @@ window.makeCat = G => { const $c = id => document.getElementById(id);
     for (const [m, v] of l) { if (m.dead || at(m.r, m.c) !== m || m.k !== K) continue; if (!m.hp && !v.hard) stir(m); else { await run(m, v); ran = true; } } return ran;
   }
   function stir(m) {
-    m.hp = 1; m.sv += 10; m.eye = G.time; mrrp(); P('ring', m.px, m.py - 20, 0, 0, .45, 44, [1.6, 1.4, 1], { grow: 1.6 }); if (told('2')) return; const n = G.world_.S.cat?.name; G.pose('wow', 1.6); G.say(n ? `One eye open. Careful, ${n}.` : 'One eye open. Pop beside her again and she runs.', 4.4);
+    m.hp = 1; m.sv += 10; m.eye = G.time; mrrp(); P('ring', m.px, m.py - 20, 0, 0, .45, 44, [1.6, 1.4, 1], { grow: 1.6 }); told('1'); if (told('2')) return; const n = G.world_.S.cat?.name; G.pose('wow', 1.6); G.say(n ? `One eye open. Careful, ${n}.` : 'One eye open. Pop beside her again and she runs.', 4.4);
   }
   async function run(m, v) {
     const p = plan(m, v.r, v.c), [dr, dc] = p.d, n = p.l.length, d = data(); m.hp = 1; meow(); if (!n) { m.sv += 14; m.hp = 0; return; } d.n++; G.count('cat'); const o = m.cat = { dr, dc, q: 0, s: 0, go: 0, f: 0 };

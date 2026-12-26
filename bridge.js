@@ -78,7 +78,7 @@ window.makeBridge = G => {
   const keep = () => D() ? { p: br.p.map(r => r.slice()), v: br.v.map(r => r.slice()), n: br.n, a: br.a, b: br.b, s: br.s?.slice() } : null, back = q => { const d = D(); if (!q || !d) return; Object.assign(d, { p: q.p.map(r => r.slice()), v: q.v.map(r => r.slice()), n: q.n, a: q.a, b: q.b, s: q.s ? q.s.slice() : null, w: null, door: 0, in: 0 }); d.y = grid7(1); falls = []; slide = []; link(); if (trip()?.meet) G.world_.far.away(meet() ? 1 : 0); };
 
   // ---------- hráč ----------
-  function hello() { const d = D(); if (!d) return; if (trip()) { if (!trip().hello || d.hi || d.n) return; d.hi = 1; G.say(trip().hello, 5.6); G.pose('advise', 3.4); return true; } if (told('2')) return; G.say('Every pop leaves a plank. Build a way to the open door.', 5.6); G.pose('advise', 3.4); return true; }
+  function hello() { const d = D(); if (!d) return; if (trip()) { if (!trip().hello || d.hi || d.n) return; d.hi = 1; G.say(trip().hello, 5.6); G.pose('advise', 3.4); return true; } }
   const spot = () => br.s ? [cx(br.s[1]), cy(br.s[0])] : [X0, cy(br.a)];
   function tap(p) {
     const d = D(); if (!d || d.w || d.a < 0 || st.busy) return false; const [x, y] = spot(); if (!d.s && Math.abs(p.x - x) < 64 && Math.abs(p.y - y) < 72) { d.hop = 1; const i = whoN(), n = d.miss.length - gap(); S.bell(4 + i % 6, 0, .16, x / 640); S.bell(6 + i % 6, .09, .12, x / 640); G.say(trip() ? n === 1 ? 'One plank is missing. Exactly one.' : any([line(0), `${n} planks are missing. I counted.`].filter(Boolean)) : n === 1 ? 'One plank. ONE.' : any([WHO[i][0], `${n} planks to go. I counted. Truly.`]), 3.4); return true; }
