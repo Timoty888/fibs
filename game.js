@@ -102,7 +102,7 @@ const perk = { far: 0, sight: 0, sun: 0, ball: 0, moves: 0, drop: 0, thrift: 0 }
 const costOf = id => Math.max(0, KIT[id].cost - (KIT[id].cost && perk.thrift ? 1 : 0)), duoCost = k => Math.max(0, DUO[k].cost - (perk.thrift > 1 ? 2 : perk.thrift ? 1 : 0)), duoKey = (a, b) => [a, b].sort().join('+'), duoOk = k => DUO[k] && st.moves > duoCost(k) && (k !== 'bun+undo' || !!snap);
 const partners = id => Object.keys(st.kit || {}).filter(o => o !== id && st.kit[o] && duoOk(duoKey(id, o)));
 function keep(cells) { goals.mark(); if (!st.tut) sc.guide = null; snap = { g: grid.map(r => r.map(m => [m.k, m.hp || 0])), fog: lvl.fog?.map(r => r.map(f => f.on)), have: lvl.have, raw: lvl.raw, turn: lvl.turn, bird: lvl.bird, dig: dig.keep(), beam: beam.keep(), ship: ship.keep(), bridge: bridge.keep(), guest: guest.keep(), moves: st.moves, free: st.free, cells: cells || [] }; }
-const spend = () => { st.wasFree = st.free > 0; if (st.wasFree) { st.free--; hudDirty = true; } else if (lvl.def?.rush) lvl.go = 1; else st.moves--; };
+const spend = () => { guest.beat(); st.wasFree = st.free > 0; if (st.wasFree) { st.free--; hudDirty = true; } else if (lvl.def?.rush) lvl.go = 1; else st.moves--; };
 function used(...ids) { goals.ev('help', ids.length); for (const id of ids) st.kit[id] = 0; world_?.helped?.(ids); if (st.again) { st.again = 0; st.kit[ids[0]] = 1; } }
 function kit() {
   const b = $('kit'), free = !st.tut && !st.over && sc.board > .9 && !!st.kit && !$('ui').classList.contains('town'); b.classList.toggle('on', free && Object.keys(st.kit).length > 0); if (!free) return; const mate = tool && !tool.duo && !tool.a ? partners(tool.id) : [];
@@ -182,7 +182,7 @@ function moves() {
   for (const a of marbles) if (special(a)) { out.push({ a, v: 14, use: 1 }); for (const q of mates(a)) if (q.r * N + q.c > a.r * N + a.c) out.push({ a, mate: q, v: 34, use: 1 }); } return out.sort((p, q) => q.v - p.v);
 }
 function fill(pk, pl = []) {
-  const d = lvl.def, rf = d?.seed ? lcg(d.seed) : Math.random; if (d?.seed) for (let c = 0; c < N; c++) rain[c] = lcg(d.seed * 31 + c * 7919 + 5); do { marbles = []; for (let r = 0; r < N; r++) { grid[r] = []; for (let c = 0; c < N; c++) { let k; do k = rf() * 5 | 0; while ((c > 1 && grid[r][c - 1].k === k && grid[r][c - 2].k === k) || (r > 1 && grid[r - 1][c].k === k && grid[r - 2][c].k === k)); grid[r][c] = marble(k, r, c); if (shape.on(r, c)) { grid[r][c].k = 12; marbles.pop(); } } } for (const [r, c] of pl) if (pk) grid[r][c].k = pk; for (const [r, c, k] of d?.pre || []) grid[r][c].k = k; if (d?.cat) cat.put(d.cat); } while (moves().filter(m => !m.carry).length < 4);
+  const d = lvl.def, rf = d?.seed ? lcg(d.seed) : Math.random; if (d?.seed) for (let c = 0; c < N; c++) rain[c] = lcg(d.seed * 31 + c * 7919 + 5); do { marbles = []; for (let r = 0; r < N; r++) { grid[r] = []; for (let c = 0; c < N; c++) { let k; do k = rf() * 5 | 0; while ((c > 1 && grid[r][c - 1].k === k && grid[r][c - 2].k === k) || (r > 1 && grid[r - 1][c].k === k && grid[r - 2][c].k === k)); grid[r][c] = marble(k, r, c); if (shape.on(r, c) || guest.wall(r, c)) { grid[r][c].k = 12; marbles.pop(); } } } for (const [r, c] of pl) if (pk) grid[r][c].k = pk; for (const [r, c, k] of d?.pre || []) grid[r][c].k = k; if (d?.cat) cat.put(d.cat); } while (moves().filter(m => !m.carry).length < 4);
 }
 const KIND = ['w', 'lg', 't', 'b', 'FC'];
 const spotX = q => { const x = (q.u - L.cu) * L.R[2]; return L.R[0] + (x < 0 ? x - L.gl : x + L.gr); }, spotY = q => L.R[1] + q.v * L.R[3];
@@ -283,7 +283,7 @@ function boom(x, y, pw, pal) {
   const f = calm ? .4 : 1; for (let i = 0; i < 54 * pw * f; i++) { const a = rnd(TAU), v = rnd(420, 1750); P('streak', x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.35, .9), rnd(40, 90), hot(pal[i % pal.length], 2.1, .3), { drag: 3, st: 1, g: 400 }); }
   for (let i = 0; i < 44 * pw * f; i++) { const a = rnd(TAU), v = rnd(60, 660); P(Math.random() < .3 ? 'flare' : 'dot', x, y, Math.cos(a) * v, Math.sin(a) * v - 120, rnd(.7, 2.0), rnd(6, 16), hot(pal[i % pal.length], 2.2, .5), { drag: 1.6, g: 260, tw: 1 }); }
 }
-async function settle() { do { while (jobs > 0) await wait(.03); } while (await cat.turn()); wind(); sing(); await bake(); await ship.sail(); await wait(.05); await fall(); while (await deliver()) await fall(); }
+async function settle() { do { while (jobs > 0) await wait(.03); } while (await cat.turn()); wind(); sing(); await bake(); await ship.sail(); await guest.work(); await wait(.05); await fall(); while (await deliver()) await fall(); }
 const rk = c => lvl.def?.seed && !st.tut && rain[c] ? rain[c]() * 5 | 0 : Math.random() * 5 | 0, ahead = [...Array(N)].map(() => []); let aheadT = [...Array(N)].fill(0);
 const nextK = c => { const a = ahead[c], see = () => { if (!perk.sight) return rk(c); const k = a.shift() ?? rk(); a.push(rk()); aheadT[c] = 1; return k; }, q = st.queue && st.queue[c]; if (q && q.length) { if (perk.sight) see(); return q.shift(); } const p = nextPiece(c); return p || see(); }; // líška naozaj vidí, čo príde
 const spawnY = n => L.by + -GV * (3.5 * C + C * (.35 + n * 1.02));
@@ -316,7 +316,7 @@ async function afterMove(free) { // free = kotúľanie gule ťah nestojí, takž
   for (let i = 0; !st.tut && i < (job() === 'lamp' ? 2 : 1) && await beam.burst(); i++) { killed = chain = 0; checkTown(); }
   const over = async () => { while (!st.tut && await bridge.cross()) { killed = chain = 0; checkTown(); } }; await over();
   if (!free && st.wasFree) { shock(0, L.by, 8, 900); Sound.tick(0); if (!st.free) say('And the clock breathes out.', 2.6); } else if (!free && !lvl.done()) { await beam.turn(); await bird.turn(); killed = chain = 0; if (!lvl.done()) { lvl.moved = 1; lvl.combo = 0; await motion(); await creep(); await over(); if (lvl.combo) say(any(MOTIONSAY[lvl.def.kind] || ['Did you plan that?']), 2.4); lvl.moved = 0; killed = chain = 0; } checkTown(); }
-  if (lvl.done() && !st.over) { st.over = true; st.busy = true; return win(); }
+  if (free) await guest.roll(); if (lvl.done() && !st.over) { st.over = true; st.busy = true; return win(); }
   if (st.moves <= 0 && steps() < 3) { st.over = true; return lose(); }
   if (st.moves <= 0) say(`${steps()} left in the ball. Roll it!`, 4); else if (st.moves <= 3 && fox.cur !== 'tense') { pose('tense', 2.2); }
   await unstick(); const then = !free && (await dig.turn() || await guest.turn()) ? null : await tricks.turn(free, did); if (st.moves <= 0 && steps() < 3 && !lvl.done()) { st.over = true; return lose(); } if (lvl.done() && !st.over) { st.over = true; st.busy = true; return win(); }
@@ -377,7 +377,7 @@ function aimMove(p) {
   const q = d < 40 ? null : cellAt(p.x, p.y), k = q && q.k < 5 && Math.abs(p.x) < C * 3.5 && Math.abs(p.y - L.by) < C * 3.5 ? q.k : null; if (k !== o.k) { o.k = k; if (k !== null) Sound.bell(4 + k, 0, .07); } const kk = o.k ?? sunKind(m); for (const z of marbles) z.gk = undefined; for (const z of sunSet(m, kk)) { z.glowTo = .22; z.gk = kk; }
 }
 async function aimEnd() {
-  const o = aimC, m = o.m; aimC = null; m.liftTo = 0; preview(null); m.glowTo = 0; if (o.mate && !o.mate.dead) { st.busy = true; keep([[m.r, m.c]]); spend(); kit(); chain = 1; await merge(m, o.mate); await settle(); await cascade(); return afterMove(); } if (m.k === 5 && o.a === null) { m.ovx += 260; say('Pull it where it should fly.', 3); return; } if (st.only && m.k === 5 && o.a !== st.only.ang) return;
+  const o = aimC, m = o.m; aimC = null; guest.touch(); m.liftTo = 0; preview(null); m.glowTo = 0; if (o.mate && !o.mate.dead) { st.busy = true; keep([[m.r, m.c]]); spend(); kit(); chain = 1; await merge(m, o.mate); await settle(); await cascade(); return afterMove(); } if (m.k === 5 && o.a === null) { m.ovx += 260; say('Pull it where it should fly.', 3); return; } if (st.only && m.k === 5 && o.a !== st.only.ang) return;
   st.busy = true; keep([[m.r, m.c]]); spend(); kit(); chain = 1; if (m.k === 5) fire(m, 1, o.a); else { m.fired = true; sun(m, o.k, 1); } await settle(); await cascade(); return afterMove();
 }
 function move(e) {
@@ -389,13 +389,13 @@ function move(e) {
   if (a >= .98) release();
 }
 function place(m, q, a, h, s) { const k = Math.sin(a * Math.PI) * 13, z = a * a * (3 - 2 * a), x0 = cx(m.c), y0 = cy(m.r), x1 = cx(q.c), y1 = cy(q.r); m.x = lerp(x0, x1, a) + (h ? 0 : k); m.y = lerp(y0, y1, a) - (h ? k : 0); q.x = lerp(x1, x0, z) - (h ? 0 : k); q.y = lerp(y1, y0, z) + (h ? k : 0); }
-function preview(pr) { for (const m of marbles) { m.gk = undefined; if (!drag || m !== drag.m) m.glowTo = 0; } cat.clear(); ship.clear(); bridge.clear(); bird.see(); if (!pr) return; const [a, b] = pr; swapCells(a, b); const gs = matches(); for (const g of gs) for (const m of g.set) m.glowTo = .95; if (lvl.def?.cat && gs.length) cat.see(gs.flatMap(g => [...g.set])); if (gs.length) { const l = gs.flatMap(g => [...g.set]); ship.see(l); bridge.see(l); } bird.see([a, b, gs]); swapCells(a, b); if (has('copy')) for (const [r, c] of mirror([[a.r, a.c], [b.r, b.c]])) { const z = at(r, c); if (z && z !== a && z !== b) z.glowTo = Math.max(z.glowTo, .5); } if (a.k > 4) a.glowTo = 1.4; if (b.k > 4) b.glowTo = 1.4; }
+function preview(pr) { for (const m of marbles) { m.gk = undefined; if (!drag || m !== drag.m) m.glowTo = 0; } cat.clear(); ship.clear(); bridge.clear(); bird.see(); guest.see(null); if (!pr) return; const [a, b] = pr; swapCells(a, b); const gs = matches(); for (const g of gs) for (const m of g.set) m.glowTo = .95; if (lvl.def?.cat && gs.length) cat.see(gs.flatMap(g => [...g.set])); if (gs.length) { const l = gs.flatMap(g => [...g.set]); ship.see(l); bridge.see(l); guest.see(l); } bird.see([a, b, gs]); swapCells(a, b); if (has('copy')) for (const [r, c] of mirror([[a.r, a.c], [b.r, b.c]])) { const z = at(r, c); if (z && z !== a && z !== b) z.glowTo = Math.max(z.glowTo, .5); } if (a.k > 4) a.glowTo = 1.4; if (b.k > 4) b.glowTo = 1.4; }
 function up(e) {
   if (yard?.on) return yard.up(e);
   Sound.wakeUp(); const own = ptr.on; ptr.on = 0; if (sc.hold?.on) { sc.hold.on = 0; sc.hold.miss?.(); } if (sc.map > .5) return world_?.up(own); if (world_?.vow?.on) return world_.vow.up(); if (roll && !roll.auto) { if (roll.on) return rollEnd(); if (!roll.over) return rollBack(); const q = C * 3.02; roll.auto = [[clamp(ptr.x, -q, q), clamp(ptr.y - (par.over ? 0 : 84), L.by - q, L.by + q)]]; return; /* pustená vo vzduchu: dopadne presne tam a vybuchne celá */ } if (aimC) return aimEnd(); if (drag) release();
 }
 async function release() {
-  const d = drag; drag = null; if (!d) return; const { m, n: q, t: a } = d; m.liftTo = 0; const back = async () => { const x0 = m.x, y0 = m.y, x1 = q?.x, y1 = q?.y; await tween(.2, t => { m.x = lerp(x0, cx(m.c), t); m.y = lerp(y0, cy(m.r), t); if (q) { q.x = lerp(x1, cx(q.c), t); q.y = lerp(y1, cy(q.r), t); } }, E.back); };
+  const d = drag; drag = null; if (!d) return; guest.touch(); const { m, n: q, t: a } = d; m.liftTo = 0; const back = async () => { const x0 = m.x, y0 = m.y, x1 = q?.x, y1 = q?.y; await tween(.2, t => { m.x = lerp(x0, cx(m.c), t); m.y = lerp(y0, cy(m.r), t); if (q) { q.x = lerp(x1, cx(q.c), t); q.y = lerp(y1, cy(q.r), t); } }, E.back); };
   if (!q || a < .34) { preview(null); m.glowTo = 0; if (a < .16) tricks.touch(m); return back(); }
   if (st.only && !((m === st.only.a && q === st.only.b) || (m === st.only.b && q === st.only.a))) { Sound.no(); preview(null); m.glowTo = 0; return back(); }
   st.busy = true; [m.r0, m.c0, q.r0, q.c0] = [m.r, m.c, q.r, q.c]; const h = m.r === q.r, s = h ? Math.sign(q.c - m.c) : Math.sign(q.r - m.r), a0 = a; await tween(.15 * (1 - a) + .03, t => place(m, q, lerp(a0, 1, t), h, s), E.out); swapCells(m, q); m.x = cx(m.c); m.y = cy(m.r); q.x = cx(q.c); q.y = cy(q.r); Sound.swap(); m.sv -= 3; q.sv -= 3;
@@ -586,7 +586,7 @@ const orbAt = (o, k) => { k = clamp(k); const e = k * k * (3 - 2 * k) * .55 + k 
 let tuneT = 0;
 function tune(dt) {
   if ((tuneT -= dt) > 0 || !world_) return; tuneT = .4; const w = world_, d = w.cur, on = sc.board > .5 && !!lvl.def, k = sc.lane > .5 ? w.lane.ln.k : on && d?.lane; if (st.tut) return Sound.scene('town', 0); if (yard?.on) return Sound.scene('yard', 6);
-  const p = on ? prog() : 0, late = on && !st.over && st.moves < 4 && p < 1; if (k) return Sound.scene(k, 2 + w.lane.count(k) * .75 + p * 1.5, late); if (on && (d?.id === 'dare' || d?.who === 3)) return Sound.scene('dare', 3 + p * 3, late); if (on && d?.id === 'night') return Sound.scene('night', 3 + p * 3, late);
+  const p = on ? prog() : 0, late = on && !st.over && st.moves < 4 && p < 1; if (k) return Sound.scene(k, 2 + w.lane.count(k) * .75 + p * 1.5, late); if (on && (d?.id === 'dare' || d?.who === 3)) return Sound.scene('dare', 3 + p * 3, late); if (on && lvl.def.job === 'dance') return Sound.scene('dance', 4 + p * 3); if (on && d?.id === 'night') return Sound.scene('night', 3 + p * 3, late);
   Sound.scene('town', w.S.lv ? 2 + w.S.lv * .75 + (w.S.ch ? 1 : 0) + p * 1.5 : p * 3, late);
 }
 function update(dt) {
