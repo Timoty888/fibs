@@ -11,7 +11,8 @@ window.makeLook = (G, H) => {
     { id: 'g3', t: 'Soap bubble', how: 'Win all three stars behind every door on Saltwater Steps', did: 'For three stars on all of Saltwater Steps.', n: () => three('sea'), from: 'Juno washed them. All of them. With great joy.', say: "They don't pop. I mean, they do. You know what I mean." },
     { id: 'g4', t: 'Midnight glass', how: 'Collect all seven stamps, one for each odd night', did: 'For all seven stamps, one for each odd night.', n: () => num(H.week.count(), 7), from: 'Seven nights, melted into glass.', say: 'Now you can see what I see at night. Everything.' },
     { id: 'g5', t: 'Gold leaf', how: 'Win all three stars everywhere on the white pier', did: 'For three stars everywhere on the white pier.', n: () => three('pier'), from: 'Real gold. I bit it.', say: 'Fancy. Suspiciously fancy.' },
-    { id: 'g6', t: 'Storm glass', how: 'Work 25 night shifts', did: 'For 25 night shifts.', n: () => num(S().night || 0, 25), from: 'Moss caught a storm. He keeps the rest in a jar.', say: 'It tickles. In a loud way.' }];
+    { id: 'g6', t: 'Storm glass', how: 'Work 25 night shifts', did: 'For 25 night shifts.', n: () => num(S().night || 0, 25), from: 'Moss caught a storm. He keeps the rest in a jar.', say: 'It tickles. In a loud way.' },
+    { id: 'g7', t: 'Pearl glass', how: 'The last crate from the night boat', did: 'For opening every crate from the night boat.', n: () => [H.crate.c().got.length, 9], say: 'It looks like the moon broke. Nicely.' }];
   const SCARF = [
     { id: 's0', t: 'Her own', say: 'Ah. That one. You would not understand.' },
     { id: 's1', t: "Mabel's knitting", how: 'Finish chapter one', did: 'For chapter one. All of it.', n: () => num(S().ch ? 1 : 0, 1), from: 'Mabel knitted it for Fibs. It took her four years.', say: 'It itches. I am never taking it off.' },
@@ -20,16 +21,17 @@ window.makeLook = (G, H) => {
     { id: 's4', t: 'Gold thread', how: 'Read Fibs right 15 times', did: 'For reading Fibs right 15 times.', n: () => num(S().fib?.ok || 0, 15), from: 'You catch her often. She respects that. A little.', say: 'You only got this because I let you. Obviously.' },
     { id: 's5', t: 'Confetti', how: 'A friend answers your card', did: 'For a friend who answered your card.', n: () => num(Object.keys(S().pc?.kn || {}).length, 1), from: 'Somebody out there looked at your town. And at you.', say: 'You have a FRIEND? Since when?' },
     { id: 's6', t: 'Night sky', how: 'Draw three constellations', did: 'For three constellations of your own.', n: () => num((S().sky?.c || []).length, 3), from: 'Barnaby counted the stars on it. Forty one.', say: 'I am dressed as Tuesday.' }];
-  const ALL = [...GLASS, ...SCARF], of = id => ALL.find(o => o.id === id), have = o => !o.how || k().got.includes(o.id), ready = o => { if (!o.how) return true; const [a, b] = o.n(); return a >= b; };
+  const TOY = H.crate.TOYS.map((t, i) => ({ id: 't' + i, t: t.t, toy: 1, how: 'It comes in a crate on the night boat', n: () => [0, 1], say: t.say[0] }));
+  const ALL = [...GLASS, ...SCARF, ...TOY], of = id => ALL.find(o => o.id === id), have = o => o.toy ? H.crate.c().got.includes(+o.id[1]) : !o.how || k().got.includes(o.id), ready = o => { if (!o.how) return true; const [a, b] = o.n(); return a >= b; };
   const due = () => ALL.filter(o => o.how && !have(o) && ready(o)), mine = () => ALL.filter(have).length;
-  const pic = (o, cls = '') => { const i = o.id[0] === 'g' ? +o.id[1] : 8 + +o.id[1], e = h('i', 'lk ' + cls); e.style.backgroundPosition = `${i % 5 * 25}% ${(i / 5 | 0) * 50}%`; return e; };
-  const wears = o => o.id[0] === 'g' ? k().g === +o.id[1] : k().s === +o.id[1];
-  function put(o) { const q = k(); if (o.id[0] === 'g') { q.g = +o.id[1]; if (q.g) S().hadg = 1; } else { q.s = +o.id[1]; fox.sv += 6; } H.save(); Sound.special(); }
+  const pic = (o, cls = '') => { if (o.toy) return img(`toy_${+o.id[1] + 1}`, ''); const i = o.id[0] === 'g' ? +o.id[1] : 8 + +o.id[1], e = h('i', 'lk ' + cls); e.style.backgroundPosition = `${i % 5 * 25}% ${(i / 5 | 0) * 50}%`; return e; };
+  const wears = o => o.toy ? H.crate.on() === +o.id[1] : o.id[0] === 'g' ? k().g === +o.id[1] : k().s === +o.id[1];
+  function put(o) { if (o.toy) return H.crate.put(+o.id[1]); const q = k(); if (o.id[0] === 'g') { q.g = +o.id[1]; if (q.g) S().hadg = 1; } else { q.s = +o.id[1]; fox.sv += 6; } H.save(); Sound.special(); }
   // ---------- skriňa ----------
   function open(last) {
     const top = h('div', 'lfsay'); if (last?.q) { top.className = 'lfsay on'; top.append(img('face_fibs', 'Fibs'), h('q', '', last.q)); } else if (last?.how) { const [a, b] = last.n(); top.append(h('span', '', h('b', '', last.how), b > 1 ? h('small', '', `${a} of ${b}`) : '')); } else top.append(h('span', '', mine() < 3 ? 'Everything here has a story. Tap one to see how to get it.' : 'Tap one to wear it.'));
     const row = (t, l) => [h('h4', 'lkh', t), h('ul', 'lf lkl', ...l.map(o => { const y = have(o), nw = !y && ready(o), b = btn(y ? 'y' + (wears(o) ? ' w' : '') : nw ? 'y nw' : 'no' + (last === o ? ' on' : ''), () => { if (nw) { k().got.push(o.id); put(o); return open({ q: o.say }); } if (!y) { Sound.tick(0); return open(o); } if (!wears(o)) put(o); open({ q: o.say }); }, h('span', '', pic(o)), h('small', '', o.t)); if (nw) b.append(h('em', '', 'New')); else if (!y) { const [a, c] = o.n(); if (a && c > 1) b.append(h('em', '', `${a}/${c}`)); } b.setAttribute('aria-label', y ? `${o.t}${wears(o) ? ', in use' : ''}` : nw ? `${o.t}, new` : `${o.t}, locked. ${o.how}`); return h('li', '', b); }))];
-    const e = $('sheet'), y = H.m.sheet ? e.scrollTop : 0; H.B.ui.panel('The wardrobe', `${mine()} of ${ALL.length}. Nothing here makes the game easier. Only prettier.`, top, ...row('Glass for the marbles', GLASS), ...row('Scarves for Fibs', SCARF), btn('cta', () => H.B.close(), 'Done')); e.scrollTop = last?.how ? 0 : y;
+    const e = $('sheet'), y = H.m.sheet ? e.scrollTop : 0; H.B.ui.panel('The wardrobe', `${mine()} of ${ALL.length}. Nothing here makes the game easier. Only prettier.`, top, ...row('Glass for the marbles', GLASS), ...row('Scarves for Fibs', SCARF), ...row('On the windowsill', TOY), btn('cta', () => H.B.close(), 'Done')); e.scrollTop = last?.how ? 0 : y;
   }
   // ---------- nový kus: ukáže sa sám, hneď ako si ho hráč zaslúži ----------
   async function reveal() { // naraz najviac dva, ďalšie počkajú na ďalší návrat
