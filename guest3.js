@@ -67,5 +67,6 @@ window.makeGuest3 = (G, U) => {
     icon(g) { g.lineJoin = 'round'; const f = (x, y, c, r = 25) => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.fillStyle = c; g.beginPath(); g.arc(x + Math.cos(a) * r * .74, y + Math.sin(a) * r * .74, r * .52, 0, TAU); g.fill(); } g.fillStyle = '#ffe28a'; g.beginPath(); g.arc(x, y, r * .44, 0, TAU); g.fill(); }; g.lineWidth = 9; g.strokeStyle = '#2f9a56'; g.lineCap = 'round'; for (const x of [-34, 0, 34]) { g.beginPath(); g.moveTo(x, -16); g.lineTo(x * .15, 40); g.stroke(); } g.shadowBlur = 0; f(-36, -20, '#ff5f8d'); f(36, -20, '#8a5cf0'); f(0, -40, '#ff9a2e', 29); const p = new Path2D('M-36 18 L36 18 L15 74 L-15 74 Z'); g.lineWidth = 9; g.strokeStyle = '#4a2a86'; g.stroke(p); g.fillStyle = '#fff3d6'; g.fill(p); g.fillStyle = '#e8364f'; g.fillRect(-26, 34, 52, 11); return true; },
     hello: 'Three people, three wishes. The dots are how long they wait.'
   };
+  Object.assign(U, { card, at, F, hudAt }); // tabuľku nad doskou používajú aj ďalšie hry
   return { theory, orders };
 };
