@@ -22,6 +22,8 @@ window.makeNext = (G, H) => {
     const tl = H.tall.due(); if (tl !== undefined) return H.tall.step(tl);
     // stavba na námestí hneď na začiatku, ďalšia vždy po dokončenej uličke; kto ju odloží, toho už karta nenaháňa
     const nb = Math.min(3, 1 + ['bak', 'clk', 'sea'].filter(q => lane.count(q) > 5).length), p = s.lv && (s.nb || 0) < nb && B.spots().filter(o => o.a).length < nb ? B.firstPlot() : null; if (p) return { kind: 'build', nb, id: p.id, p, face: 'fibs', u: p.u, ic: HAMMER, at: spot(p), title: SEAT[p.id], why: `Three neighbours have an idea. You have ${Math.round(s.light)} light.`, get: ['Something new in town', 'It helps you play'], cta: 'Build there' };
+    // svetlo má byť na niečo: keď ho je dosť, stojaca stavba môže povyrásť; najviac raz za dve výhry a nikdy nie namiesto človeka
+    const gr = B.spots().filter(o => o.a && o.a.s < 3 && s.light >= B.COST[o.a.s]).sort((a, b) => a.a.s - b.a.s)[0]; if (gr && s.lv && H.kin.total() - (s.gw ?? -9) > 1) { const K = B.KIND[gr.a.k]; return { kind: 'build', grow: 1, id: gr.p.id, p: gr.p, face: F.ASK[gr.a.k].by, item: `bt_${gr.a.k}${gr.a.s + 1}`, u: gr.p.u, ic: UP, at: spot(gr.p), title: `The ${K.name} can grow`, why: `You have ${Math.round(s.light)} light. It needs ${B.COST[gr.a.s]}.`, get: [K.fx[gr.a.s], 'The whole town sees it'], cta: 'Make it grow' }; }
     // prvý človek, ktorý sa vrátil domov, je na chvíľu hlavný krok, aby bolo jasné, čo sa deje a prečo; ďalší už čakajú len ako drobnosť
     if (H.kin.waiting() !== undefined && !H.kin.list.length && !s.kin.sk) { const w = H.kin.waiting(); return { kind: 'kin', id: 'kin', kin: 1, face: 'k' + w, u: H.kin.WU, at: () => H.kin.spot(), title: 'Somebody with a suitcase', why: 'She saw your lights from the other side of the hills.', get: ['A neighbour comes home', 'Her window pays light'], cta: 'Say hello' }; }
     if (H.roof.main()) { const q = H.roof.n; return { kind: 'roof', id: 'roof' + q, roof: 1, face: 'fibs', u: H.roof.SPOT.u, at: H.roof.at, title: 'Fibs is on the roof', why: q ? 'She left the ladder out. For you. She says it fell there.' : 'Yes, she is also on the bench. Do not ask.', get: q ? ['A story, mostly true', '12 light, if you catch her'] : ['A story, mostly true', 'How to tell when she lies'], cta: 'Climb up' }; }
@@ -96,6 +98,6 @@ window.makeNext = (G, H) => {
   const around = () => { look = 3.8; $('map').classList.add('look'); };
   const start = () => { v = { n: 0, intro: 0, seen: {}, ready: 0 }; side = null; look = 0; acc = 0; $('map').classList.remove('look'); };
   const ready = () => { v.ready = 1; if (m.on && !m.sheet) pins(); };
-  const shows = (k, id) => side?.k === k && (id === undefined || side.id === id) || k === 'plot' && now?.kind === 'build' && now.id === id || look > 0 && !!S().met?.[k];
+  const shows = (k, id) => side?.k === k && (id === undefined || side.id === id) || (k === 'plot' && !now?.grow || k === 'up' && now?.grow) && now?.kind === 'build' && now.id === id || look > 0 && !!S().met?.[k];
   return { main, pins, tick, start, sync: () => { now = main(); }, ready, around, shows, card, WANT, openSide: () => side && open(side), get now() { return now; }, get side() { return side; }, get fresh() { return !v.intro && all().some(o => !S().met?.[o.k]); } };
 };

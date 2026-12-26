@@ -4,11 +4,11 @@ window.makeGoals = G => {
   // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier)
   const OF = {
     oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 16',
-    b1: 'step 2,chain 5', b2: 'spark 2,chain 5', b3: 'ball 16,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
-    c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 16,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 7',
-    h1: 'step 2,sun 1', h2: 'ball 18,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 7', h6: 'solo,comet 5',
-    p1: 'step 8,sun 2', p2: 'chain 5,step 25', p3: 'left 5,ball 18', p4: 'chain 5,step 16', p5: 'step 2,big 44', p6: 'comet 4,left 7',
-    f1: 'spark 2,left 6', f2: 'chain 5,comet 4', f3: 'sun 1,ball 18', f4: 'spark 2,chain 5', f5: 'left 3,big 28', f6: 'solo,last'
+    b1: 'step 2,chain 5', b2: 'spark 2,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
+    c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 20,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 7',
+    h1: 'step 2,sun 1', h2: 'ball 21,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
+    p1: 'step 8,sun 2', p2: 'chain 5,step 25', p3: 'left 4,ball 20', p4: 'chain 5,step 16', p5: 'step 2,big 44', p6: 'comet 4,left 4',
+    f1: 'spark 2,left 4', f2: 'chain 5,comet 4', f3: 'sun 1,ball 20', f4: 'spark 2,chain 5', f5: 'left 3,big 28', f6: 'solo,last'
   };
   const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], num = n => NUM[n] || n;
   const STEP = { loaf: n => `Bake ${num(n)} loaves in one move`, letter: n => `Post ${num(n)} letters in one move`, song: n => `Sing ${num(n)} notes in one move`, hour: n => `Wind ${n} hours in one move`, fog: n => `Clear ${n} fog in one move`, ship: n => `Bring in ${num(n)} boats in one move`, dig: n => `Find ${num(n)} things in one move`, cabin: n => `Land ${num(n)} cabins in one move`, beam: n => `Pop ${n} in the light in one move`, lamp: n => `Flash the lamp ${n < 3 ? 'twice' : num(n) + ' times'} in one move`, pick: (n, d) => `Pop ${n} ${COLS[d.col]} in one move`, bridge: n => `Walk ${num(n)} home in one move` };
@@ -20,8 +20,8 @@ window.makeGoals = G => {
   // nočné zmeny: každá noc iná dvojica, z toho, čo sa v tej práci naozaj dá
   function pick(d) {
     if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return parse('chain 5,spark 1'); const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
-    const from = l => l.filter(Boolean)[r() * l.filter(Boolean).length | 0], step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job], a = from(['chain 4', 'spark 1', 'comet 2', 'sun 1', 'ball 14', 'last', 'left 3', 'solo', `pop${r() * 5 | 0} 26`, d.cat && 'cat 2', step]);
-    const same = q => parse(q)[0].k === parse(a)[0].k || T[parse(q)[0].k].keep && T[parse(a)[0].k].keep; return parse(a + ',' + from(['chain 5', 'spark 3', 'comet 4', 'sun 2', 'ball 18', 'big 40', 'left 5', `pop${r() * 5 | 0} 42`, d.cat && 'cat 3'].filter(q => q && !same(q))));
+    const from = l => l.filter(Boolean)[r() * l.filter(Boolean).length | 0], step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job], a = from(['chain 4', 'spark 1', 'comet 2', 'sun 1', 'ball 18', 'last', 'left 3', 'solo', `pop${r() * 5 | 0} 26`, d.cat && 'cat 2', step]);
+    const same = q => parse(q)[0].k === parse(a)[0].k || T[parse(q)[0].k].keep && T[parse(a)[0].k].keep; return parse(a + ',' + from(['chain 5', 'spark 3', 'comet 4', 'sun 2', 'ball 22', 'big 40', 'left 5', `pop${r() * 5 | 0} 42`, d.cat && 'cat 3'].filter(q => q && !same(q))));
   }
 
   let list = [], M = {}, have0 = 0, pops = 0, rolled = 0, box, tapB, hideT = 0, mode = '', key = '';
