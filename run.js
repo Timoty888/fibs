@@ -27,7 +27,7 @@ window.makeRun = (G, H) => {
     G.beam.back(o.bm); G.ship.back(o.sp); G.bridge.back(o.bk); G.guest.back(o.gk); lvl.shown = lvl.have; G.hud();
   }
   const HI = ['You left. I sat on the board. It is still warm.', 'There you are! I touched nothing. Count them.', 'Where were we? Oh. You were winning. Or I was.', 'I kept your place. And one marble. No, I put it back.'];
-  function hello() { from = null; G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); G.say(st.moves > 0 ? any(HI) : 'No moves left. But look, the ball is not empty. Roll it!', 6); }
+  function hello() { from = null; G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); if (st.moves > 0 || st.free > 0) G.say(any(HI), 6); else G.wait(1.5).then(() => { if (!st.over && !st.busy) G.last.begin(); }); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && !st.busy) save(); }); addEventListener('pagehide', () => { if (!st.busy) save(); });
   return { save, take, clear, resume, before, put, hello, data };
 };
