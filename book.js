@@ -71,7 +71,7 @@ window.makeBook = (G, H) => {
   const letter = () => S().letter === undefined ? null : S().letter ? h('div', '', h('p', 'q', 'The letter with your name'), h('blockquote', '', H.lane.LETTER)) : btn('cta', () => { close(); H.lane.readLetter(); }, 'Open the letter with your name');
   const open = (i = 0) => [promises, people, () => H.B.dark(tabs(2), letter()), fox][i]();
   function fox() { // zápisky o Fibs: čo robila a či klamala; z čoho sa prezradí, si musí všimnúť hráč
-    const n = H.fibNotes(); if (!n) return open(0); panel('Notes on Fibs', `You read her right ${n.ok} of ${n.n} times. One of her habits gives her away.`, tabs(3), h('ul', 'saw notes', ...n.rows.map(r => r.x ? h('li', 'chg', h('span', '', r.x)) : h('li', r.lie ? 'lie' : 'tru', h('b', '', r.lie ? 'Lie' : 'Truth'), h('i', r.right ? 'y' : '', r.right ? 'you knew' : 'she got you'), h('span', '', r.t[0].toUpperCase() + r.t.slice(1) + '.')))));
+    const n = H.fibNotes(); if (!n) return open(0); panel('Notes on Fibs', `You read her right ${n.ok} of ${n.n} times. One of her habits gives her away.`, tabs(3), h('ul', 'saw notes', ...n.rows.map(r => r.x ? h('li', 'chg', h('span', '', r.x)) : h('li', r.lie ? 'lie' : 'tru', h('b', '', r.lie ? 'Lie' : 'Truth'), h('i', r.right ? 'y' : '', r.right ? 'you knew' : 'she got you'), h('span', '', r.t[0].toUpperCase() + r.t.slice(1) + '.')))), ...H.roof.strip());
   }
 
   // ---------- spomienky: najviac jedna naraz, najskôr po piatich leveloch, tá istá nikdy dvakrát ----------

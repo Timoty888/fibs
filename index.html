@@ -234,6 +234,7 @@ body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:non
 #ui.lean #kit,#ui:has(#say.on #ask:not([hidden])) #kit{opacity:0;pointer-events:none}
 .ks{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:14px;margin:10px 0 2px}.ks .lfsay{margin:0;position:relative;min-height:84px;padding:12px 15px;font-size:17px}.ks .lfsay::before{content:"";position:absolute;left:-9px;top:50%;width:18px;height:18px;margin-top:-9px;background:#fff6df;transform:rotate(45deg);border-radius:3px}.mgr{display:flex;justify-content:center;gap:6px;margin:12px 0 10px;perspective:600px}
 .mgr span{position:relative;width:56px;height:74px;transform-style:preserve-3d;transform:rotateY(0);transition:none}
+.rbell{position:absolute;left:50%;bottom:calc(var(--sb) + 16px);width:150px;padding:0;border:0;background:none;transform:translate(-50%,240px);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;opacity:0;pointer-events:none;z-index:4;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.rbell i{display:block;width:118px;height:107px;margin:0 auto;background:url(assets/rbell.webp) center/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(10,2,40,.55));transform-origin:50% 90%;animation:rbi 2.6s ease-in-out infinite}.rbell span{display:block;margin-top:5px;color:#ffe2a0;font:800 16px/1.1 "Baloo 2","Trebuchet MS",sans-serif;text-shadow:0 2px 6px rgba(20,4,50,.9),0 0 2px #1a0a3a}.rbell.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.rbell.hit i{animation:rbh .7s ease-out}.rbell.hit span,.rbell.hers span{visibility:hidden}.rbell:active i{transform:scale(1.04,.88)}@keyframes rbi{0%,86%,100%{transform:none}90%{transform:rotate(-4deg)}95%{transform:rotate(4deg)}}@keyframes rbh{0%{transform:scale(1.12,.70)}18%{transform:scale(.92,1.14) rotate(-6deg)}36%{transform:scale(1.04,.96) rotate(5deg)}55%{transform:rotate(-3deg)}75%{transform:rotate(2deg)}100%{transform:none}}#ui.roofed #pick{bottom:calc(var(--sb) + 26px);z-index:4}@media(max-height:700px){.rbell{bottom:calc(var(--sb) + 8px);width:130px}.rbell i{width:92px;height:84px}}
 .mgr i,.mgr b{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mgr i{background:url(assets/mcard.webp) center/108% 108%;box-shadow:0 4px 9px rgba(8,2,40,.45)}
 .mgr b{display:grid;place-items:center;padding-top:2px;background:linear-gradient(#fffaf0,#ffe6b4);box-shadow:inset 0 0 0 2px #d9963a,0 4px 9px rgba(8,2,40,.45);font:800 16px/1 "Baloo 2",sans-serif;letter-spacing:.02em;color:#4a1fb0;transform:rotateY(180deg)}
@@ -424,7 +425,7 @@ body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:non
 <script src="dare.js"></script>
 <script src="post.js"></script>
 <script src="pals.js"></script>
-<script src="kin.js"></script><script src="fav.js"></script><script src="magic.js"></script>
+<script src="kin.js"></script><script src="fav.js"></script><script src="magic.js"></script><script src="roof.js"></script>
 <script src="crate.js"></script>
 <script src="look.js"></script>
 <script src="panes.js"></script>
