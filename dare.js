@@ -22,6 +22,11 @@ window.makeDare = (G, H) => {
   }
   const played = () => { const q = S().dare; return q?.d === day() ? q : null; }, clean = s => String(s || '').replace(/[<>{}&"|]/g, '').trim().slice(0, 12), GN = 'fp_me', me = () => { let g = ''; try { g = localStorage.getItem(GN); } catch (e) {} return clean(S().name || g); };
 
+  // ---------- triky na cestu: s číslom sa dá poslať aj Fibs, každú noc ponúka iné tri ----------
+  const PR = [['steal', 'The thief', 'I fish one marble out. Quietly.'], ['fog', 'The fog', 'I breathe on the glass. Slowly.'], ['photo', 'The photo', 'I change one marble. Smile!'], ['shell', 'Three cups', 'I hide a comet. I shuffle fast.'], ['sing', 'The song', 'I sing. They sing it back. Or not.'], ['hide', 'Hide and seek', 'I hide. They look. They always look twice.']];
+  const WON = [n => `${n} caught your thief.`, n => `${n} wiped your fog away.`, n => `${n} found what you changed in the photo.`, n => `${n} found the right cup.`, n => `${n} sang your song back.`, n => `${n} found Fibs. Every time.`], LOST = ['Your thief got away with a marble.', 'Your fog worked. A bit too well.', 'Nobody noticed your photo trick.', 'Your three cups worked. Wrong cup!', 'Your song won. Fibs will not stop humming it.', 'Fibs is still hiding. Tell her it is over.'];
+  const crew = d => { const r = G.lcg(d * 911 + 5), l = [0, 1, 2, 3, 4, 5]; while (l.length > 3) l.splice(r() * l.length | 0, 1); return l; };
+
   // ---------- odkaz: všetko, čo druhý telefón potrebuje; pravda je v ňom zamiešaná, aby sa nedala prečítať očami ----------
   const KEY = 'fibsandpromises', mix = i => KEY.charCodeAt(i % 15) + i * 7 & 255;
   const enc = a => { const b = new TextEncoder().encode(a.join('|')); let c = 7, s = ''; b.forEach((v, i) => { c = c * 31 + v & 255; s += String.fromCharCode(v ^ mix(i)); }); return btoa(s + String.fromCharCode(c)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -34,8 +39,8 @@ window.makeDare = (G, H) => {
   }
   function read(hash) {
     try {
-      const a = open_(hash, 'f'); if (!a) return null; const [v, d, name, t, cl, to, tt, tc, tb] = a, num = x => clamp(Math.round(+x) || 0, 0, 9999); if (v !== '1' || !(+d > T0 - 5 && +d < T0 + 9000)) return null;
-      return { d: +d, name: clean(name) || 'Somebody', t: num(t), c: num(cl), re: to === undefined ? null : { name: clean(to) || 'You', t: num(tt), c: num(tc), b: +tb } };
+      const a = open_(hash, 'f'); if (!a) return null; const [v, d, name, t, cl, to, tt, tc, tb, tr, tw] = a, num = x => clamp(Math.round(+x) || 0, 0, 9999), pr = /^[0-5]$/.test(tr || '') ? +tr : undefined; if (v !== '1' || !(+d > T0 - 5 && +d < T0 + 9000)) return null;
+      return { d: +d, name: clean(name) || 'Somebody', t: num(t), c: num(cl), pr: to ? undefined : pr, re: !to ? null : { name: clean(to) || 'You', t: num(tt), c: num(tc), b: +tb, pr, pw: +tw || 0 } };
     } catch (e) { return null; }
   }
   const link = (a, k = 'f') => (/github\.io$|^localhost$|^127\./.test(location.hostname) ? location.origin + location.pathname : SITE) + `#${k}.` + enc(a);
@@ -45,7 +50,7 @@ window.makeDare = (G, H) => {
   let riv = null, over = 0, half = 0, going = 0, guest = 0;
   const rival = d => { const f = fibs(d); return { d, name: 'Fibs', fox: 1, t: f.t, c: f.c }; };
   async function play(q) {
-    if (going) return; going = 1; riv = q; over = half = 0; const d = make(q.d); d.need = Math.max(20, q.c); H.B.onClose = null; for (const w of G.words) w.hold = false; await H.leave(); H.cur = d; pose('advise', 4);
+    if (going) return; going = 1; riv = q; over = half = 0; const d = make(q.d); d.need = Math.max(20, q.c); H.B.onClose = null; for (const w of G.words) w.hold = false; await H.leave(); H.cur = d; G.tricks.hire(q.pr === undefined ? null : { k: PR[q.pr][0], who: q.name }); pose('advise', 4);
     say(q.fox ? `I got ${q.c} on this one. Beat that.` : `${q.name} says ${q.c}. Same board. Same marbles.`, 4.4); await wait(2.2); await H.play({}); going = 0;
   }
   function turn() { // medzi ťahmi: komu sa darí
@@ -69,17 +74,21 @@ window.makeDare = (G, H) => {
   const ball = n => h('i', 'ini', (n || '?')[0].toUpperCase()), side = (pic, name, n, win, said) => h('div', 'dc' + (win ? ' y' : ''), pic, h('b', '', String(n)), h('small', '', name), said !== undefined && said !== n ? h('s', '', `said ${said}`) : null);
   const duel = (you, q) => h('div', 'duel', side(ball(me() || 'You'), 'You', you, you >= q.t), side(q.fox ? img('face_fibs') : ball(q.name), q.name, q.t, q.t >= you, q.c));
   const FIB = (v, t) => { const k = v / Math.max(1, t); return v === t ? ['the truth', 'The truth. Bold. Nobody ever believes the truth.'] : k > 1.7 ? ['a huge fib', 'Nobody will swallow that. I love it.'] : k > 1.35 ? ['a big fib', 'Greedy. Keep a straight face when you send it.'] : k > 1.1 ? ['a fib', 'Mm. Believable. I am almost proud of you.'] : k > 1 ? ['a tiny fib', 'A tiny one. Tiny ones are the best ones.'] : k > .8 ? ['a sly fib', 'Less than you did? Oh, that is sneaky.'] : ['a modest fib', 'Too modest. Modest people are hiding something.']; };
+  function along(d, c) { // tri triky na cestu; ďalšie ťuknutie výber zruší
+    let k; const l = crew(d).map(i => { const b = btn('', () => { k = k === i ? undefined : i; for (const x of l) x.setAttribute('aria-pressed', x === b && k !== undefined); c.textContent = k === undefined ? 'Fine. I will stay in.' : PR[i][2]; Sound[k === undefined ? 'tick' : 'special'](); G.pose(k === undefined ? 'kind' : 'l_r', 1.6); }, h('i', '', ''), PR[i][1]); b.firstChild.style.backgroundPosition = `${i * 20}% 0`; b.setAttribute('aria-pressed', false); return b; });
+    return { el: h('div', 'prk', h('b', '', 'Send Fibs along with a trick?'), h('div', '', ...l)), get k() { return k; } };
+  }
   function tell(you, q) { // posúvač: povieš pravdu, alebo si trochu prihreješ polievočku?
-    const to = q && !q.fox ? q.name : '', lo = Math.round(you * .4), hi = Math.max(you + 30, Math.round(you * 2.1)), n = h('b', '', String(you)), t = h('small', '', 'the truth'), c = h('q', '', 'The truth? Or something nicer?'), r = h('input'), nm = me() ? null : h('input', 'nm'); let v = you, was = 'the truth';
+    const to = q && !q.fox ? q.name : '', lo = Math.round(you * .4), hi = Math.max(you + 30, Math.round(you * 2.1)), n = h('b', '', String(you)), t = h('small', '', 'the truth'), c = h('q', '', 'The truth? Or something nicer?'), r = h('input'), nm = me() ? null : h('input', 'nm'); let v = you, was = 'the truth'; const fox = to ? null : along(q?.d ?? S().dare.d, c), sn = G.tricks.sent;
     Object.assign(r, { type: 'range', min: lo, max: hi, step: 1, value: you }); r.setAttribute('aria-label', 'The number you tell'); const paint = () => r.style.setProperty('--p', (r.value - lo) / (hi - lo) * 100 + '%'); paint();
     r.oninput = () => { v = +r.value; if (Math.abs(v - you) <= (hi - lo) * .014) v = you; const [a, b] = FIB(v, you); n.textContent = v; paint(); if (a !== was) { was = a; t.textContent = a; c.textContent = b; t.className = v === you ? '' : 'f'; Sound.tick(v === you ? 0 : .3); } };
     if (nm) { nm.maxLength = 12; nm.placeholder = 'your name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.setAttribute('aria-label', 'Your name'); }
     const go = btn('cta', async () => {
       if (nm) { const x = clean(nm.value); if (!x) { nm.classList.remove('no'); void nm.offsetWidth; nm.classList.add('no'); Sound.no(); return nm.focus(); } if (guest) try { localStorage.setItem(GN, x); } catch (e) {} store(s => { s.name ||= x; }); nm.blur(); }
-      const d = q?.d ?? S().dare.d, u = link(['1', d, me() || 'Somebody', you, v, ...(to ? [to, q.t, q.c, +!!q.b] : [])]), text = to ? `I played your board, ${to}. I lit ${v}. Do you believe me?` : `I lit ${v} lights in Truehaven tonight. Do you believe me? Same board for you:`, k = await post(`${text}\n${u}`);
+      const d = q?.d ?? S().dare.d, u = link(['1', d, me() || 'Somebody', you, v, ...(to ? [to, q.t, q.c, +!!q.b, ...(q.pr !== undefined && sn?.done ? [q.pr, sn.ok] : [])] : fox.k !== undefined ? ['', '', '', '', fox.k] : [])]), text = to ? `I played your board, ${to}. I lit ${v}. Do you believe me?` : `I lit ${v} lights in Truehaven tonight. Do you believe me? Same board for you${fox.k !== undefined ? ', and I sent you a fox' : ''}:`, k = await post(`${text}\n${u}`);
       if (!k) return; if (k === 3) { const x = h('input', 'nm'); x.value = u; x.readOnly = true; go.after(x); x.select(); c.textContent = 'Copy this and send it to somebody who trusts you.'; return; } c.textContent = k === 2 ? 'Copied. Paste it to somebody who trusts you.' : 'Sent. Now look innocent.'; go.textContent = 'Send it again'; Sound.star(1); G.pose('happy', 2);
     }, to ? `Send it to ${to}` : 'Send it to a friend');
-    return h('div', 'tell', h('h4', '', to ? `What do you tell ${to}?` : 'What do you tell a friend?'), h('div', 'dv', n, t), r, h('div', 'who', img('face_fibs'), h('span', 'vow', c)), nm, go);
+    return h('div', 'tell', h('h4', '', to ? `What do you tell ${to}?` : 'What do you tell a friend?'), h('div', 'dv', n, t), r, h('div', 'who', img('face_fibs'), h('span', 'vow', c)), fox?.el, nm, go);
   }
   const out = t => btn('txt', () => close(), t), home = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
   const after = () => { H.B.onClose = () => guest ? home() : H.m.on ? 0 : H.enter(); };
@@ -105,9 +114,9 @@ window.makeDare = (G, H) => {
   function arrive(q) {
     scene(); const go = () => { $('ui').classList.remove('film', 'dared'); play(q); }, title = t => { word(t, G.H * .15, 1.3, 6, { free: 1, hold: 1, max: G.WIDE ? 1700 : 1080 }); };
     const shut = () => $('sheet').querySelector('.shx').remove();
-    if (!q.re) { title('A DARE!'); panel(`${q.name} lit ${q.c} lights`, `${make(q.d).moves > 12 ? 'Sixteen' : 'Twelve'} moves in a town called Truehaven. You get the very same board.`, h('div', 'who', ball(q.name), h('span', 'vow', h('q', '', `Beat ${q.c}. If you believe it.`))), h('p', 'fx', 'Swap two neighbours, line up three. At the end you say if that number was a fib.'), btn('cta', go, 'Play the same board')); return shut(); }
+    if (!q.re) { title('A DARE!'); panel(`${q.name} lit ${q.c} lights`, `${make(q.d).moves > 12 ? 'Sixteen' : 'Twelve'} moves in a town called Truehaven. You get the very same board.`, h('div', 'who', ball(q.name), h('span', 'vow', h('q', '', `Beat ${q.c}. If you believe it.`))), h('p', 'fx', 'Swap two neighbours, line up three. At the end you say if that number was a fib.'), q.pr !== undefined ? h('p', 'fx', h('b', '', 'Careful. The envelope has a tail.')) : null, btn('cta', go, 'Play the same board')); return shut(); }
     const r = q.re, lie = r.c !== r.t; title(lie ? r.b ? 'GOT AWAY!' : 'BUSTED!' : r.b ? 'TRUSTED!' : 'DOUBTED!');
-    panel(r.b ? `${q.name} believed your ${r.c}` : `${q.name} did not buy your ${r.c}`, lie ? r.b ? `It was ${r.t}. You got away with it. This time.` : `It was ${r.t}, and now they know.` : r.b ? 'And it was true. Those are the good ones.' : 'And it was the truth. That one stings.', h('div', 'who', ball(q.name), h('span', 'vow', h('q', '', `I lit ${q.c} on your board.`))), h('p', 'fx', 'Do you believe it?'), h('div', 'two', btn('g', () => told(1), h('b', '', 'I believe it')), btn('q', () => told(0), h('b', '', "That's a fib")))); shut();
+    panel(r.b ? `${q.name} believed your ${r.c}` : `${q.name} did not buy your ${r.c}`, lie ? r.b ? `It was ${r.t}. You got away with it. This time.` : `It was ${r.t}, and now they know.` : r.b ? 'And it was true. Those are the good ones.' : 'And it was the truth. That one stings.', h('div', 'who', ball(q.name), h('span', 'vow', h('q', '', `I lit ${q.c} on your board.`))), r.pr !== undefined ? h('p', 'fx', h('b', '', r.pw ? WON[r.pr](q.name) : LOST[r.pr])) : null, h('p', 'fx', `Do you believe the ${q.c}?`), h('div', 'two', btn('g', () => told(1), h('b', '', 'I believe it')), btn('q', () => told(0), h('b', '', "That's a fib")))); shut();
     const told = b => { const fib = q.c !== q.t, ok = !!b !== fib; Sound[ok ? 'win' : 'no'](); G.words = []; title(fib ? ok ? 'CAUGHT!' : 'FOOLED!' : 'TRUE!'); panel(fib ? ok ? `Caught! It was ${q.t}.` : `It was only ${q.t}.` : `${q.t}. It was true.`, r.t > q.t ? 'You lit more.' : r.t === q.t ? 'The same number. Suspicious.' : `${q.name} lit more.`, duel(r.t, q), h('p', 'fx', 'A new board comes every night.'), btn('cta', home, S().seen ? 'Back to my town' : 'See the whole game')); shut(); };
   }
 
