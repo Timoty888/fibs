@@ -105,7 +105,7 @@ window.makeCat = G => { const $c = id => document.getElementById(id);
     }
     function tap(x, y) {
       if (!alive() || !where || !G.T.cat || busy) return false; const [X, Y] = pos(); if (Math.hypot(x - X, y - Y + 58) > 88) return false; const o = s(), first = fresh(), un = !(o.nm ||= []).includes(where.k); o.in = 1; if (un) o.nm.push(where.k); hits++; bob = 1; hits === 1 ? mrrp() : purr(); for (let i = 0; i < 7; i++) P('glow', X + rnd(-34, 34), Y - rnd(20, 90), rnd(-20, 20), rnd(-130, -50), rnd(.6, 1.1), rnd(12, 22), [1.7, .5, .8], { tw: 1 }); $c('say').classList.remove('on');
-      const d = H.book.day(), gift = !first && o.d !== d; if (gift) o.d = d; H.save(); if (hits > 1 && !gift) { names(); return true; }
+      const d = H.dare.day(), gift = !first && o.d !== d; if (gift) o.d = d; H.save(); if (hits > 1 && !gift) { names(); return true; }
       H.F.bubble(where.k, un || !o.name || Math.random() < .6 ? where.l[un ? 0 : 1] : where.k === 'fibs' ? `${o.name}? She told me it was Fibs Junior.` : `Wren says she is ${o.name} now. So. ${o.name}.`, X, Y - 128);
       if (gift) wait(2.6).then(() => bring(X, Y - 60, d)); else if (!o.name && !o.no && (first || known() > 1)) wait(2.9).then(() => { if (H.m.on && !H.m.sheet) names(1); }); if (known() === CALL.length && !o.all) { o.all = 1; H.save(); wait(3).then(() => { G.pose('happy', 3); G.say('Seven names. One cat. Nobody ever asked her.', 5); H.B.gain(30, X, Y - 60); }); } return true;
     }
