@@ -6,7 +6,7 @@ window.makeTricks = G => {
   const SYM = ['heart', 'star', 'clover', 'drop', 'moon'], ALL = ['steal', 'shell', 'hide', 'mine', 'dare', 'fog', 'tip', 'repay'];
   let cur = null, plan = { next: 4, n: 0, max: 0, last: '' }, stash = 0, dare = null, auto; // auto = skúšobný hráč (pravdepodobnosť, že trik prekukne)
   const paw = () => [L().fx + 118 * L().fs, L().fy - 66 * L().fs + fox.hop], L = () => G.L, seenT = k => G.world.S.tricks?.[k] || 0, learn = k => { const s = G.world.S; (s.tricks ||= {})[k] = seenT(k) + 1; }, pay = () => G.count('catch');
-  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : def.job === 'dig' ? 2 : 3, last: '' }; if (def.job === 'dig') plan.next += 2; if (def.fib) { plan.next = def.fib; plan.fib = 1; } }
+  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : def.job === 'dig' ? 2 : 3, last: '' }; if (def.job === 'dig' || ['b2', 'c2', 'h4'].includes(def.id)) plan.next += 2; /* kde pribudla nová vec, tam jej najprv nechá miesto */ if (def.fib) { plan.next = def.fib; plan.fib = 1; } }
   // po ťahu: je čas niečo skúsiť?
   async function turn(free, did) {
     if (dare) await judge(did); if (free || st.tut || lvl.done() || st.over || fibs.ask) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
