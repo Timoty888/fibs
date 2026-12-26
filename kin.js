@@ -97,10 +97,28 @@ window.makeKin = (G, H) => {
   }
 
   // ---------- ťuknutie na človeka, kniha ----------
-  let nth = 0;
+  const ABOUT = [ // susedia o susedoch: riadok sa ozve, až keď tu ten druhý naozaj býva
+    [[7, 'Bear wants a turn with the kite. Nell is holding his paw.'], [15, 'The bees fly behind my kite. Like a tail!'], [14, 'Big Vik held the string. The kite went nowhere. At all.']],
+    [[12, 'I have found a very good waiter. A penguin. He denies it.'], [4, 'Mr. Tall took his milk in two cups. TWO cups, dear.'], [3, 'Mr. Noone came to tea. He said thank you. That is nearly a speech.']],
+    [[12, 'The penguin keeps looking at Harold. Harold looks back.'], [13, 'Rosa talks to a flower. People are strange. Right, Harold?'], [5, 'Ida leaves a lamp by the bowl. Harold likes to read.']],
+    [[11, 'The professor asked for my story. I gave him the weather.'], [1, 'Mrs. Plum sets a cup for me. She never asks. So I come.'], [5, 'Ida missed a lamp last night. I lit it. Do not tell her.']],
+    [[1, 'Mrs. Plum gave us two cups. ME. She gave me two cups.'], [7, 'Nell asked how old I am. I said seven. SEVENTY.'], [10, 'Lulu taught me a turn. Only the top of me turned.']],
+    [[3, 'Somebody lights the last lamp for me. I never see who.'], [6, 'Bruno leaves me bread at four. Dark bread. Very dark.'], [9, 'Sam is up late, too. We wave. Two windows, one each.']],
+    [[1, 'Mrs. Plum called my cake "brave". BRAVE! She understands!'], [15, 'The bees gave me honey. I burned it. They took back the rest.'], [12, 'I hired the penguin as a waiter! He quit. He says he never started.']],
+    [[0, 'Pim let Bear fly the kite. Bear screamed. This time it WAS Bear.'], [4, 'I know what Mr. Tall is. I am not telling. Bear promised, too.'], [14, 'Big Vik is scared of thunder. Bear lent him his blanket.']],
+    [[14, 'Vik breaks it, I fix it. It is the perfect friendship.'], [12, 'I fixed the hole above Sir Flip. He asked for it back.'], [10, 'Lulu had a squeaky shoe. Not any more. She misses it.']],
+    [[5, 'Ida waves from the last lamp. I wave back. It is a good end to a day.'], [7, 'Nell asked if I have a brother. I said yes. It was easy, that time.'], [11, 'Quill wants to read the letter. No. Maybe when there is an answer.']],
+    [[4, 'Mr. Tall dances well! His legs and his arms disagree, though.'], [2, 'Harold keeps the beat with his tail. Best partner I ever had.'], [8, 'Greta fixed my shoe. That squeak was the MUSIC!']],
+    [[3, 'Mr. Noone told me about the weather. Twelve pages. What is he hiding?'], [7, 'The bear gives no interviews. Nell speaks for him.'], [14, 'Vik cried at chapter two. Nothing had happened yet.']],
+    [[2, 'I only said good evening to Harold. There was nothing in my voice.'], [1, 'I poured Mrs. Plum one cup of tea. Once. Now I have an apron.'], [13, 'Rosa said talk to the flower. I told it about ice. It closed.']],
+    [[15, 'The bees come in the morning. They wipe their feet first.'], [12, 'Sir Flip told my flower about ice. It needed a day to get over that.'], [10, 'Lulu danced past and two buds opened. Dance past again!']],
+    [[7, 'Nell let me hold Bear. HOLD him! I did not breathe.'], [8, 'Greta is making me a cup out of iron. She thinks it will last.'], [2, 'I carried Harold home. Very slowly. It took the whole day.']],
+    [[13, 'Rosa has eleven flowers. We are forty thousand. We queue.'], [6, 'We gave Bruno honey. We saw what he did to it. We took it back.'], [0, 'Some of us ride on the kite. The lazy ones.']]
+  ], told = new Map();
+  const gossip = i => { const l = [...WHO[i].say, ...ABOUT[i].filter(q => home().some(o => o.i === q[0])).map(q => q[1])], old = told.get(i) || [], z = l.filter(t => !old.includes(t)), t = any(z.length ? z : l.filter(t => t !== old.at(-1))); told.set(i, z.length ? [...old, t] : [t]); return t; }; // nič dvakrát, kým neodznelo všetko
   function tap(x, y) {
     if (guest() || busy) return false; const w = waiting(), hit = (X, Y) => Math.abs(X - x) < 62 && y < Y + 26 && y > Y - 190; if (w !== undefined && hit(spotX({ u: WU }), ground({ row: 2 }))) { open(); return true; }
-    const o = list().filter(o => !live(o).in && hit(spotX(live(o)), ground(live(o)))).sort((a, b) => Math.abs(spotX(live(a)) - x) - Math.abs(spotX(live(b)) - x))[0]; if (!o) return false; const q = live(o); if (o.bad) { open(o); return true; } q.h0 = G.time; q.t = Math.max(q.t, 5); q.go = 0; Sound.clink(.8, clamp(x / 500, -1, 1)); const p = WHO[o.i]; H.F.bubble('k' + o.i, o.ok ? p.say[nth++ % 2] : 'New bed. Ask me tomorrow.', spotX(q), ground(q) - 190); return true;
+    const o = list().filter(o => !live(o).in && hit(spotX(live(o)), ground(live(o)))).sort((a, b) => Math.abs(spotX(live(a)) - x) - Math.abs(spotX(live(b)) - x))[0]; if (!o) return false; const q = live(o); if (o.bad) { open(o); return true; } q.h0 = G.time; q.t = Math.max(q.t, 5); q.go = 0; Sound.clink(.8, clamp(x / 500, -1, 1)); const p = WHO[o.i]; H.F.bubble('k' + o.i, o.ok ? gossip(o.i) : 'New bed. Ask me tomorrow.', spotX(q), ground(q) - 190); return true;
   }
   function strip() {
     const l = list(); if (!l.length && waiting() === undefined) return null; const n = home().length, m = left();
@@ -110,5 +128,5 @@ window.makeKin = (G, H) => {
     const p = WHO[o.i], [f, t] = p.f; panel(p.n, p.sub, h('div', 'ks', pic(o.i, o.ok ? ' y' : ''), h('div', 'lfsay on', h('q', '', o.ok ? p.ok : o.bad ? p.no[o.h] : p.q))), h('ul', 'facts', h('li', 'y', h('b', '', 'Lives with'), h('small', '', H.tall?.has(o.i) ? `Nobody. Floor ${H.tall.list.findIndex(q => q.i === o.i) + 1} of the Tall House is theirs. Three light for every win.` : `${BED[o.h][0]}. ${o.ok ? 'Two light for every win.' : o.bad ? 'Not for long.' : 'Since tonight.'}`)), o.ok ? h('li', 'y', h('b', '', t ? 'Fibs told the truth' : 'Fibs told a fib'), h('small', '', `\u201C${f}\u201D`)) : null), o.bad ? btn('cta', () => { close(); wait(.2).then(() => open(o)); }, 'Find another bed') : H.fav.has(o.i) && o.ok && H.m.on ? btn(o.n ? 'cta b' : 'cta', () => { close(); wait(.2).then(() => H.fav.open(o.i)); }, o.n ? `Play ${short(o.i)}'s night again` : `Help ${short(o.i)}`) : null, btn('txt', () => H.book.open(1), 'Back to the book')); Sound.tick(1);
   }
   const cheer = (d = .2) => { for (const o of list()) { const q = live(o); if (q.film) continue; q.in = 0; q.go = 0; q.t = 3; q.h0 = G.time + Math.random() * d; } };
-  return { cheer, WHO, BED, pic, sync, waiting, upset, soon, left, light, draw, tick, open, news, tap, strip, page, spot, settle, party, total, short, live, at: o => { const q = live(o); return [spotX(q), ground(q) - 175, q.u]; }, WU, get list() { return list(); }, get busy() { return busy; } };
+  return { cheer, gossip, WHO, BED, pic, sync, waiting, upset, soon, left, light, draw, tick, open, news, tap, strip, page, spot, settle, party, total, short, live, at: o => { const q = live(o); return [spotX(q), ground(q) - 175, q.u]; }, WU, get list() { return list(); }, get busy() { return busy; } };
 };
