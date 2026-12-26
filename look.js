@@ -23,7 +23,7 @@ window.makeLook = (G, H) => {
     { id: 's6', t: 'Night sky', how: 'Draw three constellations', did: 'For three constellations of your own.', n: () => num((S().sky?.c || []).length, 3), from: 'Barnaby counted the stars on it. Forty one.', say: 'I am dressed as Tuesday.' }];
   const TOY = H.crate.TOYS.map((t, i) => ({ id: 't' + i, t: t.t, toy: 1, how: 'It comes in a crate on the night boat', n: () => [0, 1], say: t.say[0] }));
   const ALL = [...GLASS, ...SCARF, ...TOY], of = id => ALL.find(o => o.id === id), have = o => o.toy ? H.crate.c().got.includes(+o.id[1]) : !o.how || k().got.includes(o.id), ready = o => { if (!o.how) return true; const [a, b] = o.n(); return a >= b; };
-  const due = () => ALL.filter(o => o.how && !have(o) && ready(o)), mine = () => ALL.filter(have).length;
+  const due = () => ALL.filter(o => o.how && !have(o) && ready(o) && !(o.id === 's1' && H.lane?.ln.on)) /* šál za kapitolu príde doma v meste, nie uprostred Verinho príbehu */, mine = () => ALL.filter(have).length;
   const pic = (o, cls = '') => { if (o.toy) return img(`toy_${+o.id[1] + 1}`, ''); const i = o.id[0] === 'g' ? +o.id[1] : 8 + +o.id[1], e = h('i', 'lk ' + cls); e.style.backgroundPosition = `${i % 5 * 25}% ${(i / 5 | 0) * 50}%`; return e; };
   const wears = o => o.toy ? H.crate.on() === +o.id[1] : o.id[0] === 'g' ? k().g === +o.id[1] : k().s === +o.id[1];
   function put(o) { if (o.toy) return H.crate.put(+o.id[1]); const q = k(); if (o.id[0] === 'g') { q.g = +o.id[1]; if (q.g) S().hadg = 1; } else { q.s = +o.id[1]; fox.sv += 6; } H.save(); Sound.special(); }
@@ -34,8 +34,8 @@ window.makeLook = (G, H) => {
     const e = $('sheet'), y = H.m.sheet ? e.scrollTop : 0; H.B.ui.panel('The wardrobe', `${mine()} of ${ALL.length}. Nothing here makes the game easier. Only prettier.`, top, ...row('Glass for the marbles', GLASS), ...row('Scarves for Fibs', SCARF), ...row('On the windowsill', TOY), btn('cta', () => H.B.close(), 'Done')); e.scrollTop = last?.how ? 0 : y;
   }
   // ---------- nový kus: ukáže sa sám, hneď ako si ho hráč zaslúži ----------
-  async function reveal() { // naraz najviac dva, ďalšie počkajú na ďalší návrat
-    for (let i = 0; i < 2; i++) { const o = due()[0]; if (!o || H.m.sheet) return i > 0; k().got.push(o.id); H.save(); await one(o); } return true;
+  async function reveal() { // naraz jeden, ďalšie počkajú na ďalší návrat: dve okná za sebou sú otrava
+    const o = due()[0]; if (!o || H.m.sheet) return false; k().got.push(o.id); H.save(); await one(o); return true;
   }
   const one = o => new Promise(r => {
     const g = o.id[0] === 'g', big = pic(o, 'big'), end = f => { H.B.onClose = null; H.B.close(); r(); f?.(); }; Sound.win(); H.B.ui.panel(o.t, g ? 'New glass for your marbles' : 'A new scarf for Fibs', h('div', 'lkn', big), h('p', 'fx', o.from), h('p', 'fx lkw', o.did), btn('cta', () => end(() => { put(o); pose('happy', 2.4); say(o.say, 3.6); }), g ? 'Play with it' : 'Put it on her'), btn('txt', () => end(), 'Keep it in the wardrobe')); $('sheet').classList.add('lkr'); H.B.onClose = () => { $('sheet').classList.remove('lkr'); r(); };
