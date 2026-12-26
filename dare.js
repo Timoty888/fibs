@@ -64,7 +64,7 @@ window.makeDare = (G, H) => {
     if (!guest) { f(S()); return H.save(); } try { const s = JSON.parse(localStorage.getItem(H.KEY) || 'null'); if (!s?.seen) return; f(s); localStorage.setItem(H.KEY, JSON.stringify(s)); } catch (e) {} }
   async function won() {
     const you = lvl.have, q = riv; st.over = true; await wait(.2); if (!q.fox) return judge(q, you);
-    pose('advise', 3); say(`${you} lights. Hm.`, 2.2); await wait(2.1); const f = fibs(q.d), a = await G.tells.claim(f.c, f.lie); if (!a) return H.enter();
+    pose('advise', 3); say(`${you} lights. Hm.`, 2.2); await wait(2.1); const f = fibs(q.d), a = await G.tells.claim(f.c, f.lie); if (!a) return; /* hráč medzitým odišiel do mesta */
     word(f.lie ? a.right ? 'CAUGHT!' : 'FOOLED!' : a.right ? 'TRUE!' : 'IT WAS TRUE!', G.L.by - 60, 1.3, 5); if (a.right) Sound.star(2); else Sound.no(); pose(a.right ? f.lie ? 'wow' : 'happy' : f.lie ? 'happy' : 'tense', 4);
     say(f.lie ? a.right ? f.c > f.t ? `Fine. ${f.t}. The moon was in my eyes.` : `${f.t}, actually. I wanted you to feel safe.` : `It was ${f.t}. You should see your face.` : a.right ? any([`${f.t}. You believed me. Odd feeling.`, `${f.t}. Honest fox. Mostly.`]) : `It WAS ${f.t}. The one time I tell the truth.`, 6, a.note); await wait(3.6);
     const n = 15 + (you > f.t ? 5 : 0) + (a.right ? 10 : 0); store(s => { s.dare = { d: q.d, s: you, c: f.c, t: f.t, r: +a.right }; keep(s, q.d); pay(s, n); }); Sound.win(); result(S().dare, n);
