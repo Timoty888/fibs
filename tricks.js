@@ -6,7 +6,7 @@ window.makeTricks = G => {
   const SYM = ['heart', 'star', 'clover', 'drop', 'moon'], ALL = ['steal', 'shell', 'hide', 'mine', 'dare', 'fog', 'tip', 'repay'];
   let cur = null, plan = { next: 4, n: 0, max: 0, last: '' }, stash = 0, dare = null, auto; // auto = skúšobný hráč (pravdepodobnosť, že trik prekukne)
   const paw = () => [L().fx + 118 * L().fs, L().fy - 66 * L().fs + fox.hop], L = () => G.L, seenT = k => G.world.S.tricks?.[k] || 0, learn = k => { const s = G.world.S; (s.tricks ||= {})[k] = seenT(k) + 1; }, pay = () => G.count('catch');
-  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : 3, last: '' }; }
+  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : def.job === 'dig' ? 2 : 3, last: '' }; if (def.job === 'dig') plan.next += 2; }
   // po ťahu: je čas niečo skúsiť?
   async function turn(free, did) {
     if (dare) await judge(did); if (free || st.tut || lvl.done() || st.over || fibs.ask) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
@@ -108,5 +108,5 @@ window.makeTricks = G => {
     if (o.type !== 'steal') return; const [px, py] = paw(), t = o.cut ? 0 : o.line; R.mode('sprite', T.fx); if (t > 0) { const n = 22, X = lerp(px, o.x, t), Y = lerp(py, o.y, t), sag = 60 * (1 - t) + 26 + 8 * Math.sin(G.time * 14); let bx = px, by = py; for (let i = 1; i <= n; i++) { const f = i / n, ax = lerp(px, X, f), ay = lerp(py, Y, f) + Math.sin(f * Math.PI) * sag, l = Math.hypot(ax - bx, ay - by); spr(A.streak, (ax + bx) / 2, (ay + by) / 2, l * .5 + 7, 5, Math.atan2(ay - by, ax - bx), [2.4, 1.9, 1.0], 1, 0, 0, 1); bx = ax; by = ay; } }
     if (t < 1 && !o.cut) return; const c = COL[o.k], pu = 1 + .06 * Math.sin(G.time * 9); spr(A.glow, o.x, o.y, 150 * pu, 150 * pu, 0, hot(c, .9, .1), 1, 0, 0, 1); spr(A.ring, o.x, o.y, 92 * pu, 92 * pu, 0, [1.5, 1.3, .8], .8, 0, 0, 1); R.mode('marble', T.marb, setM); R.quad(o.x, o.y, 74, 74, 0, 3 + Math.sin(G.time * 6) * 1.6, 3, o.k, 0, c[0], c[1], c[2], 1, 0, .35, 1, 0);
   }
-  return { reset, turn, draw, get active() { return cur; }, get dare() { return dare; }, tap(p) { cur?.tap?.(p); }, get plan() { return plan; }, set plan(v) { plan = v; }, set auto(v) { auto = v; }, run: k => ({ steal, shell, repay, hide, fog, mine })[k](), wipe, tick() { cur?.tick?.(); }, offer, tip };
+  return { reset, turn, draw, get active() { return cur; }, get dare() { return dare; }, tap(p) { cur?.tap?.(p); }, get plan() { return plan; }, set plan(v) { plan = v; }, get auto() { return auto; }, set auto(v) { auto = v; }, run: k => ({ steal, shell, repay, hide, fog, mine })[k](), wipe, tick() { cur?.tick?.(); }, offer, tip };
 };

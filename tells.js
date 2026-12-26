@@ -49,10 +49,10 @@ window.makeTells = G => {
   // ---------- odpoveď ----------
   // tvrdenie bez guľky: povie číslo a čaká, či jej uveríš (nočná výzva). Prezradí ju len to, čo robí popri tom.
   const MINE = { plain: ['Mine was $. I counted twice.', '$ lights. Same board. Same moves.', 'I got $. Write it down.'], sweet: ['You did so well, dear. I only got $.', 'I would never round up. Not to you. $.', 'Cross my heart, sweetheart. $ lights.'] };
-  async function claim(n, lie) {
-    const sig = signs(lie), q = fibs.ask = { t: 'score', lie, side: 0, sig, shown: 0, ear: 0 }; items = []; pose('l_ur', 9); fox.sv += 4; Sound.bell(4, 0, .1); Sound.bell(9, .12, .1); await wait(.75); if (fibs.ask !== q) return null;
-    q.shown = G.gt; say(any(MINE[sig.sweet ? 'sweet' : 'plain']).replace('$', n), 1e6); $('yes').textContent = 'Trust her'; $('no').textContent = 'A fib!'; $('ask').hidden = false; $('say').classList.toggle('low', !wide()); pose('advise', 1.1);
-    const trust = await new Promise(r => { q.cb = r; }); fibs.ask = null; $('ask').hidden = true; $('say').classList.remove('on'); Sound.start(); mark('score', sig, lie, trust !== lie); const saw = SIG.filter(k => sig[k]);
+  async function claim(n, lie, o = {}) {
+    const sig = signs(lie), q = fibs.ask = { t: o.t || 'score', lie, side: 0, sig, shown: 0, ear: 0 }; items = []; pose('l_ur', 9); fox.sv += 4; Sound.bell(4, 0, .1); Sound.bell(9, .12, .1); await wait(.75); if (fibs.ask !== q) return null;
+    q.shown = G.gt; say(any((o.text || MINE)[sig.sweet ? 'sweet' : 'plain']).replace('$', n), 1e6); $('yes').textContent = 'Trust her'; $('no').textContent = 'A fib!'; $('ask').hidden = false; $('say').classList.toggle('low', !wide()); pose('advise', 1.1);
+    const trust = await new Promise(r => { q.cb = r; }); fibs.ask = null; $('ask').hidden = true; $('say').classList.remove('on'); Sound.start(); mark(o.t || 'score', sig, lie, trust !== lie); const saw = SIG.filter(k => sig[k]);
     return { trust, right: trust !== lie, note: (lie ? 'She lied' : 'She told the truth') + (saw.length ? ': ' + saw.map(k => SAW[k]).join(', ') : ': she never moved') + '.' };
   }
   async function answer(trust) {

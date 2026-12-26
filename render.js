@@ -103,6 +103,16 @@ const FS_SEA = HEAD + NOISE + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform float t
 void main(){ float x=vw.x,y=(vq.y*.5+.5)*592.-24.; float s=sin(x*.013-time*1.6)*7.+sin(x*.029-time*2.7+1.)*4.+push*10.*sin(x*.02-time*6.); float d=y-s; float a=smoothstep(-2.,2.,d); if(a<=0.) discard; float t=time*.05+push*.05; vec2 q=vec2(x*.0016-t,y*.0021);
  float n=fbm(q*1.1+.1*vec2(fbm(q*.7+time*.01),fbm(q*.8+.5))*2.),n2=fbm(q*1.7+vec2(-time*.015,.3)); float ca=pow(1.-smoothstep(0.,.09,abs(n-.48)),2.)*(1.-smoothstep(0.,.35,abs(n2-.5))); float dp=clamp(d/560.,0.,1.);
  vec3 c=mix(vec3(.05,.50,.72),vec3(.02,.14,.46),dp); float al=mix(.11,.21,dp); vec3 add=vec3(.35,.85,1.)*ca*(.20-.10*dp)*(1.+1.5*push); float foam=exp(-abs(d-3.)/4.5)+.35*exp(-abs(d-15.-5.*sin(x*.05+time*2.))/5.); add+=vec3(.75,.95,1.05)*foam*.95; float ex=smoothstep(1.,.985,abs(vq.x))*smoothstep(1.,.985,vq.y); o=vec4((c*al+add)*a*ex,al*a*ex); }`;
+// odliv: piesok na políčkach (maska ako pri hmle), wet = mokré dno pod ním
+const FS_SAND = HEAD + NOISE + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform sampler2D T; uniform float time,wet;
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void main(){ vec2 p=vuv*9.; float ex=smoothstep(1.,.988,max(abs(vq.x),abs(vq.y)));
+ if(wet>.5){ vec2 q=p*.32; float n=fbm(q+vec2(time*.012,.2)+.25*vec2(fbm(q*1.6+time*.01),fbm(q*1.4+.5))); float ca=1.-smoothstep(0.,.16,abs(n-.48)); ca*=ca*ca; vec3 c=mix(vec3(.028,.060,.150),vec3(.045,.150,.235),smoothstep(.3,.7,n))+vec3(.10,.40,.50)*ca*.34; o=vec4(c*.86*ex,.86*ex); return; }
+ float n1=fbm(p*.37),n2=fbm(p*1.1+3.7); vec2 w=(vec2(n1,n2)-.47)*.55; float d=texture(T,vuv+w/9.).r+(n2-.47)*.16; float a=smoothstep(.46,.54,d);
+ float sh=smoothstep(.20,.52,texture(T,vuv+w/9.-vec2(.0045,.0100)).r+(n2-.47)*.16); if(a<.004&&sh<.004) discard;
+ float rp=sin(p.y*7.2+n1*11.+sin(p.x*1.3+n2*3.)*1.1); float gr=h2(floor(vw*.52)); float gr2=h2(floor(vw*.23)+7.); vec3 c=mix(vec3(.400,.205,.115),vec3(.720,.435,.200),smoothstep(.25,.75,n1+.18*rp*.5)); c+=vec3(.120,.080,.045)*rp*.42; c*=.86+.20*gr+.10*gr2; c+=vec3(1.1,.9,.6)*step(.9955,gr)*(.35+.65*sin(time*2.+gr2*40.));
+ float hi=texture(T,vuv+w/9.).g+(n1-.47)*.3; float du=smoothstep(.44,.60,hi); c*=1.-.42*smoothstep(.16,.46,texture(T,vuv+w/9.-vec2(.004,.010)).g+(n1-.47)*.3)*(1.-du); c=mix(c,c*1.18+vec3(.17,.12,.055)+vec3(.16,.12,.07)*smoothstep(.44,.52,hi)*(1.-smoothstep(.52,.72,hi)),du); float rim=smoothstep(.54,.62,d)*(1.-smoothstep(.62,.80,d)); c+=vec3(.30,.21,.12)*rim*.55; c*=mix(.42,1.,smoothstep(.50,.66,d)); c=mix(c,c*vec3(.90,.80,.95),.30);
+ float s=sh*(1.-a)*.55; o=vec4(c*a,a+s)*ex; }`;
 // ukazovateľ svetiel mesta: tekuté svetlo v sklenenej rúrke
 const FS_BAR = HEAD + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform float time,fill,hit; uniform vec2 SZ;
 float cap(vec2 p,float hx,float r){ p.x=abs(p.x)-hx; return length(vec2(max(p.x,0.),p.y))-r; }
@@ -127,7 +137,7 @@ class Renderer {
     const gl = this.gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('webgl2');
     this.cv = cv; this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); gl.getExtension('OES_texture_float_linear');
-    this.P = { sprite: this.prog(VS, FS_SPRITE), marble: this.prog(VS_MARBLE, FS_MARBLE), orb: this.prog(VS, FS_ORB), letter: this.prog(VS, FS_LET), bg: this.prog(FULL, FS_BG), fox: this.prog(VS, FS_FOX), bar: this.prog(VS, FS_BAR), fog: this.prog(VS, FS_FOG), sea: this.prog(VS, FS_SEA), down: this.prog(FULL, FS_DOWN), up: this.prog(FULL, FS_UP), out: this.prog(FULL, FS_OUT) };
+    this.P = { sprite: this.prog(VS, FS_SPRITE), marble: this.prog(VS_MARBLE, FS_MARBLE), orb: this.prog(VS, FS_ORB), letter: this.prog(VS, FS_LET), bg: this.prog(FULL, FS_BG), fox: this.prog(VS, FS_FOX), bar: this.prog(VS, FS_BAR), fog: this.prog(VS, FS_FOG), sea: this.prog(VS, FS_SEA), sand: this.prog(VS, FS_SAND), down: this.prog(FULL, FS_DOWN), up: this.prog(FULL, FS_UP), out: this.prog(FULL, FS_OUT) };
     this.N = 17; this.max = 4096; this.data = new Float32Array(this.N * this.max); this.n = 0;
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     this.vaoF = gl.createVertexArray(); gl.bindVertexArray(this.vaoF); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
