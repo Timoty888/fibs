@@ -15,14 +15,14 @@ window.makeSlide = G => {
     const k = Math.round(d.off); if (k !== d.k) { d.k = k; S.clink(.5, d.m.x / 520); S.noise(0, .07, .035, 2600, 4600, { pan: d.m.x / 520 }); d.hit = glow({ h: d.h, i: d.i, k }); if (d.hit) S.bell(6, 0, .05); }
   }
   async function drop(d) {
-    const { m } = d; m.liftTo = 0; for (const q of G.marbles) q.glowTo = 0; if (!d.l) { const q = m.sh; if (!d.n || !q) { G.tricks.touch(m); return; } Object.assign(d, { h: q.h, i: q.i, l: line(q.h, q.i), off: 0, k: q.k }); } // bez ťahania: ťah skúšobného hráča
+    const { m } = d; m.liftTo = 0; for (const q of G.marbles) q.glowTo = 0; if (!d.l) { const q = m.sld; if (!d.n || !q) { G.tricks.touch(m); return; } Object.assign(d, { h: q.h, i: q.i, l: line(q.h, q.i), off: 0, k: q.k }); } // bez ťahania: ťah skúšobného hráča
     const { h, i, l, off } = d, k = d.k ?? Math.round(off), q = { h, i, k }, home = async to => { await tween(.10 + Math.abs(off - to) * .10, t => place(l, h, i, lerp(off, to, t)), E.out); }; if (Math.abs(off) < .12 && !k) { rest(l); return G.tricks.touch(m); }
     st.busy = true; let ok = 0; if (mod(k)) { shift(q); ok = G.matches().length; back(q); } if (!ok) { if (mod(k)) S.no(); await tween(.18 + Math.abs(off) * .05, t => place(l, h, i, off * (1 - t)), E.io); rest(l); st.busy = false; return; }
     if (!d.n && Math.abs(k) > 2 && !flip.on) whee(h, i, k); await home(k); G.keep(l.map(m => [m.r, m.c])); shift(q); rest(l); S.swap(); S.clink(1.1, m.x / 520); for (const z of l) { z.sv -= 2; if (h) z.ovx += Math.sign(k) * 120; else z.ovy += Math.sign(k) * 120; } G.shake(2); G.spend(); G.kit(); await G.cascade(l); return G.afterMove();
   }
   function moves(value) { // každý rad a stĺpec, každá vzdialenosť
     const out = []; for (const h of [true, false]) for (let i = 0; i < N; i++) { if (!free(h, i)) continue; const l = line(h, i); for (let k = 1; k < N; k++) { const q = { h, i, k: k > 3 ? k - N : k }; shift(q); const gs = G.matches(); if (gs.length) { let v = 0, best = gs[0]; for (const g of gs) { v += g.set.size + [...g.set].reduce((a, m) => a + value(m), 0) + (g.max > 4 || g.n > 1 ? 12 : g.max === 4 ? 6 : 0); if (g.set.size > best.set.size) best = g; } out.push({ v, g: best, n: gs.length, sh: q, l }); } back(q); } }
-    for (const o of out) { const { h, i, k } = o.sh, j = l3(o, k); o.a = o.l[j]; o.b = o.l[j + Math.sign(k)]; Object.defineProperty(o.a, 'sh', { value: o.sh, writable: true, configurable: true, enumerable: false }); } return out;
+    for (const o of out) { const { h, i, k } = o.sh, j = l3(o, k); o.a = o.l[j]; o.b = o.l[j + Math.sign(k)]; Object.defineProperty(o.a, 'sld', { value: o.sh, writable: true, configurable: true, enumerable: false }); } return out;
   }
   const l3 = (o, k) => { const j = o.l.findIndex((m, j) => o.g.set.has(m) && o.l[j + Math.sign(k)]); return j < 0 ? 3 : j; };
   function nudge(o) { const s = Math.sign(o.sh.k); for (const m of o.l) if (o.sh.h) m.ovx += s * 330; else m.ovy += s * 330; }
