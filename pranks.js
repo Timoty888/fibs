@@ -44,7 +44,7 @@ window.makePranks = (G, K) => {
     place(); face('st0'); star.className = 'on'; Sound.whisper?.(); await duck(true); if (!here()) return end(star);
     say(first ? 'Put a finger on the glass and hold it. Let go and you blinked!' : any(['Finger on the glass. Hold.', 'Hold the glass. Do not let go.']), 9); star.classList.add('ask'); let t0 = G.gt; if (K.auto === undefined) while (here() && !G.ptr.on && G.gt - t0 < 10) await wait(.05); star.classList.remove('ask'); if (!here()) return end(star);
     if (!G.ptr.on && K.auto === undefined) { face('st4'); say(any(['Nobody? Then I win. Against nobody. Again.', 'Scared of my eyes. Everybody is.']), 3); await wait(1.4); return out(o, star); }
-    const T = first ? 5.2 : rnd(5.4, 8.6), k = v => star.style.setProperty('--k', v), D = [ // čím ťa skúša rozptýliť
+    const T = first ? 5.0 : rnd(4.2, 6.2), k = v => star.style.setProperty('--k', v), D = [ // čím ťa skúša rozptýliť
       async () => { say(any(['I blinked. You win. Let go.', 'Oops. Blinked. You can stop now.', 'That was a blink. Honest. Let go.']), 2.4); await wait(1.7); },
       async () => { o.fool = 1; face('st5'); Sound.tone(420, 0, .5, .07, { to: 190, type: 'sawtooth', lp: 900 }); say('Bleeeh.', 1.2); await wait(1.0); o.fool = 0; },
       async () => { say(any(['Behind you! A free comet!', 'Mabel is waving at you. Wave back!', 'Your finger looks tired.', 'What is that on your nose?']), 2.2); await wait(1.6); },

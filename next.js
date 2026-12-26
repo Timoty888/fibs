@@ -89,7 +89,7 @@ window.makeNext = (G, H) => {
     return now?.more ? l.filter(o => o.k !== now.more) : l;
   }
   function pick() {
-    const s = S(), l = all(); if (side) { const o = l.find(o => o.key === side.key); if (o) return o; done(side); } if (!v.ready || H.puss?.fresh || v.n > 1 || now?.kind === 'build' || now?.kind === 'kin' || !s.lv) return null; const ign = s.ign || {}, met = s.met ||= {};
+    const s = S(), l = all(); if (side) { const o = l.find(o => o.key === side.key); if (o) return o; done(side); } if (!v.ready || H.puss?.fresh || v.n > 1 || ['build', 'kin', 'person'].includes(now?.kind) || !s.lv) return null; /* keď ide o človeka, nič iné neruší */ const ign = s.ign || {}, met = s.met ||= {};
     const o = l.filter(o => (met[o.k] || !v.intro) && !v.seen[o.key]).map((o, i) => [o, i + 3 * Math.min(4, ign[o.key] || 0)]).sort((a, b) => a[1] - b[1])[0]?.[0]; if (!o) return null; v.n++; v.seen[o.key] = 1; (s.ign ||= {})[o.key] = (ign[o.key] || 0) + 1; if (!met[o.k]) { v.intro = 1; o.fresh = 1; met[o.k] = 1; } H.save(); return o;
   }
   const done = o => { const s = S(); if (s.ign) delete s.ign[o.key]; v.ready = 0; wait(2.6).then(() => { v.ready = 1; if (m.on && !m.sheet) pins(); }); }; // po vybavení chvíľa ticha, až potom ďalšia
