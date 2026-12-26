@@ -6,12 +6,12 @@ window.makeTricks = G => {
   const SYM = ['heart', 'star', 'clover', 'drop', 'moon'], ALL = ['steal', 'shell', 'hide', 'mine', 'dare', 'fog', 'tip', 'repay'];
   let cur = null, plan = { next: 4, n: 0, max: 0, last: '' }, stash = 0, dare = null, auto; // auto = skúšobný hráč (pravdepodobnosť, že trik prekukne)
   const paw = () => [L().fx + 118 * L().fs, L().fy - 66 * L().fs + fox.hop], L = () => G.L, seenT = k => G.world.S.tricks?.[k] || 0, learn = k => { const s = G.world.S; (s.tricks ||= {})[k] = seenT(k) + 1; }, pay = () => G.count('catch');
-  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : def.job === 'dig' ? 2 : 3, last: '' }; if (def.job === 'dig') plan.next += 2; }
+  function reset(def) { cur = dare = null; stash = 0; const first = def.id === 'oven'; plan = { next: first ? 6 : 3 + (Math.random() * 2 | 0), n: 0, max: def.calm ? 0 : first ? 1 : def.job === 'dig' ? 2 : 3, last: '' }; if (def.job === 'dig') plan.next += 2; if (def.fib) { plan.next = def.fib; plan.fib = 1; } }
   // po ťahu: je čas niečo skúsiť?
   async function turn(free, did) {
     if (dare) await judge(did); if (free || st.tut || lvl.done() || st.over || fibs.ask) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
     const can = { steal: 1, hide: 1, fog: 1, mine: G.moves().some(m => m.g), shell: !!shellRow(), dare: st.moves > 4 && !!puzzle(), tip: G.tells.ready() && seenT('steal') > 0, repay: stash > 0 }, order = plan.max === 1 ? ['steal'] : ALL.filter(k => can[k] && k !== plan.last); if (!order.length) { plan.next = 1; return; }
-    const fresh = order.find(k => !seenT(k) && k !== 'repay'), k = fresh || any(order.flatMap(k => k === 'tip' ? [k] : k === 'repay' ? [k, k, k] : [k, k])); plan.n++; plan.last = k; plan.next = 5 + (Math.random() * 3 | 0); learn(k); clear(); await ({ steal, shell, repay, hide, fog, mine })[k]?.(); return k === 'dare' ? offer : k === 'tip' ? tip : null;
+    const tell_ = plan.fib && can.tip, fresh = tell_ ? 'tip' : order.find(k => !seenT(k) && k !== 'repay'), k = fresh || any(order.flatMap(k => k === 'tip' ? [k] : k === 'repay' ? [k, k, k] : [k, k])); plan.fib = 0; plan.n++; plan.last = k; plan.next = 5 + (Math.random() * 3 | 0); learn(k); clear(); await ({ steal, shell, repay, hide, fog, mine })[k]?.(); return k === 'dare' ? offer : k === 'tip' ? tip : null;
   }
   const hush = () => document.querySelectorAll('.mini').forEach(e => e.remove()), clear = () => { hush(); G.clearHint(); }; // reč z mesta nesmie zakryť trik na doske
   const tapWait = (d, ok) => new Promise(r => { const t0 = G.gt; cur.tap = p => { const v = ok(p); if (v !== undefined && G.gt - t0 > .12) { cur.tap = null; r(v); } }; wait(d).then(() => { if (cur?.tap) { cur.tap = null; r(null); } }); });

@@ -19,7 +19,7 @@ window.makeTells = G => {
   let items = [], lean = 0, hold = 0, used = 0, was = false;
   const S = () => G.world.S, mem = () => (S().fib ||= { k: 'ear', c: 0, ok: 0, n: 0, log: [] }), wide = () => G.WIDE;
   const signs = lie => { const f = mem(), s = {}; for (const k of SIG) s[k] = Math.random() < (k === f.k ? (lie ? .88 : .10) : k === f.old ? (lie ? .30 : .58) : .36); return s; };
-  const reset = () => { fibs.ask = null; items = []; hold = 0; used = 0; }, ready = () => fibs.cool < 1 && used < 3 && !lvl.def?.calm;
+  const reset = () => { fibs.ask = null; items = []; hold = 0; used = 0; }, pier = () => G.world_?.pier, ready = () => fibs.cool < 1 && used < 3 && !lvl.def?.calm && !pier()?.mute();
   const place = n => wide() ? [...Array(n)].map((_, i) => [L().fx + (n > 1 ? (i ? 178 : -178) : 0) * L().fs, L().fy - 660 * L().fs, (n > 1 ? 100 : 120) * L().fs]) : [...Array(n)].map((_, i) => [n > 1 ? (i ? 408 : 172) : 280, L().fy - (n > 1 ? 440 : 452), n > 1 ? 104 : 132]);
   const orb = (x, y, r, inn) => ({ x, y, y0: y, r, inn, t: rnd(6), a: 0, s: 0, open: 0, sh: 0, fl: 0, hue: rnd(TAU) });
 
@@ -29,10 +29,11 @@ window.makeTells = G => {
     const inn = t === 'gift' ? [lie ? 0 : 5] : t === 'warn' ? [lie ? 6 : 0] : [0, 1].map(i => (i === side) === !lie ? 5 : 0); items = place(inn.length).map((p, i) => orb(...p, inn[i])); // 0 = Hush, 5 = kométa, 6 = slnko
     const q = fibs.ask = { t, lie, side, sig, at: o.at, shown: 0, ear: 0 }; Sound.whisper?.(); pose('l_ur', 9); fox.sv += 4; say('Hmm...', 9); Sound.bell(4, 0, .1); Sound.bell(9, .12, .1);
     items.forEach((m, i) => wait(.18 + i * .14).then(() => { Sound.clink(.7, m.x / 520); smoke(m, 14); tween(.45, k => { m.s = k; m.a = clamp(k * 3); }, E.back); })); await wait(.95); if (fibs.ask !== q) return;
-    q.shown = G.gt; say(any(T[t][sig.sweet ? 'sweet' : 'plain']).replace('$', side ? 'right' : 'left'), 1e6); $('yes').textContent = T[t].yes; $('no').textContent = T[t].no; $('ask').hidden = false; $('say').classList.toggle('low', !wide()); pose('advise', 1.1); if (t === 'pair') items[side].sh = 1;
+    q.shown = G.gt; say(any(T[t][sig.sweet ? 'sweet' : 'plain']).replace('$', side ? 'right' : 'left'), 1e6); $('yes').textContent = T[t].yes; $('no').textContent = T[t].no; $('ask').hidden = false; $('vera').hidden = !pier()?.near(); $('vera').classList.toggle('new', !pier()?.asks()); $('say').classList.toggle('low', !wide()); pose('advise', 1.1); if (t === 'pair') items[side].sh = 1;
   }
+  function vera() { const q = fibs.ask; if (!q?.shown || q.cb || q.v || !pier()?.near()) return; q.v = 1; $('vera').hidden = true; pier().asked(q.lie); q.sig = {}; } // spýtal sa Very: vie pravdu, ale Fibs stíchne
   // odchod bez odpovede: guľku si nechá a obsah neprezradí
-  function leave(loud) { const q = fibs.ask; if (!q) return; fibs.ask = null; fibs.cool = Math.max(fibs.cool, 2); used--; $('ask').hidden = true; const l = items; tween(.25, k => { for (const m of l) m.a = 1 - k; }).then(() => { if (items === l) items = []; }); if (loud) { pose('happy', 1.4); say(any(['Fine. Keep wondering.', 'No? Then nobody knows. Not even me. I know.']), 2.4); } }
+  function leave(loud) { const q = fibs.ask; if (!q) return; fibs.ask = null; fibs.cool = Math.max(fibs.cool, 2); used--; $('ask').hidden = $('vera').hidden = true; const l = items; tween(.25, k => { for (const m of l) m.a = 1 - k; }).then(() => { if (items === l) items = []; }); if (loud) { pose('happy', 1.4); say(any(['Fine. Keep wondering.', 'No? Then nobody knows. Not even me. I know.']), 2.4); } }
   const hitFox = p => wide() ? Math.abs(p.x - L().fx) < 200 * L().fs && p.y > L().fy - 260 * L().fs : p.x < 40 && p.y > L().fy - 700;
   function tap(p) { // ťuknutie, kým čaká na odpoveď: guľka = otvoriť, líška = pritlačiť na ňu, inde = nechať tak
     const q = fibs.ask; if (!q) return false; if (!q.shown) return true; if (q.cb) { if (hitFox(p)) { q.shown = G.gt - 1.05; q.ear = 0; fox.sv += 7; Sound.tick(-.5); } return true; } const i = items.findIndex(m => Math.hypot(p.x - m.x, p.y - m.y) < m.r * 1.2); if (i >= 0) { answer(q.t === 'gift' ? true : q.t === 'warn' ? false : i === q.side); return true; }
@@ -59,12 +60,12 @@ window.makeTells = G => {
     const q = fibs.ask; if (q?.cb) return q.cb(!!trust); if (!q || !q.shown || st.busy || st.over) return; const done = st.answered; st.answered = null; await settle(q, trust); done?.({ trust, lie: q.lie });
   }
   async function settle(q, trust) {
-    const right = trust !== q.lie, f = mem(), saw = SIG.filter(k => q.sig[k]), free = !!st.tut; fibs.ask = null; hold = 1; $('ask').hidden = true; $('say').classList.remove('on'); st.busy = true; Sound.start(); fibs.cool = 4; fibs.sulk = 0; let spot = null, late = null;
-    if (!free) { f.n++; if (right) f.ok++; if (q.lie) S().lies = (S().lies || 0) + 1; f.log.push({ t: q.t, s: saw, l: +q.lie, r: +right }); } if (q.lie && right) { fibs.caught++; G.count('catch'); if (!free && saw.includes(f.k) && ++f.c > 2) { late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14);
+    const right = trust !== q.lie, f = mem(), saw = SIG.filter(k => q.sig[k]), free = !!st.tut; fibs.ask = null; hold = 1; $('ask').hidden = $('vera').hidden = true; $('say').classList.remove('on'); st.busy = true; Sound.start(); fibs.cool = 4; fibs.sulk = 0; let spot = null, late = null;
+    if (!free && !q.v) { f.n++; if (right) f.ok++; if (q.lie) S().lies = (S().lies || 0) + 1; f.log.push({ t: q.t, s: saw, l: +q.lie, r: +right }); } if (q.lie && right) { fibs.caught++; if (!q.v) G.count('catch'); if (!free && !q.v && saw.includes(f.k) && ++f.c > 2) { late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14);
     const i = q.t !== 'pair' ? 0 : trust ? q.side : 1 - q.side, m = items[i], sp = m.inn, mine = q.t === 'warn' ? !trust : trust; /* mine = otváraš ju ty */ const note = (q.lie ? 'She lied' : 'She told the truth') + (saw.length ? ': ' + saw.map(k => SAW[k]).join(', ') : ': she never moved') + '.';
     pose(right ? 'tense' : 'l_ur', 3); await open(m);
     if (right) {
-      word(q.lie ? 'CAUGHT!' : 'TRUE!', L().by - 60, 1.25, 4); Sound.star(q.lie ? 2 : 1); pose('wow', 1.8); tell(late ? `It was ${MY[late]}, wasn't it? Fixed. Good luck.` : any(q.lie ? (q.t === 'warn' ? SAY.sun : SAY.caught) : q.t === 'warn' ? SAY.heard : SAY.honest), note);
+      word(q.v ? 'VERA KNEW!' : q.lie ? 'CAUGHT!' : 'TRUE!', L().by - 60, 1.25, 4); Sound.star(q.lie ? 2 : 1); pose('wow', 1.8); if (q.v) { pose('tense', 4); tell(pier().hurt()); } else tell(late ? `It was ${MY[late]}, wasn't it? Fixed. Good luck.` : any(q.lie ? (q.t === 'warn' ? SAY.sun : SAY.caught) : q.t === 'warn' ? SAY.heard : SAY.honest), note);
       if (sp && (mine || q.t === 'warn')) spot = [m.x, m.y, sp]; else { fizz(m); await wait(.55); spot = [L().fx + 90, L().fy - (wide() ? 40 : 230), 5]; } if (q.t === 'pair') open(items[1 - i]).then(() => wait(.4)).then(() => fizz(items[1 - i])); await wait(.45); if (sp && spot[2] === sp) m.a = 0; const z = target(q.at); if (z) await G.flyComet(z, ...spot);
     } else if (mine && !sp) { // otvoril si Hush: jedna guľka na doske vychladne
       Sound.hush(); shake(5); pose('happy', 2.4); fox.hv = -420; const z = free || st.moves < 3 ? null : cold(); tell(free ? 'Oops. That was the Hush. First bite is free.' : z ? any(q.t === 'warn' ? SAY.told : SAY.bite) : 'The Hush. It got away. Lucky you.', note); if (q.t === 'pair') open(items[1 - i]); await chill(m, z);
@@ -95,5 +96,5 @@ window.makeTells = G => {
   // ---------- zápisky: len to, čo bolo vidieť; záver si musí spraviť hráč ----------
   const notes = () => { const f = S().fib; return !f?.log.length ? null : { ok: f.ok, n: f.n, rows: f.log.slice().reverse().map(e => e.x ? { x: `She caught you watching ${HER[e.x]}. She stopped.` } : { lie: e.l, right: e.r, t: e.s.length ? e.s.map(k => SAW[k]).join(', ') : 'nothing moved' }) }; };
   const mark = (t, sig, lie, right) => { const f = mem(), saw = SIG.filter(k => sig[k]); f.n++; if (right) f.ok++; if (lie) S().lies = (S().lies || 0) + 1; f.log.push({ t, s: saw, l: +lie, r: +right }); if (lie && right) { fibs.caught++; G.count('catch'); if (saw.includes(f.k) && ++f.c > 2) { const late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14); }; // zápis tvrdenia zo staveniska
-  return { signs, mark, claim, ask, answer, tap, leave, tick, under, draw, reset, ready, notes, mem, SIG, get lean() { return lean; }, get used() { return used; }, get items() { return items; } };
+  return { signs, mark, claim, ask, answer, vera, tap, leave, tick, under, draw, reset, ready, notes, mem, SIG, get lean() { return lean; }, get used() { return used; }, get items() { return items; } };
 };

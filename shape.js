@@ -10,6 +10,7 @@ window.makeShape = G => {
     roof: { m: ['1100011', '1000001', '0000000', '0000000', '0000000', '0000000', '0000000'], i: 'star' },
     stairs: { m: ['1110000', '1100000', '1000000', '0000000', '0000001', '0000011', '0000111'], i: 'note' },
     balloon: { m: ['1000001', '0000000', '0000000', '0000000', '0000000', '1000001', '1100011'], i: 'star' },
+    lamp: { m: ['0000000', '0000000', '0000000', '0001000', '0000000', '0000000', '0000000'], i: '' },
     glass: { m: ['0000000', '0000000', '1000001', '1000001', '1000001', '0000000', '0000000'], i: 'gear' }
   };
   const on = (r, c) => !!lvl.def?.shape && !G.st.tut && SH[lvl.def.shape].m[r]?.[c] === '1', wall = (r, c) => at(r, c)?.k === K;
@@ -26,6 +27,7 @@ window.makeShape = G => {
     g.beginPath(); for (const l of loops) { const n = l.length, P = l.map(([x, y]) => [X(x), X(y), x <= 0 || y <= 0 || x >= N || y >= N]); const mid = i => { const a = P[i], b = P[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; g.moveTo(...mid(n - 1)); for (let i = 0; i < n; i++) { const a = P[i], m = mid(i); g.arcTo(a[0], a[1], m[0], m[1], a[2] ? 0 : 62); g.lineTo(...m); } g.closePath(); }
   }
   function icon(g, k, x, y, r) {
+    if (!k) return; // v strede stojí niečo iné
     g.save(); g.translate(x, y); g.beginPath(); if (k === 'gear') { for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, q = i % 4 < 2 ? r : r * .78; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.moveTo(r * .36, 0); g.arc(0, 0, r * .36, 0, TAU, true); }
     else if (k === 'spoke') { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.moveTo(Math.cos(a) * r * .3, Math.sin(a) * r * .3); g.lineTo(Math.cos(a - .1) * r * .9, Math.sin(a - .1) * r * .9); g.lineTo(Math.cos(a + .1) * r * .9, Math.sin(a + .1) * r * .9); g.closePath(); } g.moveTo(r * .3, 0); g.arc(0, 0, r * .3, 0, TAU); g.moveTo(r, 0); g.arc(0, 0, r, 0, TAU); g.moveTo(r * .84, 0); g.arc(0, 0, r * .84, 0, TAU, true); }
     else if (k === 'heart') { g.moveTo(0, r * .86); g.bezierCurveTo(-r * 1.5, -r * .2, -r * .62, -r * 1.15, 0, -r * .38); g.bezierCurveTo(r * .62, -r * 1.15, r * 1.5, -r * .2, 0, r * .86); }
