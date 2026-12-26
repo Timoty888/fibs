@@ -53,7 +53,7 @@ window.makeStory = G => {
   // ---------- 2. výbuch, celé mesto naraz, potom ticho ----------
   async function glory(o) {
     Sound.inhale(.34); await tween(.34, t => { o.r *= 1 - .006 * t; o.flash = t * .5; }, E.in); const x = o.x, y = o.y; o.flash = 0; o.ember = 0; o.ringT = 0; o.k = 1;
-    boom(x, y, 1.45, [COL[1], COL[6], COL[4]]); cam.flash = calm ? 0 : .55; shock(x, y, 34, 1100); later(.14, () => shock(x, y, 20, 1500)); if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (e) {}
+    boom(x, y, 1.45, [COL[1], COL[6], COL[4]]); cam.flash = calm ? 0 : .55; shock(x, y, 34, 1100); later(.14, () => shock(x, y, 20, 1500)); Feel.buzz([40, 30, 90]);
     Sound.quiet(1, 1.2); Sound.wake(); Sound.energy = .9; sc.al = 1; const z0 = sc.pz, p0 = sc.py; tween(2.6, t => { sc.pz = lerp(z0, 1, t); sc.py = lerp(p0, 0, t); }, E.out); to('dim', 1, 1.0, E.out); wave(x, y, 1250); for (const l of town.lamps) later(rnd(.1, .9), () => { l.on = l.res = 1; l.t = 0; });
     for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + rnd(-1.15, 1.15), v = rnd(700, 1700); P('streak', x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.7, 1.3), rnd(60, 120), [2.4, 1.5, .6], { drag: 1.2, st: 1 }); }
     later(.75, () => { town.full = 1; town.wheelTo = town.clockTo = 1; Sound.town(3); }); await wait(.85); (async () => { for (let i = 0; i < 7; i++) { G.firework(); await wait(rnd(.25, .5)); } })();

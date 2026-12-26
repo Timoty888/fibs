@@ -72,3 +72,17 @@ const Sound = {
 };
 // v pozadí hra stíchne, po návrate sa zobudí
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.ctx?.suspend?.().catch?.(() => {}); else { Sound.stuck = 0; Sound.wakeUp(); } });
+// Hmat: Android zavibruje, iPhone cvakne cez skrytý prepínač (telefón k nemu sám pridá krátke cvaknutie). Kde to nejde, nestane sa nič.
+const Feel = {
+  on: (() => { try { return localStorage.fp_feel !== '0'; } catch (e) { return true; } })(), t: 0, sw: null, n: 0,
+  kind: !(navigator.maxTouchPoints > 0) ? '' : 'switch' in HTMLInputElement.prototype ? 'tap' : typeof navigator.vibrate === 'function' ? 'vib' : '',
+  set(v) { this.on = v; try { localStorage.fp_feel = v ? '1' : '0'; } catch (e) {} if (v) this.buzz(24); },
+  click() { if (!this.sw) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none'; l.append(i); l.addEventListener('click', e => e.stopPropagation()); document.head.append(l); this.sw = l; } this.sw.click(); this.n++; },
+  // p = milisekundy alebo rytmus [bzz, ticho, bzz]; w = ako dlho po poslednom ťuknutí ešte slabé ťuknutia mlčia
+  buzz(p, w = 0) {
+    if (!this.on || !this.kind || document.hidden) return; const now = performance.now(); if (w && now - this.t < w) return; this.t = now;
+    try { if (this.kind === 'vib') navigator.vibrate(p); else { const at = Array.isArray(p) ? p.reduce((o, v, i) => { if (i % 2 === 0) o.l.push([o.t, v]); o.t += v; return o; }, { l: [], t: 0 }).l : [[0, p]]; for (const [t, v] of at) for (let i = 0; i < (v > 44 ? 3 : v > 24 ? 2 : 1); i++) { const d = t + i * 42; d ? setTimeout(() => this.click(), d) : this.click(); } } } catch (e) {}
+  }
+};
+// čo je v prstoch: výmena, nesprávny ťah, prasknutie, hviezda a výhra; veľké výbuchy si hovoria samy podľa sily
+for (const [k, p, w] of [['swap', 7, 60], ['no', [9, 60, 9], 0], ['pop', 9, 85], ['star', 14, 60], ['win', [30, 70, 20, 60, 20, 60, 60], 0]]) { const f = Sound[k]; if (f) Sound[k] = function (...a) { Feel.buzz(p, w); return f.apply(this, a); }; }

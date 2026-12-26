@@ -279,7 +279,7 @@ async function merge(m, q) {
   } jobs--;
 }
 function boom(x, y, pw, pal) {
-  const c = pal[0], c2 = pal[1] || c, c3 = pal[2] || c; Sound.boom(pw); shake(9 + 13 * pw); cam.zv += .22 * pw; cam.ca = Math.min(1.2, cam.ca + .7 * pw); cam.bloom = Math.min(.6, cam.bloom + .25 * pw); shock(x, y, 34 * pw + 8, 1650); if (navigator.vibrate) try { navigator.vibrate(30 * pw | 0); } catch (e) {}
+  const c = pal[0], c2 = pal[1] || c, c3 = pal[2] || c; Sound.boom(pw); shake(9 + 13 * pw); cam.zv += .22 * pw; cam.ca = Math.min(1.2, cam.ca + .7 * pw); cam.bloom = Math.min(.6, cam.bloom + .25 * pw); shock(x, y, 34 * pw + 8, 1650); Feel.buzz(30 * pw | 0, pw < .6 ? 70 : 0);
   light(x, y, 760 * pw, hot(c, 1.25 * pw, .12), .8); P('glow', x, y, 0, 0, .55, C * 2.5 * pw, hot(c, .72, .03), { grow: .7 }); P('glow', x, y, 0, 0, .32, C * 1.15 * pw, [2.2, 1.7, 1.0], { grow: .5 }); P('flare', x, y, 0, 0, .42, C * 3.4 * pw, hot(c, 1.3, .5), { grow: .4, rot: rnd(-.2, .2) });
   P('ring', x, y, 0, 0, .50, C * .85, hot(c, 1.5, .12), { grow: 4.2 * pw }); P('ring', x, y, 0, 0, .68, C * .70, hot(c2, 1.2, .05), { grow: 4.6 * pw }); P('ring', x, y, 0, 0, .90, C * .55, hot(c3, 1.0, .04), { grow: 5.4 * pw });
   const f = calm ? .4 : 1; for (let i = 0; i < 54 * pw * f; i++) { const a = rnd(TAU), v = rnd(420, 1750); P('streak', x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.35, .9), rnd(40, 90), hot(pal[i % pal.length], 2.1, .3), { drag: 3, st: 1, g: 400 }); }
@@ -322,7 +322,7 @@ async function afterMove(free) { // free = kotúľanie gule ťah nestojí, takž
   if (st.moves <= 0 && steps() < 3) { st.over = true; return lose(); }
   if (st.moves <= 0) say(`${steps()} left in the ball. Roll it!`, 4); else if (st.moves <= 3 && fox.cur !== 'tense') { pose('tense', 2.2); }
   await unstick(); const then = !free && (await dig.turn() || await guest.turn()) ? null : await tricks.turn(free, did); if (st.moves <= 0 && steps() < 3 && !lvl.done()) { st.over = true; return lose(); } if (lvl.done() && !st.over) { st.over = true; st.busy = true; return win(); }
-  st.busy = false; idle = 0; kit(); then?.(); world_?.run?.save(); if (!then && (world_?.vow?.turn() || world_?.dare?.turn())) return n; if (!then && gt > sayT && !fibs.ask) lesson(); if (!st.over && !fibs.said[st.played] && FIRST[st.played]) { fibs.said[st.played] = 1; if (gt > sayT) { pose('advise', 2); say(FIRST[st.played]().replace('$', SYM[fibs.want]), 3.4); } } return n;
+  st.busy = false; idle = 0; kit(); then?.(); world_?.run?.save(); if (!then && (world_?.vow?.turn() || world_?.dare?.turn())) return n; if (!then && gt > sayT && !fibs.ask) lesson(); if (!st.over && !fibs.said[st.played] && FIRST[st.played] && world_?.S.n) { fibs.said[st.played] = 1; if (gt > sayT) { pose('advise', 2); say(FIRST[st.played]().replace('$', SYM[fibs.want]), 3.4); } } return n;
 }
 
 // nočná výzva: čísla vyskakujú tam, kde práve svietilo, a počítadlo ich dobieha
@@ -351,7 +351,7 @@ function drawDark() {
 function lesson() { // každá rada zaznie len raz za celú hru
   if (cat.hello() || bird.hello() || beam.hello() || dig.hello() || ship.hello() || bridge.hello() || guest.hello()) return;
   const m = marbles.find(m => special(m) && mates(m).length); if (m && !world_.told('merge')) { const q = mates(m)[0]; pose('advise', 3); say('Two sparkly ones, touching. Push them together!', 6); sc.guide = { a: m, b: q, set: [m, q], t: 0 }; return; }
-  if (marbles.some(special) && steps() >= 4 && !world_.told('feed')) { pose('advise', 3); return say('Roll the big ball over the sparkly one. It eats them.', 5); }
+  if (marbles.some(special) && steps() >= 4 && world_.S.n && !world_.told('feed')) { pose('advise', 3); return say('Roll the big ball over the sparkly one. It eats them.', 5); }
   if (Object.values(st.kit || {}).filter(Boolean).length > 1 && st.played > 2 && !world_.told('duo')) { pose('advise', 3); return say('Two friends at once? Tap one face, then the other.', 5); }
   if (lvl.def.ice && st.played < 2 && !world_.told('ice')) say('The grey ones went cold. Pop something beside them.', 5);
 }
@@ -510,7 +510,7 @@ function wordsTick(dt) {
   if (loot) { loot.t += dt; if (loot.t > 2.5) loot = null; }
 }
 const GRABS = ['Mine now.', "What letter? There was no letter.", 'Shiny! I mean... oops.', "You weren't using that, were you?"];
-function steal(l, x, y, k) { loot = { l, x, y, k, t: 0 }; wait(.42).then(() => { pose('happy', st.over ? 99 : 1.5); fox.hv = -420; say(GRABS[Math.random() * GRABS.length | 0], 2); Sound.lift(); }); }
+function steal(l, x, y, k) { loot = { l, x, y, k, t: 0 }; wait(.42).then(() => { pose('happy', st.over ? 99 : 1.5); fox.hv = -420; if (world_?.S.n || !fibs.grab) { fibs.grab = 1; say(GRABS[Math.random() * GRABS.length | 0], 2); } Sound.lift(); }); }
 const letSet = w => (gl, u) => { gl.uniform1f(u.time, time); gl.uniform1f(u.k, Math.max(.2, w.k * S * dpr)); gl.uniform1f(u.sw, w.sw ?? -9999); gl.uniform3f(u.CB, 1, .32, .62); gl.uniform2f(u.G, LET.cols, LET.rows); gl.uniform2f(u.CELL, LET.cw, LET.ch); };
 function letQuad(l, x, y, k, sx, sy, rot, pass, flash, fill, al = 1) { const [a, b, c, d] = glyphUV(l.i), e = l.col; R.quad(x, y, LET.cw / 2 * k * sx, LET.ch / 2 * k * sy, rot, a, b, c, d, e[0], e[1], e[2], al, pass, flash, l.seed, fill); }
 function drawWord(w) {
@@ -703,7 +703,7 @@ function drawGuide() { const g = sc.guide; if (!g || drag || aimC || roll || st.
   let [bx, by] = [hx, hy]; for (let i = 1; i < 22; i++) { const [ax, ay] = at2(Math.max(0, e - i * (long ? .014 : .045))), l = Math.hypot(ax - bx, ay - by), q = 1 - i / 22; if (l > .5) spr(A.streak, (ax + bx) / 2, (ay + by) / 2, l * .5 + 20 * q, 26 * q + 3, Math.atan2(by - ay, bx - ax), [1.5 * q * f, 1.25 * q * f, .8 * q * f], 1, 0, 0, 1); bx = ax; by = ay; } if (long) { const n = clamp((e * g.roll.length - .8) * 1.1), w = 100 + 26 * (1 - n); spr(A.ring, g.roll[0][0], g.roll[0][1], w, w, 0, [2 * f, 1.6 * f, .8 * f], n * clamp(3.4 - e * g.roll.length), 0, 0, 1); } spr(A.glow, hx, hy, 80, 80, 0, [1.5 * f, 1.2 * f, .7 * f], 1, 0, 0, 1); spr(A.flare, hx, hy, 74, 74, time, [2.2 * f, 2 * f, 1.5 * f], 1, 0, 0, 1); spr(A.ring, x1, y1, 78 + 14 * clamp(t), 78 + 14 * clamp(t), 0, [1.3 * f, 1.1 * f, .6 * f], clamp(t), 0, 0, 1); }
 function holdTick(dt) { // podržanie: guľa sa plní, srdce zrýchľuje, svetlo sa sťahuje dnu; pustenie nič nezničí, len pomaly klesá
   const h = sc.hold; if (sc.orb?.k) sc.orb.k *= Math.exp(-dt * 7); if (!h) return; const o = h.o; h.beat -= dt; if (h.on) { o.q = Math.min(1, o.q + dt / h.secs); if (!calm && Math.random() < dt * 70) { const a = rnd(TAU), d = rnd(260, 520), v = rnd(520, 900); P(Math.random() < .5 ? 'streak' : 'dot', o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, -Math.cos(a) * v, -Math.sin(a) * v, d / v * .85, Math.random() < .5 ? 34 : 7, [2.2, 1.2, .45], { st: 1 }); } } else o.q = Math.max(h.min, o.q - dt * .10);
-  if (h.beat < 0) { h.beat = h.on ? lerp(.66, .24, o.q) : 1.25; o.k = 1; Sound.heart(h.on ? .5 + .5 * o.q : .25); if (h.on) { Sound.bell(1 + Math.floor(o.q * 11), 0, .05 + .05 * o.q); P('ring', o.x, o.y, 0, 0, .55, o.r * .9, [1.5 * o.q + .3, .8 * o.q + .15, .3], { grow: 1.4 }); if (navigator.vibrate) try { navigator.vibrate(8 + 14 * o.q | 0); } catch (e) {} } } h.f?.(o.q); if (o.q >= 1) { sc.hold = null; h.r(); }
+  if (h.beat < 0) { h.beat = h.on ? lerp(.66, .24, o.q) : 1.25; o.k = 1; Sound.heart(h.on ? .5 + .5 * o.q : .25); if (h.on) { Sound.bell(1 + Math.floor(o.q * 11), 0, .05 + .05 * o.q); P('ring', o.x, o.y, 0, 0, .55, o.r * .9, [1.5 * o.q + .3, .8 * o.q + .15, .3], { grow: 1.4 }); Feel.buzz(8 + 14 * o.q | 0); } } h.f?.(o.q); if (o.q >= 1) { sc.hold = null; h.r(); }
 }
 // predná doska stola pokračuje až po spodok displeja; jej farba je zároveň farbou stránky, aby pás pod ňou nikdy nebol vidieť ako diera
 function makePlinth() {
