@@ -17,11 +17,16 @@ window.makeGoals = G => {
     last: { t: () => 'Finish it with the big ball', end: 1 }, left: { t: (n, d) => `Finish with ${num(n)} ${d.rush ? 'seconds' : n > 1 ? 'moves' : 'move'} left`, keep: 1 }, solo: { t: () => 'Finish without any help', keep: 1 }
   };
   const parse = s => s.split(',').map(q => { const [a, n] = q.split(' '), k = a.replace(/\d$/, ''); return { k, c: +a.slice(k.length), n: +n || 1 }; });
+  // dvojice úloh na noci: na rade je vždy to, čo tu nebolo najdlhšie, a nič z posledných dvoch nocí
+  function plan(n) {
+    const e = ['chain 4', 'spark 1', 'pop 26', 'sun 1', 'step', 'last', 'comet 2', 'ball 18', 'left 3', 'solo'], f = ['big 40', 'comet 4', 'left 5', 'chain 5', 'pop 42', 'spark 3', 'ball 22', 'sun 2'], kind = q => q.split(' ')[0], END = ['left', 'solo', 'last']; let was = [], a, b;
+    const take = (l, ok) => { const i = Math.max(0, l.findIndex(ok)), q = l.splice(i, 1)[0]; l.push(q); return q; };
+    for (let k = 0; k <= n; k++) { a = take(e, q => !was.flat().includes(kind(q))); b = take(f, q => !was.flat().includes(kind(q)) && kind(q) !== kind(a) && !(END.includes(kind(q)) && END.includes(kind(a)))); was = [...was, [kind(a), kind(b)]].slice(-2); } return [a, b];
+  }
   // nočné zmeny: každá noc iná dvojica, z toho, čo sa v tej práci naozaj dá
   function pick(d) {
-    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return []; /* tu sa meria číslo proti číslu, hviezdy by nič nedávali */ const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
-    const from = l => l.filter(Boolean)[r() * l.filter(Boolean).length | 0], step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job], a = from(['chain 4', 'spark 1', 'comet 2', 'sun 1', 'ball 18', 'last', 'left 3', 'solo', `pop${r() * 5 | 0} 26`, d.cat && 'cat 2', step]);
-    const same = q => parse(q)[0].k === parse(a)[0].k || T[parse(q)[0].k].keep && T[parse(a)[0].k].keep; return parse(a + ',' + from(['chain 5', 'spark 3', 'comet 4', 'sun 2', 'ball 22', 'big 40', 'left 5', `pop${r() * 5 | 0} 42`, d.cat && 'cat 3'].filter(q => q && !same(q))));
+    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return []; /* tu sa meria číslo proti číslu, hviezdy by nič nedávali */ const n = G.world_?.S?.night || 0, [a, b] = plan(n), step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job];
+    return parse([d.cat && n % 4 < 2 ? 'cat 2' : a === 'step' ? step || `pop${n % 5} 26` : a.replace('pop', `pop${n % 5}`), b.replace('pop', `pop${(n * 2 + 1) % 5}`)].join());
   }
 
   let list = [], M = {}, have0 = 0, pops = 0, rolled = 0, box, tapB, hideT = 0, mode = '', key = '';
