@@ -29,7 +29,7 @@ window.makeSlide = G => {
 
   // ---------- Sir Flip sa po dlhom kĺzaní zvezie po bruchu ----------
   const flip = { on: 0, x: 0, y: 0, a: 0, s: 1 };
-  function whee(h, i, k) { flip.on = 1; const s = Math.sign(k), e = 3.5 * C + 150; S.whoosh?.(); S.tone?.(520, .05, .35, .05, { type: 'triangle', to: 980 }); tween(.95, t => { flip.on = t < 1 ? 1 : 0; const p = lerp(-e * s, e * s, t); flip.x = h ? p : cx(i); flip.y = h ? cy(i) : G.L.by + p; flip.a = h ? s * Math.PI / 2 : s > 0 ? Math.PI : 0; flip.s = s; flip.v = Math.sin(t * Math.PI); if (Math.random() < .7) P('flare', flip.x - (h ? s * 60 : 0) + rnd(-20, 20), flip.y - (h ? 0 : s * 60) + rnd(-20, 30), rnd(-60, 60), rnd(-80, 40), .5, 22, [1.5, 1.9, 2.5], { tw: 1 }); }, E.io); if (!G.world_.told('whee')) G.say('Wheee! He does that. Do not tell him it is undignified.', 4.4); }
+  function whee(h, i, k) { flip.on = 1; const s = Math.sign(k), e = 3.5 * C + 150; S.whoosh?.(); S.tone?.(520, .05, .35, .05, { type: 'triangle', to: 980 }); tween(.95, t => { flip.on = t < 1 ? 1 : 0; const p = lerp(-e * s, e * s, t); flip.x = h ? p : cx(i); flip.y = h ? cy(i) : G.L.by + p; flip.a = h ? s * Math.PI / 2 : s > 0 ? Math.PI : 0; flip.s = s; flip.v = Math.sin(t * Math.PI); if (Math.random() < .7) P('flare', flip.x - (h ? s * 60 : 0) + rnd(-20, 20), flip.y - (h ? 0 : s * 60) + rnd(-20, 30), rnd(-60, 60), rnd(-80, 40), .5, 22, [1.5, 1.9, 2.5], { tw: 1 }); }, E.io); if (!G.world_.told('whee')) G.chat('Wheee! He does that. Do not tell him it is undignified.', 4.4); }
 
   // ---------- ľad pod guľkami, inovať na ráme ----------
   let ice = null, frost = null; const cv = (w, f) => { const c = document.createElement('canvas'); c.width = c.height = w; f(c.getContext('2d'), w); return G.R.texture(c, { mip: true }); };

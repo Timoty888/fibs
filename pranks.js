@@ -18,8 +18,8 @@ window.makePranks = (G, K) => {
   // ---------- myš na kľúčik: beží po radoch zhora dolu a ťahá kométu. Kde ju chytíš, tam kométa ostane. ----------
   async function mouse() {
     mys ||= mk('mys', '<div class="mk"><img src="assets/mouse_key.webp" alt=""></div><img class="mb" src="assets/mouse.webp" alt="">'); if (!await ready(mys)) return; const first = K.seenT('mouse') < 2; pose('advise', 2.6);
-    say(first ? 'I wound him up. He is running home with a comet!' : any(['He is back. He brought a comet. Again.', 'Fully wound. Nobody can stop him.', 'Go, little one! Take it home!']), 2.8); for (let i = 0; i < 9; i++) { Sound.tone(300 + i * 34, 0, .05, .05, { type: 'square', lp: 1800 }); Sound.tick(-.6); await wait(.11); }
-    if (first) say('Tap him where you want the comet to stay.', 7); const o = K.cur = { type: 'mouse', x: -C * 5.4, y: cy(0), dir: 1, row: 0, hop: 0, t: 0 }; mys.className = 'on'; dim(.5); let got = null, rows = N, sp = first ? 860 : 1020; const X = C * 4.7; let last = -1;
+    say(first ? 'A wind-up mouse! With a comet! Tap him where he should drop it.' : any(['He is back. He brought a comet. Again.', 'Fully wound. Nobody can stop him.', 'Go, little one! Take it home!']), first ? 9 : 2.8); for (let i = 0; i < 9; i++) { Sound.tone(300 + i * 34, 0, .05, .05, { type: 'square', lp: 1800 }); Sound.tick(-.6); await wait(.11); }
+    if (first) await wait(.9); const o = K.cur = { type: 'mouse', x: -C * 5.4, y: cy(0), dir: 1, row: 0, hop: 0, t: 0 }; mys.className = 'on'; dim(.5); let got = null, rows = N, sp = first ? 860 : 1020; const X = C * 4.7; let last = -1;
     o.tap = p => { if (got) return; if (Math.abs(p.x - o.x + o.dir * 85) < 250 && Math.abs(p.y - o.y) < 135) { got = 1; o.tap = null; } else if (Math.abs(p.y - L().by) < C * 3.6 && !o.scare) { o.scare = .5; Sound.tone(1500, 0, .09, .07, { to: 2300 }); o.hop = 1; } };
     if (K.auto !== undefined) { const r = Math.random() < K.auto ? Math.random() * N | 0 : 99; o.bot = [r, rnd(-2.4, 2.4) * C]; }
     while (!got && o.row < rows && K.cur === o) {
@@ -40,7 +40,7 @@ window.makePranks = (G, K) => {
   // ---------- kto prvý žmurkne: drž prst na skle a nepusti. Vie klamať slovami, oči ju prezradia. ----------
   const face = n => { for (const i of star.querySelectorAll('img')) i.classList.toggle('on', i.dataset.n === n); };
   async function stare() {
-    if (!await load()) return; const n = K.seenT('stare'), first = n < 2, o = K.cur = { type: 'stare' }, here = () => K.cur === o; pose('l_u', 1.4); say(first ? 'Staring contest! You and me. Now.' : any(['Staring contest. I have been practising.', 'Look at me. No, LOOK at me.', 'Rematch. My eyes are fresh.']), 2.2); await wait(1.1); K.hush();
+    if (!await load()) return; const n = K.seenT('stare'), first = n < 2, o = K.cur = { type: 'stare' }, here = () => K.cur === o; pose('l_u', 1.4); say(first ? 'Staring contest! You and me. Now.' : any(['Staring contest. I have been practising.', 'Look at me. No, LOOK at me.', 'Rematch. My eyes are fresh.']), 2.2); await wait(first ? 1.9 : 1.1); K.hush();
     place(); face('st0'); star.className = 'on'; Sound.whisper?.(); await duck(true); if (!here()) return end(star);
     say(first ? 'Put a finger on the glass and hold it. Let go and you blinked!' : any(['Finger on the glass. Hold.', 'Hold the glass. Do not let go.']), 9); star.classList.add('ask'); let t0 = G.gt; if (K.auto === undefined) while (here() && !G.ptr.on && G.gt - t0 < 10) await wait(.05); star.classList.remove('ask'); if (!here()) return end(star);
     if (!G.ptr.on && K.auto === undefined) { face('st4'); say(any(['Nobody? Then I win. Against nobody. Again.', 'Scared of my eyes. Everybody is.']), 3); await wait(1.4); return out(o, star); }

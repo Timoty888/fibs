@@ -42,7 +42,7 @@ window.makeCat = G => { const $c = id => document.getElementById(id);
       while (i < n && (o.q >= i + 1.3 || t >= 1)) { const [r, c] = p.l[i], z = at(r, c); prints.push({ x: cx(c), y: cy(r), a: Math.atan2(dr, dc), t: 0, s: i % 2 ? 1 : -1 }); if (z) G.hitCell(z, lv + (i >> 1), .5, true); i++; }
     }, t => t < .8 ? t * 1.06 : .848 + (1 - (1 - (t - .8) / .2) ** 2) * .152);
     const was = at(r1, c1); if (was && was !== m && !was.fired) G.hitCell(was, lv, .5, true); m.r = r1; m.c = c1; grid[r1][c1] = m; m.x = m.px = x1; m.y = m.py = y1; m.cat = null; m.hp = 0; m.sv += 13; S.land(1, x1 / 520); G.shake(3);
-    if (!told('3')) G.say('She runs away from the noise. So you choose which way.', 5); else if (d.n % 6 === 0) { G.pose('happy', 1.4); G.say(any(['I trained her. No I did not.', 'She knocked that off on purpose. Respect.', 'Nobody tells her what to do. I am taking notes.', 'She only has one speed. Two, if you count asleep.']), 3); }
+    if (!told('3')) G.soon('She runs away from the noise. So you choose which way.', 5); else if (d.n % 6 === 0) { G.pose('happy', 1.4); G.chat(any(['I trained her. No I did not.', 'She knocked that off on purpose. Respect.', 'Nobody tells her what to do. I am taking notes.', 'She only has one speed. Two, if you count asleep.']), 3); }
     await wait(.06);
   }
   // ---------- hráč ----------

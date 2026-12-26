@@ -21,7 +21,7 @@ window.makeBird = G => {
     await call();
   }
   async function tease() { // Fibs ju napodobní, kukučka sa ide pozrieť, kto to bol
-    G.pose('happy', 2); G.say(any(['Cuckoo! ...That was me.', 'Cuckoo! Ha. She hates that.', 'Cu-ckoo! See? Easy job.']), 2.8); S.tone(700, 0, .16, .18, { type: 'triangle', wet: .3 }); S.tone(560, .24, .3, .18, { type: 'triangle', wet: .3 }); await wait(.55); clack(.7); await tween(.14, t => { door = t; peekN = t; }, E.out); wob = .8; await wait(.6); S.no(); await tween(.12, t => { door = 1 - t; peekN = 1 - t; }); clack(.8);
+    G.pose('happy', 2); G.chat(any(['Cuckoo! ...That was me.', 'Cuckoo! Ha. She hates that.', 'Cu-ckoo! See? Easy job.']), 2.8); S.tone(700, 0, .16, .18, { type: 'triangle', wet: .3 }); S.tone(560, .24, .3, .18, { type: 'triangle', wet: .3 }); await wait(.55); clack(.7); await tween(.14, t => { door = t; peekN = t; }, E.out); wob = .8; await wait(.6); S.no(); await tween(.12, t => { door = 1 - t; peekN = 1 - t; }); clack(.8);
   }
   async function call() {
     const first = !data().n; data().n++; G.count('cuckoo'); const m = at(0, col()), k = called(), odd = m && m.k > 4 && m.k < 7 ? m : null; wob = 1.4; for (let i = 0; i < 3; i++) { clack(.35 + i * .15); await wait(.09); }
@@ -29,7 +29,7 @@ window.makeBird = G => {
     tween(.42, t => { out = t; }, E.back); await wait(.16); coo(); sung = G.time; G.pose('wow', 1.4); G.word_('CUCKOO!', G.L.by - 60, first ? 1.25 : .95, first ? 4 : 2, { col: COL[k] }); const l = all(k), d = z => Math.hypot(z.r + .6, z.c - col());
     for (const z of l) { z.glowTo = .9; wait(d(z) * .03).then(() => { z.sv += 12; z.flash = .3; tween(.2, t => { z.flash = .3 * (1 - t); }); }); } await wait(.27); sung = G.time; for (const z of l) z.sv -= 9; P('ring', ...beakAt(), 0, 0, .7, 60, hot(COL[k], 1.5, .1), { grow: 6 }); G.shock(...beakAt(), 16, 1200); await wait(.17);
     if (lvl.def.job === 'hour') lvl.strike = l.filter(m => m.r > 1 && m.r < 5 && m.c > 1 && m.c < 5).length; /* odbije hodinu za každú guľku v strede */ if (l.length > 9) G.shake(6); await G.blast([...l.map(z => ({ m: z, d: d(z) * .062, pw: .7 })), ...(odd ? [{ m: odd, d: 0, pw: .8 }] : [])], 2); wait(.35).then(() => { S.whoosh?.(); tween(.24, t => { out = 1 - t; }, E.in).then(() => { door = 0; clack(1); wob = .7; }); });
-    lvl.bird = EVERY; flip = 1; await G.settle(); await G.cascade(); if (first) { G.pose('advise', 3); G.say('She calls the colour under her door. Plan for it.', 5); told('2'); } else if (l.length > 10) G.say(any([`${l.length} at once. Barnaby counted.`, 'She has been saving that since the lights went out.', 'Loud. Rude. Punctual. I like her.']), 3);
+    lvl.bird = EVERY; flip = 1; await G.settle(); await G.cascade(); if (first) { G.pose('advise', 3); G.soon('She calls the colour under her door. Plan for it.', 5); told('2'); } else if (l.length > 10) G.chat(any([`${l.length} at once. Barnaby counted.`, 'She has been saving that since the lights went out.', 'Loud. Rude. Punctual. I like her.']), 3);
   }
   function hello() { if (has() && !told('1')) { G.say(lvl.bird === 2 ? 'Two more moves. That colour under her door? She will pop it all.' : 'She calls the colour under her door. All of it pops.', 5.5); G.pose('advise', 3); wob = 1; coo(.5, 1); return true; } }
   function see(pr) { next = null; if (!has() || !pr) return; const [a, b, gs] = pr; if (!gs.length) return; const m = at(0, col()); next = gs.some(g => g.set.has(m)) ? -1 : m.k < 5 ? m.k : null; } // volá sa, keď sú guľky v myšlienkach už prehodené

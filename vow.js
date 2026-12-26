@@ -40,7 +40,7 @@ window.makeVow = (G, H) => {
     for (let i = 0; i < 5; i++) { st.moves++; Sound.collect(.3 + i * .15); await wait(.07); } Sound.quiet(1, 1); H.F.bubble(who, THING[kind].gone, 0, G.L.by + 3.2 * C); await G.settle(); await G.cascade(); const r = await G.afterMove(true); if (!st.over) { pose('tense', 3); say('Five more. Now you know how I feel.', 3.6); } return r;
   }
   function turn() { // líška pokúša, keď je zle. O cene neklame.
-    const m = piece(); if (!m || tempted || st.promise !== 1 || st.moves > 4 || st.moves < 1 || lvl.done()) return false; tempted = 1; pose('l_r', 3.6); say(THING[kind].tempt, 5); m.sv += 9; m.glowTo = .8; wait(1.6).then(() => { m.glowTo = 0; }); return true;
+    const m = piece(); if (!m || tempted || st.promise !== 1 || st.moves > 4 || st.moves < 1 || lvl.done()) return false; tempted = 1; pose('l_r', 3.6); G.soon(THING[kind].tempt, 5); m.sv += 9; m.glowTo = .8; wait(1.6).then(() => { m.glowTo = 0; }); return true;
   }
   async function home() { // dodržané: vec odletí domov celá
     const m = piece(); if (!m || st.promise !== 1) return; const t = THING[kind], x0 = m.px, y0 = m.py; G.grid[m.r][m.c] = null; m.dead = true; G.marbles.splice(G.marbles.indexOf(m), 1); const o = fly = { x: x0, y: y0, s: 1 }; Sound.lift(); H.F.bubble(who, any(t.home), 0, G.L.by - 3.1 * C);
