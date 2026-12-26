@@ -67,7 +67,7 @@ window.makeFar = (G, H) => {
   // ---------- príchod a rozhovory v dedine ----------
   const intro = () => !me().met;
   async function arrive() { // od nášho svetla na obzore dolu k prístavisku, a tam niekto sedí
-    const q = me(), n = S().cr?.got?.length || 0; ctl(0); $('lnext').classList.add('off'); Sound.quiet(.5, 1); H.to('card', 1, .6, E.out); await wait(.6); word('THE FAR SIDE', G.WIDE ? 250 : G.H * .17, 1.15, 5, { free: 1, hold: 1, max: G.WIDE ? 1500 : 1080 }); [0, 4, 7, 11].forEach((k, i) => Sound.bell(k, i * .22, .10)); await wait(2.2); for (const o of G.words) { o.hold = false; o.d = o.t; } await L().glide(.86, 5.2); await wait(.5);
+    const q = me(), n = S().cr?.got?.length || 0; ctl(0); $('lnext').classList.add('off'); Sound.quiet(.5, 1); await wait(.6); word('THE FAR SIDE', G.WIDE ? 250 : G.H * .17, 1.15, 5, { free: 1, hold: 1, max: G.WIDE ? 1500 : 1080 }); [0, 4, 7, 11].forEach((k, i) => Sound.bell(k, i * .22, .10)); await wait(2.2); for (const o of G.words) { o.hold = false; o.d = o.t; } await L().glide(.86, 5.2); await wait(.5);
     v.hide = 0; cast = 'truly'; pose('wow', 2.4); fox.hv = -460; Sound.clink(.8); await H.to('fox', 1, .3, E.out); await me_('Oh.', 1.6, 'wow'); await me_('Somebody came.', 2.2, 'wow'); await me_('I did not plan what to say after that.', 3, 'l_r');
     await L().scene(TRULY, 0, 'hope', async tell => {
       await tell('hope', 'You are {n}. You lit the big lamp. I saw it from my bed.'); await tell('joy', n ? 'I sent you the crates. I signed every note: Yours, Truly.' : 'I wrote to you. I sign everything the same way: Yours, Truly.', 3.6); await tell('hope', 'That is not manners. That is my name.', 3.2);
@@ -106,7 +106,7 @@ window.makeFar = (G, H) => {
   }
   // ---------- stretli sa v strede. Šesť vecí na stole, osem tanierov a deviata stolička ----------
   async function grand() {
-    const q = me(), T = s => (TWO.name = 'Truly', s), F = s => (TWO.name = 'Fibs', s), say_ = async (k, t, more = .1) => { const o = spotAt(k); document.querySelectorAll('.mini.f').forEach(e => e.remove()); await H.beat(H.F.bubble(W[k][1], nm(t), o[0], o[1] - (k > 5 ? 176 : 88) * o[2].k) + more); }, stage = () => { $('lnext').classList.add('off'); ctl(0); H.to('card', 1, .4, E.out); };
+    const q = me(), T = s => (TWO.name = 'Truly', s), F = s => (TWO.name = 'Fibs', s), say_ = async (k, t, more = .1) => { const o = spotAt(k); document.querySelectorAll('.mini.f').forEach(e => e.remove()); await H.beat(H.F.bubble(W[k][1], nm(t), o[0], o[1] - (k > 5 ? 176 : 88) * o[2].k) + more); }, stage = () => { $('lnext').classList.add('off'); ctl(0); };
     load(); v.gone = 1; H.to('fox', 0, .25, E.in); v.quay = 1; v.sit.fill(0); stage(); await Promise.all([G.loadT('fartb', 'ln_far_table.webp'), G.loadT('fartf', 'ln_far_tabf.webp'), G.loadT('walk', 'walk.webp')]); Sound.quiet(.3, 1); await L().glide(.93, 1.2); await wait(.6);
     await L().scene(TWO, 0, 'sad', async tell => {
       await tell('sad', T('You are late.'), 2.4); await tell('sad', F('You said: at the quay.'), 2.6); await tell('sad', T('I was at the quay. Till sunrise. With two buns.'), 3.2); await tell('sad', F('So was I. With two tickets.'), 3); await tell('hope', T('...Which quay?'), 2.4); await tell('hope', F('...You never said which.'), 3);
