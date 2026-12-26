@@ -15,7 +15,9 @@ const Sound = {
     if (this.ctx) { this.wakeUp(); return; } this.route();
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; let c; try { c = this.ctx = new AC(); } catch (e) { return; }
     c.resume?.().catch?.(() => {});
-    const m = this.master = c.createGain(); m.gain.value = this.on ? .8 : 0; const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; m.connect(cp); const mk = c.createGain(); mk.gain.value = 1.7; cp.connect(mk); mk.connect(c.destination);
+    const m = this.master = c.createGain(); m.gain.value = this.on ? .8 : 0; const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; m.connect(cp); const mk = c.createGain(); mk.gain.value = 1.7; cp.connect(mk);
+    // mäkký strop: veľa výbuchov naraz nesmie prasknúť
+    const lim = c.createWaveShaper(), cu = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); cu[i] = Math.sign(x) * (a < .72 ? a : .72 + .26 * Math.tanh((a - .72) / .26)); } lim.curve = cu; const pre = c.createGain(); pre.gain.value = .5; mk.connect(pre); pre.connect(lim); lim.connect(c.destination);
     this.dry = c.createGain(); this.dry.connect(m); this.wet = c.createGain(); this.wet.gain.value = .55; const cv = c.createConvolver(), L = c.sampleRate * 2.4 | 0, ir = c.createBuffer(2, L, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < L; i++) { const t = i / L; lp += (Math.random() * 2 - 1 - lp) * (.75 - .6 * t); d[i] = lp * (1 - t) ** 2.8 * (i < 400 ? i / 400 : 1); } } cv.buffer = ir; this.wet.connect(cv); cv.connect(m);
     this.duck = c.createGain(); this.duck.connect(m); const mw = c.createGain(); mw.gain.value = .5; this.duck.connect(mw); mw.connect(cv);
@@ -34,17 +36,18 @@ const Sound = {
   lift() { this.clink(.8); this.bell(7, 0, .05); },
   swap() { this.noise(0, .16, .30, 700, 2600, { q: 1.6 }); this.clink(1); },
   no() { this.tone(230, 0, .12, .22, { to: 180, wet: .1 }); this.tone(205, .09, .14, .18, { to: 160, wet: .1 }); },
-  pop(level, j, pan) { if (!this.ctx) return; const i = Math.min(level - 1, 9) + 2; this.bell(i + [0, 2, 4, 5, 7][j % 5], j * .035, .13, pan); this.noise(j * .02, .07, .13, 4200, 1500, { pan, wet: .3 }); if (!j) this.tone(150 + level * 14, 0, .13, .26, { to: 70, wet: .08 }); },
+  pop(level, j, pan) { if (!this.ctx) return; const i = Math.min(level - 1, 9) + 2; this.bell(i + [0, 2, 4, 5, 7][j % 5], j * .035, .12 + .008 * Math.min(level, 9), pan); this.noise(j * .02, .07, .13, 4200, 1500, { pan, wet: .3 }); if (!j) this.tone(150 + level * 14, 0, .13, .26, { to: 70, wet: .08 }); },
   collect(q) { this.bell(5 + Math.floor(q * 9), 0, .07); },
   special() { [4, 6, 8, 11].forEach((n, i) => this.bell(n, i * .055, .13)); this.noise(0, .5, .06, 1200, 7800, { q: 2, wet: .8 }); },
-  comet() { this.noise(0, .5, .30, 6500, 420, { q: 1.1, wet: .5 }); this.tone(980, 0, .42, .12, { type: 'sawtooth', to: 150, lp: 2600 }); this.boom(.45); },
+  comet() { this.noise(0, .5, .30, 6500, 420, { q: 1.1, wet: .5 }); this.tone(980, 0, .42, .12, { type: 'sawtooth', to: 150, lp: 2600 }); this.noise(0, .38, .62, 3400, 1000, { q: .8, wet: .4 }); this.tone(1470, 0, .3, .12, { type: 'triangle', to: 440 }); this.boom(.45); },
   charged() { [2, 4, 7, 9, 11, 14].forEach((n, i) => this.bell(n, i * .07, .13)); this.tone(147, 0, 1.6, .14, { type: 'triangle', att: .5 }); },
   inhale(d) { this.noise(0, d, .22, 260, 5200, { q: 1.4, att: d * .9, wet: .5 }); this.tone(90, 0, d, .16, { to: 420, att: d * .8 }); },
   throwIt() { this.noise(0, .5, .26, 380, 2900, { q: 1.5, att: .14, wet: .3 }); this.tone(260, 0, .45, .10, { to: 900 }); },
-  boom(p = 1) { if (!this.ctx) return; this.tone(150, 0, .75 * (.6 + p * .5), .75 * p, { to: 34, glide: .34, wet: .12 }); this.tone(78, .01, .5, .4 * p, { type: 'triangle', to: 40 }); this.noise(0, .5 * (.6 + p), .5 * p, 3400, 160, { type: 'lowpass', wet: .5 }); this.noise(0, .06, .4 * p, 5200, 2500, { wet: .3 });
+  // reproduktor telefónu nezahrá nič pod asi 300 Hz: úder preto potrebuje aj telo v strede, nielen bas
+  boom(p = 1) { if (!this.ctx) return; this.tone(560, 0, .2 * (.6 + p * .5), .38 * p, { type: 'triangle', to: 150, lp: 2400, wet: .25 }); this.noise(0, .30 * (.6 + p * .6), .85 * p, 1900, 620, { q: .6, wet: .4 }); this.tone(150, 0, .75 * (.6 + p * .5), .62 * p, { to: 34, glide: .34, wet: .12 }); this.tone(78, .01, .5, .4 * p, { type: 'triangle', to: 40 }); this.noise(0, .5 * (.6 + p), .5 * p, 3400, 160, { type: 'lowpass', wet: .5 }); this.noise(0, .06, .4 * p, 5200, 2500, { wet: .3 });
     if (p > .8) { for (let i = 0; i < 26; i++) { const t = .06 + Math.random() ** 1.6 * 1.3; this.tone(2200 + Math.random() * 4200, t, .10 + Math.random() * .14, .022, { pan: Math.random() * 2 - 1, wet: .8 }); } [0, 4, 7, 9, 12].forEach((n, i) => this.bell(n + 2, .10 + i * .03, .10)); this.duck.gain.cancelScheduledValues(0); this.duck.gain.setValueAtTime(.1, this.ctx.currentTime); this.duck.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 1.8); } },
   town(i) { [0, 2, 4, 7].forEach((n, k) => this.bell(n + 3 + i, k * .085, .11, -.2)); this.noise(0, .7, .035, 2600, 9000, { q: 2, wet: .9 }); },
-  firework(pan) { if (!this.ctx) return; this.tone(110, 0, .4, .22, { to: 45, pan, wet: .5 }); this.noise(0, .5, .13, 2600, 500, { pan, wet: .8 }); for (let i = 0; i < 7; i++) this.noise(.12 + Math.random() * .5, .02, .05, 6000, 5000, { pan }); },
+  firework(pan) { if (!this.ctx) return; this.tone(110, 0, .4, .22, { to: 45, pan, wet: .5 }); this.tone(480, 0, .16, .13, { type: 'triangle', to: 130, pan, wet: .5 }); this.noise(0, .5, .40, 2600, 700, { pan, q: .7, wet: .8 }); for (let i = 0; i < 9; i++) this.noise(.12 + Math.random() * .5, .025, .13, 5200, 4200, { pan }); },
   win() { [[0, 0], [2, .12], [4, .24], [5, .36], [7, .60], [9, .72], [10, .84], [14, 1.08]].forEach(([n, t]) => { this.bell(n + 3, t, .17); this.tone(this.note(n - 2), t, .35, .05, { type: 'triangle' }); }); },
   star(i) { this.boom(.32); [5, 9, 12].forEach((n, k) => this.bell(n + i * 2, k * .05, .15)); },
   heart(v = 1) { this.tone(62, 0, .20, .55 * v, { to: 40, wet: .15 }); this.tone(54, .15, .24, .38 * v, { to: 36, wet: .15 }); },
