@@ -16,8 +16,8 @@ window.makeDig = G => {
     ring: { a: [7, 2, 1, 1], by: 'barn', n: 'ring', t: 'A small ring', say: 'It is hers. Then it was never lost. Only late.', again: 'I took it out to look at it. Twice.' },
     duck: { a: [8, 0, 1, 1], by: 'wren', n: 'duck', t: 'Admiral Duck', say: 'ADMIRAL! You were gone for AGES! Report!', again: 'He goes on missions. It is his job.' },
     bell: { a: [8, 1, 1, 1], by: 'juno', n: 'bicycle bell', t: "Juno's bell", say: 'DING! Do you know I have been SHOUTING ding for a year?', again: 'I hit a bump! DING! Thank you!' },
-    locket: { a: [8, 2, 1, 1], by: 'fibs', n: 'locket', t: 'Half a heart', say: 'Half a heart. Do not look at my scarf. There is nothing under my scarf.', again: 'I dropped it on purpose. I missed it by accident.' }
-  }, KS = Object.keys(IT), big = k => IT[k].a[2] * IT[k].a[3];
+    locket: { a: [8, 2, 1, 1], by: 'fibs', n: 'locket', t: 'Half a heart', say: 'Half a heart. Do not look at my scarf. There is nothing under my scarf.', again: 'I dropped it on purpose. I missed it by accident.' }    , logbook: { a: [9, 0, 2, 2], n: 'log', log: 1 }, seamap: { a: [9, 2, 2, 1], n: 'map', log: 1 }, longpage: { a: [11, 0, 1, 2], n: 'long page', log: 1 }, lastpage: { a: [11, 2, 1, 1], n: 'last page', log: 1 } // denník strážcu z bieleho móla; do krabice stratených vecí nepatrí
+  }, KS = Object.keys(IT).filter(k => !IT[k].log), big = k => IT[k].a[2] * IT[k].a[3];
   const has = () => lvl.def?.job === 'dig' && !st.tut, data = () => (G.world_.S.df ||= {}), told = k => G.world_.told('dg' + k), D = () => lvl.dig;
   let cv, ctx, glint = 2, dry = 0, said = 0, mine = 0;
 
@@ -27,7 +27,7 @@ window.makeDig = G => {
     const f = data(), v = k => (f[k] ? 1 : 0) + Math.random() * .9; for (let i = 0; i < 80; i++) { const l = KS.slice().sort((a, b) => v(a) - v(b) + (i > 40 ? rnd(-1, 1) : 0)).slice(0, n), s = l.reduce((a, k) => a + big(k), 0); if (s > 2 * n && s < 2 * n + 4) return l; } return ['teapot', 'key', 'spoon', 'duck'].slice(0, n);
   }
   function bury(def) {
-    const ks = def.find || choose(def.need); let l = []; for (let g = 0; g < 400 && l.length < ks.length; g++) { l = []; for (const k of ks.slice().sort((a, b) => big(b) - big(a))) { const [, , w0, h0] = IT[k].a; for (let i = 0; i < 40; i++) { const v = w0 !== h0 && Math.random() < .5, w = v ? h0 : w0, h = v ? w0 : h0, o = { k, v, w, h, r: Math.random() * (N - h + 1) | 0, c: Math.random() * (N - w + 1) | 0, got: 0, n: 0 }; if (!l.some(q => o.r < q.r + q.h + 0 && q.r < o.r + o.h && o.c < q.c + q.w && q.c < o.c + o.w)) { l.push(o); break; } } } }
+    const ks = def.find || choose(def.need); let l = []; for (let g = 0; g < 400 && l.length < ks.length; g++) { l = []; for (const k of ks.slice().sort((a, b) => big(b) - big(a))) { const [, , w0, h0] = IT[k].a; for (let i = 0; i < 40; i++) { const v = w0 !== h0 && Math.random() < .5, w = v ? h0 : w0, h = v ? w0 : h0, o = { k, v, w, h, r: Math.random() * (N - h + 1) | 0, c: Math.random() * (N - w + 1) | 0, got: 0, n: 0 }; if (!(def.sand && cells(o).some(([r, c]) => def.sand[r][c] === '0')) && !l.some(q => o.r < q.r + q.h + 0 && q.r < o.r + o.h && o.c < q.c + q.w && q.c < o.c + o.w)) { l.push(o); break; } } } }
     const map = def.sand, s = [...Array(N)].map((_, r) => [...Array(N)].map((_, c) => map ? +map[r][c] : 1)); return { s, a: s.map(r => r.map(v => v)), l, tray: ks.map(k => l.find(o => o.k === k)) };
   }
   function start(def) { lvl.dig = null; dry = said = mine = 0; glint = 3; if (def.job !== 'dig') return; G.loadT('finds', 'finds.webp'); lvl.dig = bury(def); lvl.need = lvl.dig.l.length; }
@@ -44,7 +44,7 @@ window.makeDig = G => {
   function slot(o) { const l = D().tray; if (G.WIDE) return [SX(), G.L.by - 3.5 * C + 66 + l.indexOf(o) * 104, wide(o)[2]]; const sum = l.reduce((a, q) => a + wide(q)[0] * Z + 40, -40); let x = -sum / 2; for (const q of l) { const w = wide(q)[0] * Z; if (q === o) return [x + w / 2, Y(), wide(q)[2]]; x += w + 40; } }
   const Y = G.shelfY, SX = G.sideX;
   async function lift(o) {
-    const d = D(), it = IT[o.k], [x0, y0, a0] = seat(o), wait0 = d.l.filter(q => q.fly && q.fly.t < .5).length * .45, f = o.fly = { x: x0, y: y0, a: a0, z: 1, t: 0, g: 0 }; await wait(.12 + wait0); if (D() !== d) return; const f0 = data()[o.k] || 0; data()[o.k] = f0 + 1; G.world_.keepSave?.(); G.count('find');
+    const d = D(), it = IT[o.k], [x0, y0, a0] = seat(o), wait0 = d.l.filter(q => q.fly && q.fly.t < .5).length * .45, f = o.fly = { x: x0, y: y0, a: a0, z: 1, t: 0, g: 0 }; await wait(.12 + wait0); if (D() !== d) return; if (!it.log) { data()[o.k] = (data()[o.k] || 0) + 1; G.world_.keepSave?.(); } G.count('find');
     S.inhale(.25); S.special(); G.shake(4); grains(x0, y0, 22); G.shock(x0, y0, 15); P('ring', x0, y0, 0, 0, .6, 70, [2.2, 1.6, .7], { grow: 2.4 }); if (!lvl.done()) G.word_(it.n.toUpperCase() + '!', G.L.by - 60, 1.15, 4); const x1 = lerp(x0, 0, .35), y1 = lerp(y0, G.L.by - 40, .35) - 60;
     for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; P(i % 2 ? 'flare' : 'dot', x0 + Math.cos(a) * 60, y0 + Math.sin(a) * 60, Math.cos(a) * 340, Math.sin(a) * 340, rnd(.5, .9), i % 2 ? 26 : 9, [2.5, 1.8, .7], { drag: 2, tw: 1 }); }
     await tween(.42, t => { f.x = lerp(x0, x1, t); f.y = lerp(y0, y1, t); f.a = lerp(a0, 0, t); f.z = lerp(1, 1.34, t); f.g = t; }, E.back); f.t = .5; await wait(.34); if (D() !== d) return; const s = slot(o), [w] = IT[o.k].a.slice(2), z1 = Z / C; S.whoosh?.();
@@ -84,7 +84,7 @@ window.makeDig = G => {
     if (!st.over && !st.busy && sc.board > .95 && !lvl.done()) for (const m of G.marbles) if (m.k > 9 && !m.dead && !m.fall) pop(m.r, m.c, cx(m.c), cy(m.r)); // mačka si pod sebou hrabe a sľub sa v piesku nedusí: na nich sa hľadanie nikdy nezasekne
     if (st.over || st.busy || sc.board < .95) return; if ((glint -= dt) > 0) return; glint = dry > 1 ? rnd(1.3, 2) : rnd(2.4, 3.6); const l = d.l.filter(o => !o.got).flatMap(o => cells(o)).filter(([r, c]) => d.s[r][c]); if (!l.length) return; const [r, c] = any(l), x = cx(c) + any([-1, 1]) * C * .43, y = cy(r) + any([-1, 1]) * C * .43; P('flare', x, y, 0, 0, .75, 62, [3.0, 2.5, 1.5], { grow: .3 }); P('dot', x, y, 0, 0, .55, 8, [3, 2.6, 1.8]); S.clink(.16, x / 520);
   }
-  const uv = k => { const [x, y, w, h] = IT[k].a; return [x / 9, y / 3, (x + w) / 9, (y + h) / 3]; };
+  const uv = k => { const [x, y, w, h] = IT[k].a; return [x / 12, y / 3, (x + w) / 12, (y + h) / 3]; };
   function thing(k, x, y, z, a, col = [1.06, 1.04, 1.04], al = 1, fl = 0, li = .4) { const [, , w, h] = IT[k].a; G.R.quad(x, y, w * C / 2 * z, h * C / 2 * z, a, ...uv(k), ...col, al, fl, li); }
   function draw() { // pod guľkami: mokré dno, veci, piesok
     const d = D(); if (!has() || !d) return; const R = G.R; if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 9; ctx = cv.getContext('2d'); } const q = ctx.createImageData(9, 9), k = i => clamp(i - 1, 0, N - 1); for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const i = (r * 9 + c) * 4, a = d.a[k(r)][k(c)]; q.data[i] = Math.min(1, a) * 255; q.data[i + 1] = clamp(a - 1) * 255; q.data[i + 3] = 255; } ctx.putImageData(q, 0, 0); G.T.sand = R.texture(cv, { into: G.T.sand, raw: true }); const H = 3.5 * C, U = [1 / 9, 1 / 9, 8 / 9, 8 / 9], set = f => (gl, u) => { gl.uniform1f(u.time, G.time); gl.uniform1f(u.wet, f); };
@@ -104,7 +104,7 @@ window.makeDig = G => {
   // ---------- krabica Lost and found: čo sa našlo, komu to vrátiš a čo na to povie ----------
   function home(H) {
     const { h, btn, img } = H.B.ui, f = data, s = () => H.S, back_ = () => (s().rt ||= {}), found = () => KS.filter(k => f()[k]), due = () => found().filter(k => !back_()[k]), short = id => H.lane.who(id).name.replace('Captain ', '');
-    const pic = (k, cls) => { const [x, y, w, d] = IT[k].a, m = Math.max(w, d), e = h('i', 'fd ' + (cls || '')); e.style.cssText = `width:${w / m * 100}%;aspect-ratio:${w}/${d};background-size:${900 / w}% ${300 / d}%;background-position:${x / (9 - w) * 100}% ${y / (3 - d || 1) * 100}%${m < 2 ? ';scale:.72' : ''}`; return e; };
+    const pic = (k, cls) => { const [x, y, w, d] = IT[k].a, m = Math.max(w, d), e = h('i', 'fd ' + (cls || '')); e.style.cssText = `width:${w / m * 100}%;aspect-ratio:${w}/${d};background-size:${1200 / w}% ${300 / d}%;background-position:${x / (12 - w) * 100}% ${y / (3 - d || 1) * 100}%${m < 2 ? ';scale:.72' : ''}`; return e; };
     function open(last) {
       const n = found().length, d = due(), top = h('div', 'lfsay'), say_ = (id, t) => { top.replaceChildren(img('face_' + id, short(id)), h('q', '', t)); top.className = 'lfsay on'; }; if (last) say_(...last); else top.append(h('span', '', d.length ? 'Tap one to give it back.' : n > 11 ? 'Everything is home again.' : 'More of it is still out there, under the sand.'));
       H.B.ui.panel('Lost and found', `${n} of ${KS.length} dug up${d.length ? `, ${d.length} to give back` : ''}.`, top, h('ul', 'lf', ...KS.map(k => { const y = f()[k], w = y && !back_()[k], b = btn(w ? 'w' : y ? 'y' : '', () => give(k, b), h('span', '', pic(k)), h('small', '', y ? IT[k].t : '?')); b.setAttribute('aria-label', y ? IT[k].t : 'Not found yet'); return h('li', '', b); })), btn('cta', () => H.B.close(), 'Close the box'));
@@ -113,7 +113,7 @@ window.makeDig = G => {
       const it = IT[k]; if (!f()[k]) { S.no(); return b.animate([{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 220); } const first = !back_()[k], line = first ? it.say : f()[k] > 1 ? it.again : it.say; if (first) { back_()[k] = 1; H.F.trust(it.by, .3); const q = b.getBoundingClientRect(); H.B.gain(4, (q.left + q.width / 2) / G.S - G.W / 2, (q.top + q.height / 2) / G.S); S.star(1); } else S.tick(1); H.save();
       const all = KS.every(q => back_()[q]) && !s().rtA; open([it.by, line]); document.getElementById('sheet').querySelectorAll('.lf button')[KS.indexOf(k)].classList.add('pop'); if (all) { s().rtA = 1; H.save(); wait(2.6).then(() => { if (H.m.sheet) open(['fibs', 'Everything went home. Except one suitcase. It can wait.']); H.B.gain(60, 0, G.H * .4); S.win(); }); }
     }
-    const row = () => { const l = lvl.dig?.l.filter(o => o.got) || []; return l.length ? h('div', 'lfrow', ...l.map(o => h('span', f()[o.k] < 2 ? 'new' : '', pic(o.k)))) : null; };
+    const row = () => { const l = lvl.dig?.l.filter(o => o.got) || []; return l.length ? h('div', 'lfrow', ...l.map(o => h('span', f()[o.k] < 2 || IT[o.k].log ? 'new' : '', pic(o.k)))) : null; };
     return { open: () => open(), due, found, row, pic, strip: () => found().length ? btn('lfb', () => open(), h('span', '', pic(found().at(-1))), h('b', '', 'Lost and found'), h('small', '', `${found().length} of ${KS.length}${due().length ? `, ${due().length} to give back` : ''}`)) : null };
   }
   return { IT, KS, home, start, pop, turn, hello, value, tick, draw, drawTop, keep, back, rest, reveal, has, near };
