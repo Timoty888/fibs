@@ -19,7 +19,7 @@ window.makeGoals = G => {
   const parse = s => s.split(',').map(q => { const [a, n] = q.split(' '), k = a.replace(/\d$/, ''); return { k, c: +a.slice(k.length), n: +n || 1 }; });
   // nočné zmeny: každá noc iná dvojica, z toho, čo sa v tej práci naozaj dá
   function pick(d) {
-    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return parse('chain 5,spark 1'); const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
+    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return []; /* tu sa meria číslo proti číslu, hviezdy by nič nedávali */ const n = G.world_?.S?.night || 0, r = (a => () => (a = (a * 16807 + 11) % 2147483647) / 2147483647)(n * 5113 + 31); for (let i = 0; i < 4; i++) r();
     const from = l => l.filter(Boolean)[r() * l.filter(Boolean).length | 0], step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job], a = from(['chain 4', 'spark 1', 'comet 2', 'sun 1', 'ball 18', 'last', 'left 3', 'solo', `pop${r() * 5 | 0} 26`, d.cat && 'cat 2', step]);
     const same = q => parse(q)[0].k === parse(a)[0].k || T[parse(q)[0].k].keep && T[parse(a)[0].k].keep; return parse(a + ',' + from(['chain 5', 'spark 3', 'comet 4', 'sun 2', 'ball 22', 'big 40', 'left 5', `pop${r() * 5 | 0} 42`, d.cat && 'cat 3'].filter(q => q && !same(q))));
   }
@@ -43,7 +43,7 @@ window.makeGoals = G => {
   function hide() { mode = ''; hideT = 0; if (box) box.className = ''; }
   const toast = i => { if (mode === 'all' || mode === 'end') return; open('one', 2.2, [rows()[i + 1]]); };
 
-  function reset(d, o = {}) { list = pick(d); M = zero(); have0 = 0; pops = 0; rolled = 0; held = list.map(() => 1); hide(); if (!o.quiet) intro = 1; }
+  function reset(d, o = {}) { list = pick(d); M = zero(); have0 = 0; pops = 0; rolled = 0; held = list.map(() => 1); hide(); if (!o.quiet && list.length) intro = 1; }
   let intro = 0, held = [];
   // po rozdaní dosky sa na chvíľu ukáže, za čo sú ďalšie dve hviezdy
   function hello() { if (!intro || st.tut || G.saying && !M.mv) return; intro = 0; if ((G.world_?.S.n ?? 9) > 3) { open('hi', 6.5, rows().slice(1)); hiT = G.time; } } // najprv to, čo robiť, až potom hviezdy: naraz nikdy oboje
@@ -54,16 +54,16 @@ window.makeGoals = G => {
   }
   function end() { list.forEach((g, i) => { const t = T[g.k]; if (st.stars[i + 1]) return; if (t.keep ? !lost(g) : t.end && rolled) G.star(i + 1); }); }
   function recap() { // rekapitulácia po výhre; za všetky tri zazvoní a karta sa pozlátí
-    open('end', 9); if (st.stars.reduce((a, b) => a + b, 0) < 3) return; G.wait(.95).then(() => { if (mode !== 'end') return; box.classList.add('full'); [4, 6, 8, 11].forEach((k, i) => Sound.bell(k, i * .09, .10)); const h = G.L.hud, y = h.y + h.h + 80; for (let i = 0; i < 46; i++) { const a = G.rnd(G.TAU), v = G.rnd(120, 620); G.P(i % 3 ? 'flare' : 'dot', h.x + G.rnd(-300, 300), y + G.rnd(-60, 60), Math.cos(a) * v, Math.sin(a) * v, G.rnd(.7, 1.6), i % 3 ? G.rnd(14, 34) : G.rnd(5, 10), [2.6, 1.9, .7], { tw: 1, drag: 2, g: 160 }); } });
+    if (!list.length) return; open('end', 9); if (st.stars.reduce((a, b) => a + b, 0) < 3) return; G.wait(.95).then(() => { if (mode !== 'end') return; box.classList.add('full'); [4, 6, 8, 11].forEach((k, i) => Sound.bell(k, i * .09, .10)); const h = G.L.hud, y = h.y + h.h + 80; for (let i = 0; i < 46; i++) { const a = G.rnd(G.TAU), v = G.rnd(120, 620); G.P(i % 3 ? 'flare' : 'dot', h.x + G.rnd(-300, 300), y + G.rnd(-60, 60), Math.cos(a) * v, Math.sin(a) * v, G.rnd(.7, 1.6), i % 3 ? G.rnd(14, 34) : G.rnd(5, 10), [2.6, 1.9, .7], { tw: 1, drag: 2, g: 160 }); } });
   }
   function tick() {
-    if (!lvl.def) return; const live = !st.tut && sc.board > .95 && sc.map < .05 && sc.hud > .9; if (tapB) tapB.hidden = !live || st.over; if (!live) { if (mode) hide(); return; } if (!tapB) dom(); if (intro && !st.busy && !G.world_?.m?.sheet) hello(); if (tapB && !tapB.hidden) place();
+    if (!lvl.def) return; const live = !st.tut && sc.board > .95 && sc.map < .05 && sc.hud > .9; if (tapB) tapB.hidden = !live || st.over || !list.length; if (!live) { if (mode) hide(); return; } if (!tapB) dom(); if (intro && !st.busy && !G.world_?.m?.sheet) hello(); if (tapB && !tapB.hidden) place();
     const s = lvl.have - have0; if (s > M.step && !st.over) { M.step = s; check(); }
     if (!st.over) list.forEach((g, i) => { if (!T[g.k].keep || !held[i] || st.stars[i + 1]) return; if (lost(g) && !lvl.done()) { held[i] = 0; if (st.played > 0) { Sound.clink(.5, .3); toast(i); } } });
     const k = rows().map(r => [+!!r.on, +!!r.no, +!!r.held, r.v]).join('|'); if (k !== key) { key = k; if (mode === 'all') box.replaceChildren(...rows().map(row)); } if (mode && hideT < G.time) hide();
   }
   // HUD: stav troch hviezd (pozlátená, plní sa odspodku, drží, stratená)
-  const hud = () => rows(), hudKey = () => st.tut || !lvl.def ? st.stars.join() : rows().map(r => r.on ? 1 : r.no ? 'n' : r.held ? 'h' : Math.round(r.f * 20)).join();
+  const hud = () => rows(), hudKey = () => st.tut || !lvl.def ? st.stars.join() : !list.length ? 'x' + (lvl.have > (G.world_?.dare?.riv?.c ?? 1e9)) + G.world_?.dare?.riv?.c : rows().map(r => r.on ? 1 : r.no ? 'n' : r.held ? 'h' : Math.round(r.f * 20)).join();
   // uložené: ktoré z troch hviezd už má (S.sg), staré uloženia poznajú len počet
   const mask = id => { const S = G.world_.S; return S.sg?.[id] ?? (1 << (S.done?.[id] || 0)) - 1; }, bits = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1);
   function save(id) { const S = G.world_.S, was = mask(id), now = was | st.stars.reduce((a, v, i) => a | (v ? 1 << i : 0), 0); (S.sg ||= {})[id] = now; return { n: bits(now), fresh: bits(now) - bits(was) }; }

@@ -42,7 +42,7 @@ window.makeTable = (G, H) => {
     pose(solo() ? 'blink' : 'advise', solo() ? 1e6 : 3); $('say').classList.remove('on'); const ask = T.rd < 3 ? solo() ? `${him().n} closed ${fox() || T.o.her ? 'her' : 'his'} eyes. Say any number.` : `What do you tell ${him().t || him().n}? Any number.` : '';
     return new Promise(done => {
       let k = 0; const num = h('b', '', String(n)), lab = h('small', '', FIB[0]), say_ = btn('cta', () => { act.className = ''; G.clearHint(); s_.tick(1); done(L[k]); }, `Say ${n}`), up = btn('tbq', () => set(k + 1), '+'), dn = btn('tbq', () => set(k - 1), '−'); up.setAttribute('aria-label', 'Say more'); dn.setAttribute('aria-label', 'Say less');
-      const set = q => { k = clamp(q, 0, L.length - 1); num.textContent = L[k]; lab.textContent = FIB[k]; say_.textContent = `Say ${L[k]}`; act.style.setProperty('--f', k / 4); dn.disabled = !k; up.disabled = k > 3; act.classList.toggle('fib', k > 0); s_.bell(2 + k * 2, 0, .09); if (k > 2) G.shake?.(k); if (!solo()) pose(['kind', 'l_r', 'happy', 'tense', 'wow'][k], 2); };
+      const set = q => { if (!T) return; k = clamp(q, 0, L.length - 1); num.textContent = L[k]; lab.textContent = FIB[k]; say_.textContent = `Say ${L[k]}`; act.style.setProperty('--f', k / 4); dn.disabled = !k; up.disabled = k > 3; act.classList.toggle('fib', k > 0); s_.bell(2 + k * 2, 0, .09); if (k > 2) G.shake?.(k); if (!solo()) pose(['kind', 'l_r', 'happy', 'tense', 'wow'][k], 2); };
       act.replaceChildren(ask ? h('p', 'hint', ask) : '', h('p', '', 'You really popped ', h('b', '', String(n))), h('div', 'tbn', dn, h('div', '', num, lab), up), say_); act.style.setProperty('--f', 0); dn.disabled = true; act.className = 'on'; s_.lift();
     });
   }
@@ -170,11 +170,11 @@ window.makeTable = (G, H) => {
   // jeden hosť na noc; koho si ešte neporazil, má prednosť. Vera príde naposledy a len na jednu partiu.
   const ALL = ORDER.length + 1, beaten = () => Object.keys(mem().b || {}).length, met = id => H.F.met(id);
   function guest() {
-    const m = mem(), d = day(), b = m.b || {}, y = m.y || {}; if (!m.g) return ''; if (m.gd === d && m.gi) return m.gi; const all = ORDER.filter(met), left = all.filter(k => !b[k]).sort((p, q) => (y[p] || 0) - (y[q] || 0)); const id = S().ve?.gone && !b.vera && beaten() > 3 && (y.vera || 0) <= Math.min(...left.map(k => y[k] || 0), 9) ? 'vera' : left[0] || any(all) || ''; if (id) { m.gd = d; m.gi = id; } return id;
+    const m = mem(), d = day(), b = m.b || {}, y = m.y || {}; if (!m.g) return ''; if (m.gd === d && m.gi) return m.gi; const all = ORDER.filter(met), left = all.filter(k => !b[k]).sort((p, q) => (y[p] || 0) - (y[q] || 0)); const id = S().ve?.t && !b.vera && beaten() > 3 && (y.vera || 0) <= Math.min(...left.map(k => y[k] || 0), 9) ? 'vera' : left[0] || any(all) || ''; if (id) { m.gd = d; m.gi = id; } return id;
   }
   function open() {
     const m = mem(), l = (H.pals.list || []).map(p => p.n).filter(Boolean), id = guest(), o = SE[id]; if (o) {
-      load(id); const b = m.b || {}, w = h('div', 'tbw', ...[...ORDER, 'vera'].map(k => { const e = h('span', b[k] ? 'on' : met(k) || k === 'vera' && S().ve?.gone ? '' : 'un', img('face_' + k)); e.title = b[k] || met(k) ? SE[k].n : 'Somebody'; return e; }));
+      load(id); const b = m.b || {}, w = h('div', 'tbw', ...[...ORDER, 'vera'].map(k => { const e = h('span', b[k] ? 'on' : met(k) || k === 'vera' && S().ve?.t ? '' : 'un', img('face_' + k)); e.title = b[k] || met(k) ? SE[k].n : 'Somebody'; return e; }));
       panel('Tonight at the table', '', h('div', 'tbg', img('face_' + id), h('div', '', h('b', '', o.n), h('small', '', o.card))), (m.k?.[id] || 0) > 1 ? h('p', 'fx seen', h('b', '', 'You noticed: '), o.note) : '', w, h('p', 'fx', beaten() ? `${beaten()} of ${ALL} beaten. ` : 'Everybody here fibs in their own way. Find out how.'), btn('cta', () => { close(); play(id); }, `Play ${o.s || o.n}`), h('div', 'two', btn('cta alt', () => { close(); play('fox'); }, 'Play Fibs'), btn('cta alt', () => friend(m.last || l[0] || ''), 'Play a friend')), btn('txt', how, 'How it works')); s_.tick(1); return;
     }
     panel('A table for two', 'Take turns. Pop marbles. Then say how many. Any number you like.', RULES(), h('p', 'fx', `First to ${GOAL} wins.${m.w + m.l ? ` So far: you ${m.w}, Fibs ${m.l}.` : ''}`), btn('cta', () => { close(); play('fox'); }, 'Play Fibs'), btn('cta alt', () => friend(m.last || l[0] || ''), 'Play a friend')); s_.tick(1);

@@ -42,7 +42,7 @@ window.makeFav = (G, H) => {
     const { again, ask, rule, vow, say, ok, long, back, ...q } = NIGHT[i], { why = ask, ok: fine = ok, long: full = long, ...a } = more ? again : {}, d = { id: 'night', kin: i, max: 2, mid: {}, quota: 20, cl: .5, move: {}, ...q, ...a, why: { vow, why, ok: fine, say } }; d.goalLong = full || d.goal; if (!more) { d.tip2 = d.tip; d.tip = rule; } return d;
   }
   // do bežných nocí: každá šiesta a tretia noc patrí niekomu, koho pravidlo už hráč pozná
-  function pool(n) { const l = done(); if (!l.length || ![2, 4].includes(n % 6)) return null; return def(l[Math.floor(n / 6 * 2) % l.length].i, 1); }
+  function pool(n) { const l = done(); if (!l.length || !(l.length > 2 ? n % 6 === 2 || n % 6 === 4 : l.length > 1 ? n % 6 === 4 : n % 12 === 4)) return null; /* kým hráč pozná len jedno či dve pravidlá, neopakujú sa stále dokola */ return def(l[Math.floor(n / 6 * 2) % l.length].i, 1); }
   const next = () => { const o = H.post.guest || H.dare.guest ? null : todo(); return o ? o.i : undefined; };
   function open(i = next()) {
     if (i === undefined) return; const q = NIGHT[i], o = list().find(o => o.i === i), p = H.kin.WHO[i], old = !!o?.n;
