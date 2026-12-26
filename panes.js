@@ -37,7 +37,7 @@ window.makePanes = (G, H) => {
     const j = live.findIndex(i => ALL[i].k === k); if (j < 0 || (last[k] || 0) > G.time) return; last[k] = G.time + .5; const e = $('plamp'), o = ALL[live[j]], g = e.querySelectorAll('.gkl > :not(img)')[j]; if (!g) return;
     g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); Sound.bell(9 + j * 2, -.1, .035); const s = D(), n = s.h[live[j]] || 0; if (n < 5 && !quiet) { s.h[live[j]] = n + 1; const t = h('q', '', o.t); t.style.setProperty('--c', o.c); e.append(t); setTimeout(() => t.remove(), 1500); }
   }
-  function won() { const s = S().pn; if (s) for (const i of live) s.n[i] = (s.n[i] || 0) + 1; }
+  function won() { const s = S().pn; if (s && typeof s.n !== 'object') s.n = {}; if (s) for (const i of live) s.n[i] = (s.n[i] || 0) + 1; }
 
   // ---------- výber: jedno z troch ----------
   function offer() { // prvé sklíčka sú z tých, ktoré sa dajú pochopiť na prvý pohľad; čo si nevzal, príde inokedy znova
