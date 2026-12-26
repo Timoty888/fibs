@@ -60,6 +60,8 @@
     const sw = nav.serviceWorker, had = !!sw.controller, on = (id, c) => $(id).classList.contains(c), start = () => on('tap', 'on') || on('door', 'on'), town = () => on('ui', 'town') && !on('ui', 'film') && !on('sheet', 'on'); let gone = 0, back = 0, away = 0, asked = Date.now(), r = null;
     const free = () => start() || (Date.now() - back < 4000 && town()), use = w => { if (w && had && free()) w.postMessage('now'); }, see = w => w?.addEventListener('statechange', () => { if (w.state === 'installed') use(w); });
     sw.addEventListener('controllerchange', () => { if (had && !gone && free()) { gone = 1; location.reload(); } });
+    /* prvá návšteva: 22 MB pre hranie bez internetu počká, kým je na obrazovke úvod; inak sa delí o rýchlosť s tým, na čo hráč čaká */
+    if (!had) for (let i = 0; i < 150 && !start(); i++) await new Promise(q => setTimeout(q, 200));
     try { r = await sw.register('sw.js'); use(r.waiting); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); { let n = 0; const t = setInterval(() => { use(r.waiting); if (++n > 60 || gone) clearInterval(t); }, 1000); } /* malá zmena sa stiahne skôr, než sa ukáže úvodná obrazovka */ if (had) await r.update(); } catch (e) {}
     document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (Date.now() - away > 60000) back = Date.now(); use(r?.waiting); if (Date.now() - asked > 300000) { asked = Date.now(); r?.update().catch(() => {}); } });
   });
