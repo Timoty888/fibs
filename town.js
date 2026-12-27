@@ -168,7 +168,7 @@ window.makeTown = G => {
   const gossip = () => F.pane();
   // kto dostal v noci pomoc, ozve sa o pár dní z okna; počká na tichú chvíľu a len raz za návštevu
   let hush = 0; function later_(dt, still) {
-    hush = still && sc.card > .9 && !m.sheet && !post.guest && !document.querySelector('.mini') && !$('say').classList.contains('on') && !$('talk').classList.contains('on') ? hush + dt : 0; if (hush < 1.3) return; hush = -4; if (pair.news()) return; const n = later.next(); if (!n) { if (!rooms.hint() && !ruin.hint() && !before.hint() && !before.fresh) sign.hint(); return; } /* jedna rada za návštevu stačí */
+    hush = still && !m.st && sc.card > .9 && !m.sheet && !post.guest && !document.querySelector('.mini') && !$('say').classList.contains('on') && !$('talk').classList.contains('on') ? hush + dt : 0; if (hush < 1.3) return; hush = -4; if (pair.news()) return; const n = later.next(); if (!n) { if (!rooms.hint() && !ruin.hint() && !before.hint() && !before.fresh) sign.hint(); return; } /* jedna rada za návštevu stačí */
     const l = SPOTS.filter(q => q.on && q.type === 'w' && ruin.full(q) && Math.abs(spotX(q)) < G.W * .36); if (!l.length) return; const q = any(l); q.t = 0; q.who = q.who || 1; Sound.clink(.5, clamp(spotX(q) / 500, -1, 1)); F.bubble('win', n.q, spotX(q), spotY(q) - 24); wait(1.6).then(() => { if (m.on) n.done(); });
   }
   function down(p) { if (sc.lane > .5) return lane.down(p); if (rooms.on) return rooms.down(p); if (sky.on) return sky.down(p); if (!m.on || m.sheet || before.on) return; before.press(p.x, p.y); m.drag = { x: p.x, y: p.y, x0: p.x, cu: sc.cu, t: performance.now(), far: 0 }; m.v = 0; }
@@ -186,7 +186,7 @@ window.makeTown = G => {
     skipped() { S = { ...fresh(), seen: 1 }; sc.home = null; home(); relight(); Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, pz: 1, px: 0, py: 0, orb: null, hold: null, guide: null, twin: null, tap: null }); st.tut = null; st.charge = .25; save(); enter(1); },
     reset() { S = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} },
     // úvodná obrazovka: kto už má rozohrané mesto, môže pokračovať alebo začať úplne odznova
-    anew(s) { const box = $('anew'), el = (t, c, x, f) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; if (f) e.onclick = f; return e; }, ver = el('small', '', 'Version 168'), wrap = (...l) => { const d = document.createElement('div'); d.append(...l); return d; };
+    anew(s) { const box = $('anew'), el = (t, c, x, f) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; if (f) e.onclick = f; return e; }, ver = el('small', '', 'Version 169'), wrap = (...l) => { const d = document.createElement('div'); d.append(...l); return d; };
       const b = $('tap').children; if (!s.seen) { if (navigator.audioSession) b[1].textContent = 'Best with sound.'; return box.replaceChildren(ver); } b[0].textContent = 'Tap to continue'; b[1].textContent = s.name ? `Fibs says she kept your seat warm, ${s.name}.` : 'Fibs says she kept your seat warm.';
       const first = () => box.replaceChildren(el('button', '', 'Start a new game', () => box.replaceChildren(el('p', '', 'Truehaven goes dark again and your book is lost.'), wrap(el('button', '', 'Start over', () => { Sound.start(); $('tap').classList.remove('on'); Q.restart(); }), el('button', 'no', 'Keep my town', first)), ver)), ver); first(); },
     boot() {
