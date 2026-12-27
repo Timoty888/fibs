@@ -531,7 +531,7 @@ async function rollEnd() {
 
 // ---------- mesto, líška, ciele ----------
 function checkTown() {
-  const p = prog(), n = Math.floor(p * 6 + .001); while (town.step < n) { const i = town.step++; Sound.town(Math.min(5, i)); const v = SPOTS.filter(seen); for (let k = 0; k < 26 && v.length; k++) { const q = any(v); P(Math.random() < .5 ? 'flare' : 'dot', spotX(q) + rnd(-30, 30), spotY(q) + rnd(-30, 20), rnd(-30, 30), rnd(-110, -20), rnd(.7, 1.8), rnd(8, 20), [2.2, 1.5, .7], { tw: 1 }); } fox.wag = 1; const t = !st.tut && lvl.def?.mid?.[i]; if (t && p < 1 && gt > sayT && !fibs.ask) { pose(i > 2 ? 'wow' : 'kind', 2); say(t, 3); } }
+  const p = prog(), n = Math.floor(p * 6 + .001); while (town.step < n) { const i = town.step++; Sound.town(Math.min(5, i)); const v = SPOTS.filter(seen); for (let k = 0; k < 26 && v.length; k++) { const q = any(v); P(Math.random() < .5 ? 'flare' : 'dot', spotX(q) + rnd(-30, 30), spotY(q) + rnd(-30, 20), rnd(-30, 30), rnd(-110, -20), rnd(.7, 1.8), rnd(8, 20), [2.2, 1.5, .7], { tw: 1 }); } fox.wag = 1; const t = !st.tut && lvl.def?.mid?.[i]; if (t && p < 1 && gt > sayT && !fibs.ask) { pose(i > 2 ? 'wow' : 'kind', 2); say(t, 3); } if (i === 2 && !st.tut && p < 1) world_?.half?.show(); }
   town.gain = {}; hudDirty = true; Sound.energy = lerp(.15, 1, p);
 }
 function pose(p, d = 1) { if (fox.cur !== p) { fox.prev = fox.cur; fox.cur = p; fox.mix = 0; fox.sv += p === 'wow' || p === 'happy' ? 6 : 3.2; fox.hvy -= .10; fox.hvr += rnd(-.5, .5); fox.tv += rnd(.25, .5) * (Math.random() < .5 ? -1 : 1); fox.evL += rnd(-.5, .5); fox.evR += rnd(-.5, .5); if (p === 'happy' || p === 'wow') fox.wag = 1; } fox.until = gt + d; if (p === 'happy') fox.hv = Math.min(fox.hv, -360); }
