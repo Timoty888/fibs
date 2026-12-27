@@ -1,3 +1,8 @@
+// staršie telefóny (iPhone 6s a 7 s iOS 15) nevedia nakresliť obdĺžnik s oblými rohmi, niektoré levely by im spadli
+CanvasRenderingContext2D.prototype.roundRect ||= function (x, y, w, h, q = 0) {
+  const l = [].concat(q), m = Math.min(Math.abs(w), Math.abs(h)) / 2, [a, b, c, d] = [l[0], l[1] ?? l[0], l[2] ?? l[0], l[3] ?? l[1] ?? l[0]].map(v => Math.min(m, +v || 0));
+  this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+};
 // WebGL2 vykresľovanie: HDR scéna, dynamické svetlá na skle, žiara (bloom) a tlakové vlny.
 const VS = `#version 300 es
 layout(location=0) in vec2 q; layout(location=1) in vec2 c; layout(location=2) in vec2 h; layout(location=3) in float r;
