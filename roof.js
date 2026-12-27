@@ -65,13 +65,13 @@ window.makeRoof = (G, H) => {
   const free = () => KS.filter(k => !STORY[k].if || STORY[k].if(S())), pickStory = () => { const q = rf(), l = free(), f = l.filter(k => !q.ok.includes(k)); return f.find(k => k !== q.last) || f[0] || any(l.filter(k => k !== q.last)) || l[0]; };
   function signs(lie, easy) { const f = G.tells.mem(), s = {}; if (easy) { if (lie) s[f.k] = 1; return s; } const noise = Math.min(.30, .12 + n() * .025); for (const k of G.tells.SIG) if (Math.random() < (k === f.k ? lie ? .93 : .06 : noise)) s[k] = 1; const e = Object.keys(s).filter(k => k !== f.k); while (Object.keys(s).length > 2) delete s[e.pop()]; return s; }
   async function story(k, easy, force) {
-    const o = STORY[k], cand = o.l.map((l, i) => Array.isArray(l) ? i : -1).filter(i => i >= 0), q = rf(), lie = force ?? any(cand.filter(i => cand.length < 2 || q.lie !== k + i)); q.lie = k + lie; q.last = k; let caught = 0, false_ = 0, sg = null; rung = 0; bell.classList.remove('hit'); bell.disabled = false;
+    const o = STORY[k], cand = o.l.map((l, i) => Array.isArray(l) ? i : -1).filter(i => i >= 0), q = rf(), lie = force ?? any(cand.filter(i => cand.length < 2 || q.lie !== k + i)); q.lie = k + lie; q.last = k; let caught = 0, false_ = 0, sg = null; const fair = []; rung = 0; bell.classList.remove('hit'); bell.disabled = false;
     for (const [i, l] of o.l.entries()) {
-      const bad = i === lie, raw = txt(Array.isArray(l) ? l[bad ? 1 : 0] : l), sig = Array.isArray(l) ? signs(bad, easy) : {}, t = raw + (sig.sweet ? any(SWEET) : ''), d = clamp(1.7 + t.length * .052, 2.9, 5.2); if (bad) sg = sig; ear++; halt = 0; const id = ear; calm = 'calm'; face('calm'); speak(t); T0 = G.gt; act(sig, id); st.i = i;
+      const bad = i === lie, raw = txt(Array.isArray(l) ? l[bad ? 1 : 0] : l), sig = Array.isArray(l) ? signs(bad, easy) : {}, t = raw + (sig.sweet ? any(SWEET) : ''), d = clamp(1.7 + t.length * .052, 2.9, 5.2); if (bad) sg = sig; else if (Array.isArray(l)) fair.push(sig); ear++; halt = 0; const id = ear; calm = 'calm'; face('calm'); speak(t); T0 = G.gt; act(sig, id); st.i = i;
       while (G.gt - T0 < d && !(rung && !false_ && !caught)) await wait(.05); ear++;
       if (rung && !false_ && !caught) { const late = i === lie + 1 && rung - T0 < .4; talking++; await wait(.25); if (bad || late) { caught = 1; face('caught'); fx(1); H.talk(any(HIT), 'Fibs'); await H.beat(1.9); await line(txt(o.l[lie][2]), 0, 'soft'); if (i < o.l.length - 1) await line('Where was I?', 1.5, 'calm'); } else { false_ = 1; face('laugh'); Sound.no?.(); H.talk(any(WRONG), 'Fibs'); await H.beat(2.4); face('calm'); } }
     }
-    show(0); G.tells.mark('roof', sg, true, !!caught); q.done = (q.done || 0) + 1;
+    show(0); if (fair.length) G.tells.honest(any(fair)); G.tells.mark('roof', sg, true, !!caught); q.done = (q.done || 0) + 1;
     if (caught) { await wait(.2); await line(o.end, 0, 'soft'); await wait(.3); if (!q.ok.includes(k)) q.ok.push(k); } else { await line(any(MISS), 3, 'laugh'); await line(`It was this one: "${txt(o.l[lie][1])}"`, 3.4, 'side'); await line(txt(o.l[lie][2]), 0, 'soft'); await line('There is an end to that story. I tell it to people who ring.', 3.6, 'calm'); }
     return caught;
   }
