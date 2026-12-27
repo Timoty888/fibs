@@ -16,7 +16,9 @@ window.makeNext = (G, H) => {
   const spot = q => () => [spotX(q), spotY(q) - 14];
   // medzi dvoma levelmi najviac dve vybavovačky (stavba, sused, strecha, hviezdy...), potom je na rade zase hra; ostatné počká na ďalšiu výhru
   const CHORE = ['tall', 'kin', 'bed', 'roof', 'fair', 'sky', 'swap'], chore = o => CHORE.includes(o.kind) || o.grow;
-  function main() {
+  // svetlo, ktoré do mesta ešte len letí, sa ráta hneď: inak by sa karta po sekunde zmenila pod prstom na „Build it“
+  function main() { const s = S(), l = s.light; s.light = l + (s.due || 0); try { return choose(); } finally { s.light = l; } }
+  function choose() {
     const o = step(); let big = o.site ? 1 : o.nb ? 2 : 0; if (!big && !chore(o)) return o; const s = S(), n = H.kin.total(), e = s.er?.[0] === n ? s.er : [n], key = o.kind + ':' + o.id; if (e.includes(key)) return o; if (big) { while (big-- > 0) e.push(key); s.er = e; return o; } /* stavba sa ráta tiež: po výbere novej stavby ide hráč rovno hrať */ if (e.length > 2) return step(1); e.push(key); s.er = e; return o;
   }
   function step(lean) {
@@ -103,9 +105,9 @@ window.makeNext = (G, H) => {
   }
   const first = l => { const s = S(), ign = s.ign || {}, met = s.met ||= {}; return l.filter(o => (met[o.k] || !v.intro) && !v.seen[o.key]).map((o, i) => [o, i + 3 * Math.min(4, ign[o.key] || 0)]).sort((a, b) => a[1] - b[1])[0]?.[0]; };
   function pick() {
-    const s = S(), l = all(); if (side) { const o = l.find(o => o.key === side.key); if (o) return o; done(side); } if (!v.ready || H.puss?.fresh || v.n > 1 || !['street', 'night'].includes(now?.kind) || !s.lv) return null; /* keď ide o človeka alebo o stavbu, nič iné neruší */ const met = s.met ||= {}, o = first(l); if (!o) return null; v.n++; v.seen[o.key] = 1; (s.ign ||= {})[o.key] = (s.ign[o.key] || 0) + 1; if (!met[o.k]) { v.intro = 1; o.fresh = 1; met[o.k] = 1; } H.save(); return o;
+    const s = S(), l = all(); if (side) { const o = l.find(o => o.key === side.key); if (o) return o; done(side); } if (!(v.ready || v.soon) || H.puss?.fresh || v.n > 1 || !['street', 'night'].includes(now?.kind) || !s.lv) return null; /* keď ide o človeka alebo o stavbu, nič iné neruší */ const met = s.met ||= {}, o = first(l); if (!o || !v.ready && !met[o.k]) return null; /* známa drobnosť príde s kartou, nová až keď sa dohovorí */ v.n++; v.seen[o.key] = 1; (s.ign ||= {})[o.key] = (s.ign[o.key] || 0) + 1; if (!met[o.k]) { v.intro = 1; o.fresh = 1; met[o.k] = 1; } H.save(); return o;
   }
-  const done = o => { const s = S(); if (s.ign) delete s.ign[o.key]; v.ready = 0; wait(2.6).then(() => { v.ready = 1; if (m.on && !m.sheet) pins(); }); }; // po vybavení chvíľa ticha, až potom ďalšia
+  const done = o => { const s = S(); if (s.ign) delete s.ign[o.key]; v.ready = v.soon = 0; wait(2.6).then(() => { v.ready = 1; if (m.on && !m.sheet) pins(); }); }; // po vybavení chvíľa ticha, až potom ďalšia
   const talk = () => document.querySelector('.mini.f'), hello = async o => { await wait(.5); while (talk() || F.busy) await wait(.3); if (!m.on || m.sheet) return; pose('advise', 3); say(o.k === 'kin' && !H.kin.list.length ? 'They all left when the lights went out. Look. One came back.' : o.k === 'table' && window.SEATS[H.table.guest()] ? any(['{n} is at the table. Do not play the marbles. Play the face.', '{n} wants a game. I taught {n} nothing. Remember that.', 'Look who sat down. {n} thinks there are no tells. There is always one.']).replace(/\{n\}/g, window.SEATS[H.table.guest()].s || window.SEATS[H.table.guest()].n) : HELLO[o.k], 4.6); };
 
   // ---------- značky: jedna veľká, jedna s textom a tiché menovky, ktoré vidno len pri obzeraní ----------
@@ -134,8 +136,9 @@ window.makeNext = (G, H) => {
   }
   // poobzerať sa: potiahnutie alebo ťuknutie na chvíľu ukáže menovky
   const around = () => { look = 3.8; $('map').classList.add('look'); };
-  const start = () => { v = { n: 0, intro: 0, seen: {}, ready: 0 }; side = null; look = 0; acc = 0; $('map').classList.remove('look'); };
+  const start = () => { v = { n: 0, intro: 0, seen: {}, ready: 0, soon: 0 }; side = null; look = 0; acc = 0; $('map').classList.remove('look'); };
+  const soon = () => { v.soon = 1; if (m.on && !m.sheet) pins(); }; // rýchly hráč ťukne na kartu skôr, než Fibs dohovorí: do Version 140 sa preto nikdy nedozvedel, že s ním chce niekto hovoriť
   const ready = () => { v.ready = 1; if (m.on && !m.sheet) pins(); };
   const shows = (k, id) => side?.k === k && (id === undefined || side.id === id) || (k === 'plot' && !now?.grow || k === 'up' && now?.grow) && now?.kind === 'build' && now.id === id || look > 0 && !!S().met?.[k];
-  return { main, went, sayOf, pins, tick, start, sync: () => { now = main(); }, ready, around, shows, card, WANT, openSide: () => side && open(side), get now() { return now; }, get side() { return side; }, get fresh() { /* príde v tejto návšteve predstavenie niečoho nového? len vtedy ostatní mlčia */ if (v.intro || v.n > 1 || H.puss?.fresh || !['street', 'night'].includes(now?.kind)) return false; const o = first(all()); return !!o && !S().met?.[o.k]; } };
+  return { main, went, sayOf, pins, tick, start, sync: () => { now = main(); }, ready, soon, around, shows, card, WANT, openSide: () => side && open(side), get now() { return now; }, get side() { return side; }, get fresh() { /* príde v tejto návšteve predstavenie niečoho nového? len vtedy ostatní mlčia */ if (v.intro || v.n > 1 || H.puss?.fresh || !['street', 'night'].includes(now?.kind)) return false; const o = first(all()); return !!o && !S().met?.[o.k]; } };
 };
