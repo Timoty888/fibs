@@ -17,21 +17,22 @@ window.makeNext = (G, H) => {
   // medzi dvoma levelmi najviac dve vybavovačky (stavba, sused, strecha, hviezdy...), potom je na rade zase hra; ostatné počká na ďalšiu výhru
   const CHORE = ['tall', 'kin', 'bed', 'roof', 'fair', 'sky', 'swap'], chore = o => CHORE.includes(o.kind) || o.grow;
   function main() {
-    const o = step(); if (!chore(o)) return o; const s = S(), n = H.kin.total(), e = s.er?.[0] === n ? s.er : [n], key = o.kind + ':' + o.id; if (e.includes(key)) return o; if (e.length > 2) return step(1); e.push(key); s.er = e; return o;
+    const o = step(); let big = o.site ? 1 : o.nb ? 2 : 0; if (!big && !chore(o)) return o; const s = S(), n = H.kin.total(), e = s.er?.[0] === n ? s.er : [n], key = o.kind + ':' + o.id; if (e.includes(key)) return o; if (big) { while (big-- > 0) e.push(key); s.er = e; return o; } /* stavba sa ráta tiež: po výbere novej stavby ide hráč rovno hrať */ if (e.length > 2) return step(1); e.push(key); s.er = e; return o;
   }
   function step(lean) {
-    const s = S(), n = H.person(), k = H.street();
+    const s = S(), n = H.person(), k = H.street(); if ((k === 'pier' || k === 'far') && !lane.count(k)) lean = 1; /* keď priplával niekto cudzí, vybavovačky počkajú: príbeh neruší hľadanie postele */
     if (H.year.phase() === 'new') { const q = H.place(1); return { kind: 'year', id: 'year', year: 1, face: 'barn', u: .5, at: spot(q), title: 'One minute to midnight', why: s.word.barn === -1 ? 'The clock is broken. Fibs will count for you.' : 'Barnaby is holding the clock. For you.', get: ['The new year', 'A very loud sky'], cta: 'Let it strike' }; }
     if (n && n.who < 3) { const id = H.PEOPLE[n.who].id, q = H.place(n.who); return { kind: 'person', id, face: id, u: q.u, at: spot(q), cta: `Visit ${short(id)}`, ...WANT[id] }; }
     const b = H.homes.due(); if (b) return H.homes.step(b);
     const tl = lean ? undefined : H.tall.due(); if (tl !== undefined) return H.tall.step(tl);
     // stavba na námestí hneď na začiatku, ďalšia vždy po dokončenej uličke; kto ju odloží, toho už karta nenaháňa
     const nb = Math.min(3, 1 + ['bak', 'clk', 'sea'].filter(q => lane.count(q) > 5).length), p = s.lv && (s.nb || 0) < nb && B.spots().filter(o => o.a).length < nb ? B.firstPlot() : null; if (p) return { kind: 'build', nb, id: p.id, p, face: 'fibs', u: p.u, ic: HAMMER, at: spot(p), title: SEAT[p.id], why: `Three neighbours have an idea. You have ${Math.round(s.light)} light.`, get: ['Something new in town', 'It helps you play'], cta: 'Build there' };
+    // jej prvá strecha má prednosť pred rastom stavieb: učí čítať jej lži a nesmie sa nahrnúť na koniec uličky
+    if (!lean && H.roof.main()) { const q = H.roof.n; return { kind: 'roof', id: 'roof' + q, roof: 1, face: 'fibs', u: H.roof.SPOT.u, at: H.roof.at, title: 'Fibs is on the roof', why: q ? 'She left the ladder out. For you. She says it fell there.' : 'Yes, she is also on the bench. Do not ask.', get: q ? ['A story, mostly true', '12 light, if you catch her'] : ['A story, mostly true', 'How to tell when she lies'], cta: 'Climb up' }; }
     // svetlo má byť na niečo: keď ho je dosť, stojaca stavba môže povyrásť; najviac raz za dve výhry a nikdy nie namiesto človeka
     const gr = !lean && B.spots().filter(o => o.a && o.a.s < 3 && s.light >= B.COST[o.a.s]).sort((a, b) => a.a.s - b.a.s)[0]; if (gr && s.lv && H.kin.total() - (s.gw ?? -9) > 1) { const K = B.KIND[gr.a.k]; return { kind: 'build', grow: 1, id: gr.p.id, p: gr.p, face: F.ASK[gr.a.k].by, item: `bt_${gr.a.k}${gr.a.s + 1}`, u: gr.p.u, ic: UP, at: spot(gr.p), title: `${K.name} can grow`, why: K.by[gr.a.s - 1], get: [K.fx[gr.a.s]], cta: 'Grow it', cost: B.COST[gr.a.s] }; }
     // prvý človek, ktorý sa vrátil domov, je na chvíľu hlavný krok, aby bolo jasné, čo sa deje a prečo; ďalší už čakajú len ako drobnosť
     if (!lean && H.kin.waiting() !== undefined && !H.kin.list.length && !s.kin.sk) { const w = H.kin.waiting(); return { kind: 'kin', id: 'kin', kin: 1, face: 'k' + w, u: H.kin.WU, at: () => H.kin.spot(), title: 'Somebody with a suitcase', why: 'She saw your lights from the other side of the hills.', get: ['A neighbour comes home', 'Her window pays light'], cta: 'Say hello' }; }
-    if (!lean && H.roof.main()) { const q = H.roof.n; return { kind: 'roof', id: 'roof' + q, roof: 1, face: 'fibs', u: H.roof.SPOT.u, at: H.roof.at, title: 'Fibs is on the roof', why: q ? 'She left the ladder out. For you. She says it fell there.' : 'Yes, she is also on the bench. Do not ask.', get: q ? ['A story, mostly true', '12 light, if you catch her'] : ['A story, mostly true', 'How to tell when she lies'], cta: 'Climb up' }; }
     if (!lean && H.fair.main()) return { kind: 'fair', id: 'fair', fair: 1, face: 'fibs', u: H.fair.SPOT.u, at: H.fair.at, title: 'The dead bulbs at the fair', why: 'A whole wall of them, under the big wheel. Fibs found a horn.', get: ['A picture on the big wheel', 'A ticket for every win'], cta: 'Light it up' };
     { const o = !lean && visit(!k && !n); if (o) return o; }
     if (k) return street(k);

@@ -29,7 +29,7 @@ window.makePals = (G, H) => {
 
   // ---------- kniha: zoznam a strana jedného kamaráta ----------
   function strip() {
-    const l = data().l.slice().sort((a, b) => b.t - a.t); if (!l.length) return H.dare.ready() ? h('p', 'fx', "Friends who answer tonight's number get a page here, too.") : null;
+    const l = data().l.slice().sort((a, b) => b.t - a.t); if (!l.length) return null;
     return h('div', '', h('h4', 'rf', 'Real friends'), h('ul', 'saw ppl', ...l.map(p => h('li', '', btn('', () => page(p), ball(p), h('div', '', h('b', '', p.n), h('small', '', word(p))), h('span', 'sco', score(p)))))));
   }
   function page(p, back = 1) {
