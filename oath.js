@@ -81,6 +81,6 @@ window.makeOath = (G, H) => {
     robbed, get who() { const o = on() && cur(); return o && !o.q ? o.k === 'f' ? H.kin.short(o.id) : o.w === 'fibs' ? 'Fibs' : H.lane.who(o.w).name.replace('Captain ', '') : ''; },
     on, step, ask, pick, open, check, thanks, spent, voice, list, VOICE, get cur() { return cur(); }, floor: () => cur()?.k === 'f' ? cur().id : undefined,
     aim() { const o = on() && cur(); if (!o) return null; const n = price(o), have = light(); return { t: o.k === 'f' ? name(o) : H.sign.of(o.b) || `a bigger ${H.B.KIND[o.b].name}`, n, have, ok: have >= n, face: o.w }; },
-    get goal() { const o = on() && cur(), n = o ? price(o) : 0; return n > S().light ? n : 0; }, get text() { const o = on() && cur(), a = !o && !guest() && H.B.aim(); return o ? `Light for ${name(o)}` : a && !a.ok ? `Light for ${a.t}` : 'Light to build with'; }
+    get goal() { const o = on() && cur(), n = o ? price(o) : 0; return n > S().light ? n : 0; }, get text() { const o = on() && cur(), a = !o && !guest() && H.B.aim(); return o ? `Light for ${name(o)}` : a && !a.ok ? `Light for ${a.t}` : 'Light to build with'; }, get to() { /* na koho to svetlo ide, do vety „15 light for Flip's floor“ */ const t = this.text; return t.startsWith('Light for') ? t.slice(6) : 'for the town'; }, get extra() { return 'Extra l' + this.text.slice(1); }
   };
 };
