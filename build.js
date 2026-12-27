@@ -108,7 +108,7 @@ window.makeBuild = (G, H) => {
   }
   // keď ti človek verí, povie ti niečo, čo nehovorí nikomu; ako odpovieš, je na tebe, zlá odpoveď nie je
   function tell(p) {
-    const s = S(), n = H.F.heard(p.id), [t, ...ans] = H.F.tells(p.id)[n], pick = i => { if (p.id === 'moss' && !n && s.dil?.sea?.c === 0) s.tl = 1; ((s.said ||= {})[p.id] ||= []).push(i); H.save(); Sound.heart(.5); panel(p.name, `You said: ${ans[i][0]}`, h('div', 'who', img('face_' + p.id, p.name), h('span', 'vow', h('q', '', ans[i][1]))), btn('cta', () => { close(); H.pins(); }, 'Stay a while')); };
+    const s = S(), n = H.F.heard(p.id), [t, ...ans] = H.F.tells(p.id)[n], pick = i => { if (p.id === 'moss' && !n && s.dil?.sea?.c === 0) s.tl = 1; ((s.said ||= {})[p.id] ||= []).push(i); H.F.sat(p.id); H.save(); Sound.heart(.5); panel(p.name, `You said: ${ans[i][0]}`, h('div', 'who', img('face_' + p.id, p.name), h('span', 'vow', h('q', '', ans[i][1]))), btn('cta', () => { close(); H.pins(); }, 'Stay a while')); };
     panel(p.name, ['Just between us.', 'You asked for it.', 'Nobody knows this one.'][n], h('blockquote', '', t), h('div', 'read', ...ans.map((a, i) => btn('', () => pick(i), a[0]))));
   }
   // ---------- kniha: jedna noc, viac právd ----------

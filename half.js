@@ -75,7 +75,7 @@ window.makeHalf = (G, H) => {
     if (c.kin !== undefined) return KIN[c.kin] && ['k' + c.kin, KIN[c.kin][s.night % 2]]; return story(c, HALF);
   }
   const story = (c, L) => { const l = H.F.SHIFT[c.job], i = l && c.why ? l.findIndex(q => q === c.why || q.vow === c.why.vow) : -1; return i < 0 || !L[c.job]?.[i] ? undefined : [l[i].say[0], L[c.job][i]]; };
-  const door = c => { const l = DOOR[c.id] || DOOR[c.id + c.by], f = H.S.fail, t = l && f?.id === c.id && l[f.n - 1]; return t ? [c.by, t] : undefined; };
+  const door = c => { const l = DOOR[c.id] || DOOR[c.id + c.by], f = H.S.fail, t = l && !(H.S.done || {})[c.id] /* hotové dvere sa dajú hrať znova pre hviezdy: tam už za nimi nikto nečaká */ && f?.id === c.id && l[f.n - 1]; return t ? [c.by, t] : undefined; };
   const still = c => { const w = door(c); if (w) return w; if (c.id !== 'night' || c.kin !== undefined || c.mg !== undefined || c.odd !== undefined) return; const q = story(c, STILL), key = q && H.S.night + q[1]; if (!q || lost === key) return; lost = key; return q; };
   async function show() {
     const c = H.cur, q = line(c), key = q && H.S.night + q[1]; if (!q || last === key) return; const d = lvl.def, over = () => lvl.def !== d || st.tut || lvl.have >= lvl.need || st.moves < 1;
