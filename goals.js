@@ -6,7 +6,7 @@ window.makeGoals = G => {
     oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 28',
     b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 3', b5: 'left 4,comet 2', b6: 'last,sun 3',
     c1: 'left 4,chain 4', c2: 'big 44,spark 3', c3: 'chain 4,step 6', c4: 'ball 20,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 8',
-    h1: 'sun 1,step 2', h2: 'ball 21,step 2', h3: 'left 4,spark 3', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
+    h1: 'step 3,big 40', h2: 'ball 21,step 2', h3: 'left 4,spark 3', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
     p1: 'step 10,big 36', p2: 'chain 5,step 36', p3: 'left 4,ball 21', p4: 'step 20,chain 5', p5: 'step 2,big 60', p6: 'comet 3,left 3',
     f1: 'spark 2,left 4', f2: 'chain 5,comet 4', f3: 'sun 1,ball 22', f4: 'comet 2,chain 5', f5: 'left 3,big 42', f6: 'solo,last'
   };

@@ -87,7 +87,7 @@ window.makeBuild = (G, H) => {
   // ---------- priania: ľudia majú pre teba stále niečo malé ----------
   const WISH = {
     mabel: [['k0', 45, 'Pop 45 hearts. Wren likes red icing.'], ['k1', 45, 'Pop 45 stars. For the birthday cake.'], ['merge', 2, 'Push two sparkly ones together, twice.'], ['comet', 5, 'Send 5 comets. Wren makes a wish on each.']],
-    barn: [['k4', 45, 'Pop 45 moons. I count the nights.'], ['chain', 3, 'Make a chain of 4, three times. In rhythm.'], ['sun', 3, 'Make 3 suns. My plants miss them.'], ['duo', 1, 'Ask two of us for help at once.']],
+    barn: [['k4', 45, 'Pop 45 moons. I count the nights.'], ['chain', 2, 'Make a chain of 4, twice. In rhythm.'], ['sun', 3, 'Make 3 suns. My plants miss them.'], ['duo', 1, 'Ask two of us for help at once.']],
     moss: [['k3', 45, 'Pop 45 drops. The sea wants them back.'], ['ball', 45, 'Crush 45 marbles with the big ball.'], ['k2', 45, 'Pop 45 clovers. Luck for the crossing.'], ['catch', 2, 'Catch that fox twice. For me.']]
   }, WHO = ['mabel', 'barn', 'moss'];
   function wish(id) { const s = S(), at = WHO.indexOf(id); if (at < 0 || s.lv <= at || s.word[id] === -1) return null; const w = (s.wish ||= {}); if (!w[id]) { const l = WISH[id], i = ((s.wn ||= {})[id] || 0) % l.length; w[id] = { i, have: 0 }; } const q = WISH[id][w[id].i]; return { need: q[1], text: q[2], k: q[0], have: Math.min(q[1], w[id].have), done: w[id].have >= q[1], pay: 14 + [0, 5, 10, 15][stage('fountain')] }; }
