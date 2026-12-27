@@ -37,7 +37,7 @@ window.makeStory = G => {
 
   // ---------- javisko pred prvým ťahom ----------
   function stage0() {
-    G.reset(); G.GV = 1; Object.assign(G.lvl, { def: null, fog: null, warm: 0 }); choice = null; $('map').classList.remove('on'); $('kit').classList.remove('on'); clearText(); $('ui').classList.remove('town'); $('ui').classList.add('story', 'film'); $('end').classList.remove('on'); for (const q of [...SPOTS, ...town.lamps]) { q.on = q.res = q.who = 0; q.t = 9; q.die = undefined; } G.world.ruin.whole(); /* v úvode mesto ešte stojí celé */
+    G.reset(); G.eve.off(); sc.black = 0; G.GV = 1; Object.assign(G.lvl, { def: null, fog: null, warm: 0 }); choice = null; $('map').classList.remove('on'); $('kit').classList.remove('on'); clearText(); $('ui').classList.remove('town'); $('ui').classList.add('story', 'film'); $('end').classList.remove('on'); for (const q of [...SPOTS, ...town.lamps]) { q.on = q.res = q.who = 0; q.t = 9; q.die = undefined; } G.world.ruin.whole(); /* v úvode mesto ešte stojí celé */
     Object.assign(town, { step: 6, wheel: 0, clock: 0, wheelTo: 0, clockTo: 0, al: 0, fu: 0, full: 0, dirty: 1, gain: {} }); Object.assign(st, { moves: 99, lit: 0, shown: 0, bar: 0, charge: .22, chargeShown: 0, cap: .9, busy: true, over: false, stars: [0, 0, 0], full: 0, aim: 0, aiming: false, armed: false, win: 0, ballFly: null, played: 0, queue: null, after: null, only: null, want: null, promise: undefined, paid: 0, name: '', tut: () => {} }); G.GOAL = 100;
     Object.assign(fibs, { cool: 0, sulk: 0, ask: null, caught: 0, said: { 2: 1, 5: 1 } }); Object.assign(sc, { map: 0, cu: .5, cl: .5, num: 0, home: null, dim: 0, al: 0, board: 0, desk: 0, fox: 0, eyes: 1, eo: 0, near: 1, ball: 0, hud: 0, boat: 1, open: 0, bak: 0, warm: 0, pose: 'sad', posePrev: 'sad', pz: 1.10, px: 0, py: 34, orb: null, hold: null, guide: null, twin: null, tap: null });
     G.marbles = []; for (let r = 0; r < N; r++) { grid[r] = []; for (let c = 0; c < N; c++) { const m = grid[r][c] = marble(+BOARD[r][c], r, c); m.cold = m.coldTo = 1; } } queue = NEXT.map(s => [...s].map(Number)); Sound.energy = 0; Sound.quiet(0, .1); G.hud();
@@ -45,30 +45,34 @@ window.makeStory = G => {
 
   // ---------- 1. tma, more, guľka v dlani ----------
   async function sea() {
-    G.tricks.meetLoad(); // jej tvár zblízka príde o pol minúty, nech je po ruke
-    const o = sc.orb = { boat: 1, x: 0, y: 0, r: G.WIDE ? 98 : 104, q: .06, ember: 1, dead: 0, a: 1, k: 0, ringT: 0 }; tween(.8, t => { o.ringT = t; }); await wait(.7);
-    lab('Hold it.', (G.WIDE ? G.H * .40 : G.H * .565)); if (mem.get('fp_seen')) $('skip').classList.add('on');
-    await hold(o, 2.3, q => { sc.pz = 1.10 + .13 * q; sc.py = 34 + 60 * q; sc.dim = .16 * q; if (sc.hold?.on && q > .3) lab(); cam.sh = Math.max(cam.sh, 5 * Math.max(0, q - .55)); }, () => lab('Keep holding.', G.WIDE ? G.H * .40 : G.H * .565));
-    lab(); mem.set('fp_seen', 1); return o;
+    G.eve.load(); G.tricks.meetLoad(); // jej tvár zblízka príde o pol minúty, nech je po ruke
+    const o = sc.orb = { boat: 1, x: 0, y: 0, r: G.WIDE ? 98 : 104, q: .06, ember: 1, dead: 0, a: 1, k: 0, ringT: 0 }; tween(.8, t => { o.ringT = t; }); await wait(.35); const ly = G.H * (G.WIDE ? .375 : .565);
+    cap('Somebody once promised you something.', G.H * (G.WIDE ? .245 : .40)); if (mem.get('fp_seen')) $('skip').classList.add('on'); later(1.5, () => { if (sc.hold && !sc.hold.on && sc.hold.o.q < .3) lab('Hold on to it.', ly); });
+    await hold(o, 2.3, q => { sc.pz = 1.10 + .13 * q; sc.py = 34 + 60 * q; sc.dim = .16 * q; if (sc.hold?.on && q > .3) { lab(); cap(); } cam.sh = Math.max(cam.sh, 5 * Math.max(0, q - .55)); }, () => lab('Keep holding.', ly));
+    lab(); cap(); mem.set('fp_seen', 1); return o;
   }
   // ---------- 2. výbuch, celé mesto naraz, potom ticho ----------
   async function glory(o) {
     Sound.inhale(.34); await tween(.34, t => { o.r *= 1 - .006 * t; o.flash = t * .5; }, E.in); const x = o.x, y = o.y; o.flash = 0; o.ember = 0; o.ringT = 0; o.k = 1;
     boom(x, y, 1.45, [COL[1], COL[6], COL[4]]); cam.flash = calm ? 0 : .55; shock(x, y, 34, 1100); later(.14, () => shock(x, y, 20, 1500)); Feel.buzz([40, 30, 90]);
-    Sound.quiet(1, 1.2); Sound.wake(); Sound.energy = .9; sc.al = 1; const z0 = sc.pz, p0 = sc.py; tween(2.6, t => { sc.pz = lerp(z0, 1, t); sc.py = lerp(p0, 0, t); }, E.out); to('dim', 1, 1.0, E.out); wave(x, y, 1250); for (const l of town.lamps) later(rnd(.1, .9), () => { l.on = l.res = 1; l.t = 0; });
+    G.eve.start(x, y); Sound.quiet(1, 1.2); Sound.wake(); Sound.energy = .9; sc.al = 1; const z0 = sc.pz, p0 = sc.py; tween(2.6, t => { sc.pz = lerp(z0, 1, t); sc.py = lerp(p0, 0, t); }, E.out); to('dim', 1, 1.0, E.out); wave(x, y, 1250); for (const l of town.lamps) later(rnd(.1, .9), () => { l.on = l.res = 1; l.t = 0; });
     for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + rnd(-1.15, 1.15), v = rnd(700, 1700); P('streak', x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.7, 1.3), rnd(60, 120), [2.4, 1.5, .6], { drag: 1.2, st: 1 }); }
     later(.75, () => { town.full = 1; town.wheelTo = town.clockTo = 1; Sound.town(3); }); await wait(.85); (async () => { for (let i = 0; i < 7; i++) { G.firework(); await wait(rnd(.25, .5)); } })();
     const w = G.W, wide = G.WIDE, y1 = wide ? 300 : G.L.wy + (G.H - G.L.wy) * .14, k = 1.15; if (wide) word('FIBS & PROMISES', y1, 1.12, 6, { hold: 1, free: 1, max: 2200 }); else { word('FIBS &', y1, 1.24, 6, { hold: 1, free: 1 }); later(.22, () => word('PROMISES', y1 + 200, 1.3, 6, { hold: 1, free: 1, max: 1190 })); }
     Sound.star(0); await wait(.7); $('skip').classList.add('on'); cap('A town where every promise is a light.', wide ? 415 : y1 + 340); await beat(3.6);
     // ticho: chladný vietor zhasne svetlo po svetle
-    Sound.hush(); Sound.energy = 0; sc.al = 0; cap(); G.world.ruin.fall(); town.full = 0; const f0 = town.fu; tween(.7, t => { town.fu = Math.min(town.fu, f0 * (1 - t)); }); town.wheelTo = town.clockTo = 0; to('dim', .20, 2.6);
+    G.eve.hush(); Sound.hush(); Sound.energy = 0; sc.al = 0; cap(); G.world.ruin.fall(); town.full = 0; const f0 = town.fu; tween(.7, t => { town.fu = Math.min(town.fu, f0 * (1 - t)); }); town.wheelTo = town.clockTo = 0; to('dim', .20, 2.6);
     tween(2.3, () => { if (calm) return; for (let i = 0; i < 3; i++) P('streak', G.W / 2 + 60, rnd(0, G.H * .8), rnd(-2400, -1500), rnd(-60, 160), rnd(.6, 1.1), rnd(50, 120), [.42, .55, 1.1], { st: 1, a: .55 }); }); tween(2.2, t => { o.q = 1 - t; o.dead = t; }, E.io);
     const l = lit().sort((a, b) => spotX(b) - spotX(a) + rnd(-260, 260)); l.forEach((q, i) => later(.25 + 1.75 * i / l.length, () => { q.die = 0; q.t = 1.6; if (i % 3 === 0) Sound.tick(spotX(q) / (G.W * .6)); })); for (const q of town.lamps) later(rnd(.4, 2), () => { q.on = q.res = 0; });
-    for (const q of G.words) { q.d = 0; tween(1.7, t => { q.sk = t; }, E.io); } await wait(1.75); cap('Until one was broken.', wide ? 330 : y1 + 130); await wait(.9); G.words = []; await beat(1.5); cap(); await wait(.5);
+    for (const q of G.words) { q.d = 0; tween(1.7, t => { q.sk = t; }, E.io); } await wait(1.75); cap('Until one was broken.', wide ? 330 : y1 + 130); await wait(.9); G.words = []; await beat(1.2); cap(); await wait(.25);
   }
   // ---------- 3. oči v tme ----------
   async function eyes() {
-    to('dim', .03, 1.0); await to('boat', 0, 1.25, E.in); sc.orb = null; sc.fox = 1; Sound.heart(.4); await wait(.35); await tween(.16, t => { sc.eo = t; }, E.out); Sound.bell(9, 0, .06); await wait(.55); await blink(); await wait(.25); { const s = $('say').style; s.left = (G.W / 2 - (G.WIDE ? -40 : 150)) * G.S + 'px'; s.bottom = G.H * (G.WIDE ? .60 : .565) * G.S + 'px'; }
+    if (G.eve.on) { // kto na nábreží ostal, ten sa pozerá; pohľad ide k nej, žmurkneš a už je pred tebou
+      const f = G.eve.fox, z = 1.9, ty = G.H * (G.WIDE ? .46 : .43); to('dim', .15, 1.6); to('boat', 0, 1.2, E.in); tween(3.1, t => { const k = lerp(1, z, t); sc.pz = k; sc.px = f.x * t; sc.py = Math.max((f.y - G.H / 2 - (ty - G.H / 2) / z) * t, G.H / 2 / k - G.H / 2); /* nad horný okraj obrazu sa pozrieť nedá */ }, E.io);
+      await wait(1.0); Sound.bell(9, 0, .035); await tween(.14, t => { G.eve.peek(t); }); await beat(1.1); await tween(.06, t => { G.eve.peek(1 - t); }); await wait(.06); await tween(.08, t => { G.eve.peek(t); }); await beat(.8); await tween(.07, t => { sc.black = t; }); sc.orb = null; sc.boat = 0; await wait(.16); G.eve.off(); Object.assign(sc, { pz: 1, px: 0, py: 0, dim: .03, fox: 1 }); await tween(.12, t => { sc.black = 1 - t; }); sc.black = 0; Sound.heart(.4); await wait(.2);
+    } else { to('dim', .03, 1.0); await to('boat', 0, 1.25, E.in); sc.orb = null; sc.fox = 1; Sound.heart(.4); await wait(.35); }
+    await tween(.16, t => { sc.eo = t; }, E.out); Sound.bell(9, 0, .06); await wait(.55); await blink(); await wait(.25); { const s = $('say').style; s.left = (G.W / 2 - (G.WIDE ? -40 : 150)) * G.S + 'px'; s.bottom = (G.WIDE ? G.H * .60 * G.S : (G.H * .494 + 100) * G.S) + 'px'; /* nad očami, nie cez ne */ }
     say('Hi.', 2); await beat(1.25); fox.tx += .02; say('Never seen you before.', 2.6); blink(); await beat(2.3); $('say').classList.remove('on'); await tween(.07, t => { sc.eo = 1 - t; }); await wait(.16); sc.near = 0; G.layout();
   }
   // ---------- 4. prvé ťahy ----------
@@ -115,7 +119,7 @@ window.makeStory = G => {
 
   return {
     async play() { stage0(); const o = await sea(); await glory(o); await eyes(); await first(); await trust(); await big(); await promise(); await secret(); level(); },
-    skip() { const f = $('fade'); if (f.classList.contains('on')) return; G.tricks.hide(); f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
+    skip() { const f = $('fade'); if (f.classList.contains('on')) return; G.tricks.hide(); f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); G.eve.off(); sc.black = 0; clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
     stage0, parts: { sea, glory, eyes, first, trust, big, promise, secret, level }
   };
 };
