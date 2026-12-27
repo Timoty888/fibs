@@ -15,7 +15,7 @@ window.makeNext = (G, H) => {
   // ---------- hlavný krok: vždy práve jeden ----------
   const spot = q => () => [spotX(q), spotY(q) - 14];
   // medzi dvoma levelmi najviac dve vybavovačky (stavba, sused, strecha, hviezdy...), potom je na rade zase hra; ostatné počká na ďalšiu výhru
-  const CHORE = ['oath', 'tall', 'kin', 'bed', 'roof', 'fair', 'sky', 'swap', 'pair', 'ride', 'hearth'], chore = o => CHORE.includes(o.kind) || o.grow;
+  const CHORE = ['oath', 'tall', 'kin', 'bed', 'roof', 'fair', 'sky', 'swap', 'pair', 'ride', 'hearth', 'tin'], chore = o => CHORE.includes(o.kind) || o.grow;
   // svetlo, ktoré do mesta ešte len letí, sa ráta hneď: inak by sa karta po sekunde zmenila pod prstom na „Build it“
   function main() { const s = S(), l = s.light; s.light = l + (s.due || 0); try { return choose(); } finally { s.light = l; } }
   function choose() {
@@ -34,6 +34,8 @@ window.makeNext = (G, H) => {
     const nb = Math.min(3, 1 + ['bak', 'clk', 'sea'].filter(q => lane.count(q) > 5).length), p = s.lv && s.mx?.hearth !== H.kin.total() && ((s.nb || 0) < nb || H.kin.total() - (s.gw ?? -9) > 5) && B.spots().filter(o => o.a).length < nb ? B.firstPlot() : null; if (p) return { kind: 'build', nb, id: p.id, p, face: 'fibs', u: p.u, ic: HAMMER, at: spot(p), title: SEAT[p.id], why: `Three neighbours have an idea. You have ${Math.round(s.light)} light.`, get: ['Something new in town', 'It helps you play'], cta: 'Build there' };
     // jej prvá strecha má prednosť pred rastom stavieb: učí čítať jej lži a nesmie sa nahrnúť na koniec uličky
     if (!lean && H.roof.main()) { const q = H.roof.n; return { kind: 'roof', id: 'roof' + q, roof: 1, face: 'fibs', u: H.roof.SPOT.u, at: H.roof.at, title: 'Fibs is on the roof', why: q ? 'She left the ladder out. For you. She says it fell there.' : 'Yes, she is also on the bench. Do not ask.', get: q ? ['A story, mostly true', '12 light, if you catch her'] : ['A story, mostly true', 'How to tell when she lies'], cta: 'Climb up' }; }
+    // tá noc v plechovom divadielku: prvé pozvanie má prednosť pred rastom stavieb, aby prišlo hneď po Barnabyho uličke; ďalšie spomienky idú až za izbou
+    const tn = !lean && H.tin.due() && H.kin.total() - (s.mx?.tin ?? -9) >= rest('tin', 1), night = () => ({ kind: 'tin', more: 'tin', id: 'tin' + H.tin.cnt(), ...H.tin.card(), f: () => H.tin.open() }); if (tn && !s.tin?.n) return night();
     // svetlo má byť na niečo: keď ho je dosť, stojaca stavba môže povyrásť; najviac raz za dve výhry a nikdy nie namiesto človeka
     if (!lean && H.oath.ask()) return H.oath.pick();
     const gr = !lean && !hold && B.spots().filter(o => o.a && o.a.s < 3 && s.light >= B.COST[o.a.s]).sort((a, b) => a.a.s - b.a.s)[0]; if (gr && s.lv && H.kin.total() - (s.gw ?? -9) > 1) { const K = B.KIND[gr.a.k]; return { kind: 'build', grow: 1, id: gr.p.id, p: gr.p, face: F.ASK[gr.a.k].by, item: `bt_${gr.a.k}${gr.a.s + 1}`, u: gr.p.u, ic: UP, at: spot(gr.p), title: `${H.sign.title(gr.a.k)} can grow`, why: K.by[gr.a.s - 1], get: [K.fx[gr.a.s]], cta: 'Grow it', cost: B.COST[gr.a.s] }; }
@@ -42,6 +44,7 @@ window.makeNext = (G, H) => {
     if (!lean && H.fair.main()) return { kind: 'fair', id: 'fair', fair: 1, face: 'fibs', u: H.fair.SPOT.u, at: H.fair.at, title: 'The dead bulbs at the fair', why: 'A whole wall of them, under the big wheel. Fibs found a horn.', get: ['A picture on the big wheel', 'A ticket for every win'], cta: 'Light it up' };
     if (!lean && H.ride.due() && !s.wd?.n && s.mx?.ride === undefined) return { kind: 'ride', more: 'ride', id: 'ride', ...H.ride.card(), f: () => H.ride.open() }; /* prvá jazda nečaká v rade za posteľami a kuframi */
     if (rm) return room();
+    if (tn) return night();
     { const o = !lean && visit(!k && !n); if (o) return o; }
     if (k) return street(k);
     if (n) { const q = H.place(3); return { kind: 'fibs', id: 'fibs', face: 'fibs', u: q.u, at: spot(q), cta: 'Hear the dare', ...WANT.fibs }; }
@@ -60,11 +63,12 @@ window.makeNext = (G, H) => {
     swap: ['Nine good ideas. Three empty places. Somebody had to wait.', 'They still talk about the one you did not build. Quietly. Near me.', 'Somebody drew the plans again. On a napkin. I have seen the napkin.', 'Buildings can take turns. People do.', 'Built it is not. Forgotten it is not. I am only saying.'],
     hearth: ['Somebody knocked. Behind you. Behind US.', 'There is something at your door. It has legs. Four. Maybe twelve.', 'Turn around. Slowly. It is only furniture.', 'Three people are carrying something up your street. They are not speaking to each other.'],
     ride: ['The wheel is turning with nobody in it. It looks lonely. And expensive.', 'Somebody is standing under the wheel. Looking up. Pretending not to.', 'Another cabin could be lit tonight. I am only counting. Somebody has to.', 'You can see the whole town from up there. I have heard. I would not know.'],
+    tin: ['Barnaby has a key in his hand. He is pretending it is a spoon.', 'That little theatre is humming again. I do not hum back.', 'Everybody remembers one minute of that night. Nobody remembers mine.', 'There is a tin me in there. She never says a word. Suspicious.', 'Somebody has been thinking. Out loud. On the steps.'],
     pair: ['Somebody has a question. About people. You are good at people.', 'They could ask me. They looked at me. They asked for you.', 'Two people who should have met years ago. I could name nine.', 'Somebody is walking up and down. Alone. On purpose. Nobody does that on purpose.'],
     sky: ['Look up. There is still a lot of nothing up there.', 'All that light in your pocket. The sky is right there.', 'Barnaby counted again. Still too dark, he says. Loudly.', 'I put one star up myself. It fell. You try.', 'That black bit up there. It is waiting for something.']
   }, sayOf = k => any(SAY[k]);
   // kto pozvanie zavrie a nič s ním neurobí, toho karta volá čoraz zriedkavejšie (2, 4, 10, 20, 40 výhier); kto ho využije, tomu chodí ako predtým
-  const USED = { hearth: s => H.hearth.cnt(), ride: s => s.wd?.n, pair: s => s.kin?.p?.length, dare: s => s.dn?.length, table: s => s.tb?.g, fair: s => JSON.stringify([s.fr?.n, s.fr?.on, s.fr?.ok]).length, roof: s => s.rf?.n, sky: s => JSON.stringify(s.sky?.c || 0).length, kin: s => s.kin?.l?.length, bed: s => (s.kin?.l || []).reduce((a, o) => a + (o.t?.length || 0), 0), swap: s => Object.values(s.build || {}).reduce((a, o) => a + Object.keys(o.st || {}).length, 0) };
+  const USED = { tin: s => s.tin?.f, hearth: s => H.hearth.cnt(), ride: s => s.wd?.n, pair: s => s.kin?.p?.length, dare: s => s.dn?.length, table: s => s.tb?.g, fair: s => JSON.stringify([s.fr?.n, s.fr?.on, s.fr?.ok]).length, roof: s => s.rf?.n, sky: s => JSON.stringify(s.sky?.c || 0).length, kin: s => s.kin?.l?.length, bed: s => (s.kin?.l || []).reduce((a, o) => a + (o.t?.length || 0), 0), swap: s => Object.values(s.build || {}).reduce((a, o) => a + Object.keys(o.st || {}).length, 0) };
   const used = k => USED[k]?.(S()) || 0, dull = k => { const a = S().mn?.[k]; return a && a.u === used(k) ? a.n + 1 : 0; }, rest = (k, base = 2) => base * [1, 2, 5, 10, 20][Math.min(4, dull(k))];
   function went(k) { const s = S(), n = dull(k); (s.mn ||= {})[k] = { u: used(k), n }; (s.mx ||= {})[k] = H.kin.total(); }
   function visit(free) {
