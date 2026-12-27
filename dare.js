@@ -51,12 +51,12 @@ window.makeDare = (G, H) => {
   const rival = d => { const f = fibs(d); return { d, name: 'Fibs', fox: 1, t: f.t, c: f.c }; };
   async function play(q) {
     if (going) return; going = 1; riv = q; over = half = 0; const d = make(q.d); d.need = Math.max(20, q.c); H.B.onClose = null; for (const w of G.words) w.hold = false; await H.leave(); H.cur = d; G.tricks.hire(q.pr === undefined ? null : { k: PR[q.pr][0], who: q.name }); pose('advise', 4);
-    say(q.fox ? `I got ${q.c} on this one. Beat that.` : H.pals.hint(q) ? `${q.name} says ${q.c}. ${H.pals.hint(q)}` : `${q.name} says ${q.c}. Same board. Same marbles.`, 4.4); await wait(2.2); await H.play({}); going = 0;
+    if (!q.fox) { say(H.pals.hint(q) ? `${q.name} says ${q.c}. ${H.pals.hint(q)}` : `${q.name} says ${q.c}. Same board. Same marbles.`, 4.4); await wait(2.2); } /* Fibsine číslo bolo práve v okne, druhý raz ho netreba */ await H.play({}); going = 0;
   }
   function turn() { // medzi ťahmi: komu sa darí
     if (H.cur?.id !== 'dare' || st.over || !riv) return 0; const n = lvl.have;
-    if (!over && n >= riv.c) { over = 1; word('IN THE LEAD!', G.L.by - 60, 1.2, 4); Sound.star(1); pose('tense', 2.4); say(riv.fox ? any(['That is MY number. Put it back.', 'Fine. I was tired when I played it.']) : `You passed ${riv.name}. If that number was real.`, 3.6); return 1; }
-    if (!half && st.moves <= 5) { half = 1; pose(over ? 'tense' : 'l_r', 2.4); say(over ? any(['You can stop now. No? No.', 'Show off.']) : riv.c - n > riv.c * .5 ? any(['Slow start. Or a very clever one.', 'Chains, dear. Chains.']) : any([`${riv.c - n} to go. I am not nervous.`, 'You are close. I hate close.']), 3.4); return 1; }
+    if (!over && n >= riv.c) { over = 1; word('IN THE LEAD!', G.L.by - 60, 1.2, 4); Sound.star(1); pose('tense', 2.4); say(riv.fox ? any(['That is MY number. Put it back.', 'Fine. I was tired when I played it.', 'You passed me. I was not looking.', 'Careful. It is windy up there.', 'That is allowed. I checked. Sadly.', 'Oh. You are good. Who told you to be good?']) : `You passed ${riv.name}. If that number was real.`, 3.6); return 1; }
+    if (!half && st.moves <= 5) { half = 1; pose(over ? 'tense' : 'l_r', 2.4); say(over ? any(['You can stop now. No? No.', 'Show off.', 'Leave some for tomorrow.', 'Now you are just being rude.', 'I am clapping. Very quietly.']) : riv.c - n > riv.c * .5 ? any(['Slow start. Or a very clever one.', 'Chains, dear. Chains.', 'It looks bad. I have seen worse. I have DONE worse.', 'Take your time. My number is not going anywhere.']) : any([`${riv.c - n} to go. I am not nervous.`, 'You are close. I hate close.', `Only ${riv.c - n}. I stopped counting. I did not.`, 'Do not look at my number. Look at the marbles.']), 3.4); return 1; }
     return 0;
   }
   const pay = (s, n) => { s.due = (s.due || 0) + n; }, keep = (s, d) => { const l = s.dn ||= []; if (!l.includes(d)) l.push(d); if (l.length > 60) l.shift(); };
@@ -93,8 +93,9 @@ window.makeDare = (G, H) => {
   const out = t => btn('txt', () => close(), t), home = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
   const after = () => { H.B.onClose = () => guest ? home() : H.m.on ? 0 : H.enter(); };
   function result(q, n) { // výsledok noci, dá sa otvoriť aj neskôr v ten istý deň
-    const k = (S().dn || []).length; panel(q.s > q.t ? 'You outshone her' : q.s === q.t ? 'A tie. She hates ties.' : 'She outshone you', n ? `${n} light for the town and a lantern on the water.` : `${k} ${k === 1 ? 'lantern' : 'lanterns'} on the water. A new board comes tomorrow.`, duel(q.s, { fox: 1, name: 'Fibs', t: q.t, c: q.c }), tell(q.s, null), out('Back to town')); after();
+    const k = (S().dn || []).length; panel(q.s > q.t ? 'You outshone her' : q.s === q.t ? 'A tie. She hates ties.' : 'She outshone you', n ? `${n} light for the town and a lantern on the water.` : `${k} ${k === 1 ? 'lantern' : 'lanterns'} on the water. A new board comes tomorrow.`, duel(q.s, { fox: 1, name: 'Fibs', t: q.t, c: q.c }), ...(aim ? [tell(q.s, null), out('Back to town')] : [btn('cta', () => close(), 'Back to town'), btn('cta alt', () => brag(q), 'Dare a friend')])); after();
   }
+  function brag(q) { panel('Dare a friend', 'They get the same board. Then they guess if your number is true.', tell(q.s, null), out('Back to town')); after(); Sound.tick(1); } // číslo a trik pre kamaráta až vtedy, keď oň hráč stojí: pod výsledkom to bolo priveľa naraz
   function judge(q, you) { // kamarátovo číslo: najprv úsudok, potom pravda
     pose('advise', 9); panel(`${q.name} says ${q.c}`, `You lit ${you}. ${H.pals.hint(q) || 'Same board, same marbles.'} So?`, h('div', 'duel', side(ball(me() || 'You'), 'You', you, 0), side(face(q), q.name, '?', 0)), h('div', 'two', btn('g', () => told(1), h('b', '', 'I believe it')), btn('q', () => told(0), h('b', '', "That's a fib")))); $('sheet').querySelector('.shx').remove();
     const told = b => {
