@@ -43,7 +43,7 @@ window.makePranks = (G, K) => {
     if (!await load()) return; const n = K.seenT('stare'), first = n < 2, o = K.cur = { type: 'stare' }, here = () => K.cur === o; pose('l_u', 1.4); say(first ? 'Staring contest! You and me. Now.' : any(['Staring contest. I have been practising.', 'Look at me. No, LOOK at me.', 'Rematch. My eyes are fresh.']), 2.2); await wait(first ? 1.9 : 1.1); K.hush();
     place(); face('st0'); star.className = 'on'; Sound.whisper?.(); await duck(true); if (!here()) return end(star);
     say(first ? 'Put a finger on the glass and hold it. Let go and you blinked!' : any(['Finger on the glass. Hold.', 'Hold the glass. Do not let go.']), 9); star.classList.add('ask'); let t0 = G.gt; if (K.auto === undefined) while (here() && !G.ptr.on && G.gt - t0 < 10) await wait(.05); star.classList.remove('ask'); if (!here()) return end(star);
-    if (!G.ptr.on && K.auto === undefined) { face('st4'); say(any(['Nobody? Then I win. Against nobody. Again.', 'Scared of my eyes. Everybody is.']), 3); await wait(1.4); return out(o, star); }
+    if (!G.ptr.on && K.auto === undefined) { face('st4'); say(any(['Nobody? Then I win. Against nobody. Again.', 'Scared of my eyes. Everybody is.', 'I stared at the wall instead. I lost.']), 3); await wait(1.4); return out(o, star); }
     const T = first ? 5.0 : rnd(4.2, 6.2), k = v => star.style.setProperty('--k', v), D = [ // čím ťa skúša rozptýliť
       async () => { say(any(['I blinked. You win. Let go.', 'Oops. Blinked. You can stop now.', 'That was a blink. Honest. Let go.']), 2.4); await wait(1.7); },
       async () => { o.fool = 1; face('st5'); Sound.tone(420, 0, .5, .07, { to: 190, type: 'sawtooth', lp: 900 }); say('Bleeeh.', 1.2); await wait(1.0); o.fool = 0; },
@@ -79,7 +79,7 @@ window.makePranks = (G, K) => {
     F.onpointerdown = B.onpointerdown = null; if (!here()) return end(sign); let win = 0;
     if (pick === 'btn') { sign.classList.add('hit'); Sound.tone(150, 0, .12, .2, { to: 90 }); Sound.noise(0, .08, .12, 900, 400); await wait(.18); if (lie) { look('joy'); Sound.no(); say(!kind && n < 2 ? 'Ha! Cardboard! Next time watch my eyes, and poke ME.' : any(['Cardboard! It is always cardboard!', 'You pressed it! With a finger!', 'I drew that button. I am very proud.']), 3.4); } else { win = kind; look('wow'); say(any(['It worked? ...It worked.', 'See? I can be honest. Tell people.', 'No trick. I feel strange.']), 3.4); } }
     else if (pick === 'fox') { sign.classList.add('hit'); if (lie) { win = 3; K.pay(); look('wow'); say(any(['What gave me away? The spelling?', 'My eyes did it again. Traitors.', 'Fine. Take the good one.']), 3.4); } else { look('side'); Sound.no(); say(any(['Rude. That one was real.', 'It was TRUE. You could have had it.', 'I was honest for once, and look.']), 3.4); } }
-    else say(any(['My arms hurt.', 'Nobody presses my signs.']), 2.4);
+    else say(any(['My arms hurt.', 'Nobody presses my signs.', 'It was heavy, you know. And honest. Maybe.', 'I will try a bigger sign.']), 2.4);
     if (win === 2) { Sound.star(1); st.moves += 2; G.hud(); if (!lie) K.pay(); } if (win === 1) K.pay(); await wait(pick ? 1.5 : .8); await out(o, sign, 1); if (win === 2) word('PLUS 2!', L().by - 60, 1.25, 4); if (win === 3) prize(plain(), 6, 'CAUGHT!'); if (win === 1) prize(plain(), 5, 'FREE COMET!'); pose(win === 3 ? 'tense' : win ? 'kind' : 'happy', 2); await wait(.4);
   }
 
