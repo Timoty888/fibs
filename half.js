@@ -31,6 +31,43 @@ window.makeHalf = (G, H) => {
     8: ['That one holds. I jumped on it.', 'Now THAT is a floor. Keep going.'], 9: ['I can read the middle now. The middle is good.', 'That is his writing. He still cannot do an S.'], 10: ['My feet started without me!', 'The lamp posts are doing it too! Look!'], 11: ['Wrong again! Marvellous! I am running out of paper!', 'I did not see that coming. I saw NONE of it coming!'],
     12: ['A little colder, please. It is nearly bearable.', 'I can see my breath. How lovely.'], 13: ['Half the queue is smiling. The other half is sneezing.', 'Look at them! Nobody is in a hurry any more.'], 14: ['My shoulders are coming down.', 'One more. Then one more. Then I am nice again.'], 15: ['Half are home. The others are window shopping.', 'I can hear them. That is the happy buzz.']
   };
+  // Dvere na ulici: prvé dve prehry pri tých istých dverách. Čo sa za nimi deje, kým hráč skúša znova; potom už zostanú len krátke poznámky toho človeka (LOST v folk.js).
+  // Posledné dvere ulice majú dve podoby (vary), preto kľúč s menom. Nič z toho nesmie prezradiť, čo príde po výhre, ani tvrdiť, že sa niečo stratilo.
+  const DOOR = {
+    b1: ['The dough is still here. I told it to wait.', 'I already told everybody we did it. So we have to.'],
+    b2: ['He is behind the shutter. I can see his shoes.', 'He asked what the noise was. I said: breakfast.'],
+    b3: ['It is still up there. I said good evening. It did not.', 'I am on the ladder. Not going up. Not going down.'],
+    b4: ['I put my coat around the jar. She is still in there.', 'I talk to her through the ice. Do not tell anybody.'],
+    b5: ['Mum turned over. She is still asleep. Keep going!', 'I put a blanket along the door. For the smell.'],
+    b6wren: ['There is still a hole. I put my hand on it.', 'I told her about the sea. Now she cannot wait.'],
+    b6mabel: ['I am not worried. I only checked the rope four times.', 'She asked if boats get cold. I gave her my good blanket.'],
+    c1: ['It is. On my tongue. Once more.', 'Do not go. The door. Is open.'],
+    c2: ['She looked out. She went back in. She is not satisfied.', 'The child says it will work. The child is usually right.'],
+    c3: ['Somebody. Opened a door. To listen.', 'I sat down. Step nine. Nice. Step.'],
+    c4: ['They are still in there. They do not know we tried.', 'I brought them tea. Nobody heard me knock.'],
+    c5: ['I pulled the rope. The rope pulled back.', 'The bell said no. We are not speaking at the moment.'],
+    c6otto: ['Nobody. Coughed. They are. Waiting.', 'I know. How it ends. I want. To hear it.'],
+    c6barn: ['Otto is in the front row. He is not looking at his watch.', 'It stood still for years. It will not mind one more go.'],
+    h1: ['I sat ON the bag! So it does not get any fuller!', 'One of them has PERFUME on it! We have to go AGAIN!'],
+    h2: ['She looked out. Shut the window again. Saw us, though.', 'She put a lamp out for us. Did not say why.'],
+    h3: ['The bag is WAVING at me! Or that was a fish!', 'My feet are wet! BOTH of them! I am not even sorry!'],
+    h4: ["They're still out there. One of them wants a refund.", 'The horn coughed. I coughed back. We are close now.'],
+    h5: ['I blew them ALL up myself! I am VERY dizzy! Again!', 'A seagull is looking at them! Hurry! HURRY!'],
+    h6juno: ['He is walking up and down out there! He KNOWS!', 'I am SITTING on his letter! He asked! I whistled!'],
+    h6moss: ['Got as far as the first line. Then the fog.', 'Still standing here. Still holding it. One more time.'],
+    p1: ['It heard us. Old gates like to be asked twice.', 'The water is dark. It has been dark for longer than this.'],
+    p2: ['Kicked a bucket in the dark. Twice. Same bucket.', 'Smells like it used to in here. That was only the oil. My eyes.'],
+    p3: ['Out there. Somebody. Is holding. Their breath.', 'The rope. Is cold. My hands. Are not.'],
+    p4: ['I polished one while you played. It helps to do something.', 'Glass is patient. It was sand for a very long time.'],
+    p5: ['One page is sticking out. I can read one word. It is "the".', 'I have kept a chair free for you. For the reading.'],
+    p6: ["Somebody is holding my paw. I'm not saying who. Again.", 'Moss stopped blinking. He thinks that helps.'],
+    f1: ['She is still at the edge. She has not turned around.', 'She asked if her house is still there. I looked. It is.'],
+    f2: ['He moved the milk to the other hand. He is still here.', 'He says ten more minutes. He has said that before.'],
+    f3: ['She came back for dry shoes. The cake is fine.', 'She says she will start without us. She will.'],
+    f4: ['His eyes are still shut. He asked if we are there. We are not.', 'He asked if it is a long bridge. I said yes. It is.'],
+    f5: ['The dog sat down. Somebody sat down next to it.', 'The dog found a stick. It is one of our planks.'],
+    f6: ['She is still there. The ticket is wet now.', 'She took one step. Then three back. I counted the one.']
+  };
   let last = '', lost = '';
   // [kto, čo] pre rozohratú noc; undefined = táto noc stred nemá
   function line(c) {
@@ -38,11 +75,12 @@ window.makeHalf = (G, H) => {
     if (c.kin !== undefined) return KIN[c.kin] && ['k' + c.kin, KIN[c.kin][s.night % 2]]; return story(c, HALF);
   }
   const story = (c, L) => { const l = H.F.SHIFT[c.job], i = l && c.why ? l.findIndex(q => q === c.why || q.vow === c.why.vow) : -1; return i < 0 || !L[c.job]?.[i] ? undefined : [l[i].say[0], L[c.job][i]]; };
-  const still = c => { if (c.id !== 'night' || c.kin !== undefined || c.mg !== undefined || c.odd !== undefined) return; const q = story(c, STILL), key = q && H.S.night + q[1]; if (!q || lost === key) return; lost = key; return q; };
+  const door = c => { const l = DOOR[c.id] || DOOR[c.id + c.by], f = H.S.fail, t = l && f?.id === c.id && l[f.n - 1]; return t ? [c.by, t] : undefined; };
+  const still = c => { const w = door(c); if (w) return w; if (c.id !== 'night' || c.kin !== undefined || c.mg !== undefined || c.odd !== undefined) return; const q = story(c, STILL), key = q && H.S.night + q[1]; if (!q || lost === key) return; lost = key; return q; };
   async function show() {
     const c = H.cur, q = line(c), key = q && H.S.night + q[1]; if (!q || last === key) return; const d = lvl.def, over = () => lvl.def !== d || st.tut || lvl.have >= lvl.need || st.moves < 1;
     for (let i = 0; i < 14 && (G.saying || G.fibs.ask || document.querySelector('.mini, #sg.on')); i++) { await wait(.5); if (over()) return; } if (over() || G.fibs.ask) return; last = key; /* kým hovorí Fibs, počká */
     const e0 = G.L.by - G.C * G.N / 2 - (G.WIDE ? 4 : 62); H.F.bubble(q[0], q[1], 0, e0); document.querySelector('.mini.f')?.classList.add('hf'); Sound.tick(2);
   }
-  return { HALF, STILL, KIN, line, still, show };
+  return { HALF, STILL, KIN, DOOR, line, still, show };
 };

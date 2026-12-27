@@ -11,6 +11,8 @@ window.makePaw = (G, H) => {
   const warm = () => pre ||= Promise.all(POSES.map(p => { const i = new Image(); i.src = `assets/rf_${p}.webp`; i.alt = ''; i.draggable = false; return i.decode().then(() => { im[p] = i; return 1; }, () => 0); })).then(l => l.every(Boolean));
   // kedy: prvá prehra, ktorá stojí sviečku; potom asi každá tretia a vždy, keď dohorela posledná; nikdy nie dva razy po sebe
   function due(cost, dry) { const q = S().pw ||= { n: 0, off: 0 }; if (!cost || !G.tells) return false; if (!q.n) return (S().n || 0) > 1; if (q.off > 0) { q.off--; return false; } return dry || Math.random() < .45; }
+  // na druhom brehu Fibs nie je (nechcela ísť) a Truly nehrá o sviečky: niekedy ju jednoducho vráti
+  function plain(cost, dry) { const q = S().pw ||= { n: 0, off: 0 }; if (!cost) return false; if (q.off > 0) { q.off--; return false; } if (!dry && Math.random() > .3) return false; q.off = 1; H.wick.give(1); H.save(); return true; }
   const HI = ['Got it! Your candle.', 'I caught the little fire!', 'Oh no. Oh dear. Look what fell into my paw.'], DRY = ['Your LAST one. I have it.', 'The last little fire. In here. Careful.'],
     SAY = [d => `It is on your ${d}.`, d => `On your ${d}. I would pick that one.`, d => `On your ${d}. It tickles.`, d => `Take the one on your ${d}. It is warm.`],
     SWEET = [' Cross my heart.', ' Honest, sweetheart.', ' Would I lie to you, dear?'], WIN = ['Hey! You looked at my FACE.', 'Fine. Take it. It was hot anyway.', 'How do you DO that?', 'Ow. Yes. That one.'], LOSE = ['Pfff. Gone. It lights itself again. It always does.', 'Wrong paw. Poof.', 'Other one! So close. Poof.'];
@@ -39,5 +41,5 @@ window.makePaw = (G, H) => {
     else { talk(got === '-' ? 'Mine? Really? ...No. Nobody gives me things. Poof.' : any(LOSE)); await wait(.9); f.classList.remove('on'); f.classList.add('puff'); Sound.noise(0, .3, .16, 900, 200); face('laugh'); await wait(1.3); }
     e.classList.remove('on'); fox.duck = 0; Sound.quiet?.(1, .8); const k = e; e = null; await wait(.35); k.remove(); cur = ''; return right;
   }
-  return { due, warm, play, log, get on() { return !!e; }, pick: v => { got ||= v === 'right' ? truth : v === 'wrong' ? truth === 'L' ? 'R' : 'L' : v; }, get asking() { return !!e?.classList.contains('ask'); } };
+  return { due, plain, warm, play, log, get on() { return !!e; }, pick: v => { got ||= v === 'right' ? truth : v === 'wrong' ? truth === 'L' ? 'R' : 'L' : v; }, get asking() { return !!e?.classList.contains('ask'); } };
 };
