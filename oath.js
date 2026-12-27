@@ -29,7 +29,7 @@ window.makeOath = (G, H) => {
   const ELSE = ['Oh. That one first, then. No, no. It is lovely.', 'I saw. It is all right. I am still next? I am still next.', 'It looks good from here. I had time to look.', 'Somebody was faster. It happens. I will hold my place.'];
 
   const total = () => H.kin.total(), guest = () => H.post.guest || H.dare.guest, light = () => Math.floor(S().light + (S().due || 0)), plot = id => H.B.spots().find(o => o.p.id === id), cur = () => S()?.oa, key = o => o.k + ':' + (o.k === 'f' ? o.id : o.b);
-  const name = o => o.k === 'f' ? `${H.kin.short(o.id)}'s floor` : `the ${H.B.KIND[o.b].name}`, cap = t => t[0].toUpperCase() + t.slice(1), price = o => o.k === 'f' ? H.tall.price(o.id) : H.B.COST[o.s - 1];
+  const name = o => o.k === 'f' ? `${H.kin.short(o.id)}'s floor` : H.sign.the(o.b), cap = t => t[0].toUpperCase() + t.slice(1), price = o => o.k === 'f' ? H.tall.price(o.id) : H.B.COST[o.s - 1];
   // kto všetko niečo chce: stavby, ktoré môžu povyrásť, a susedia, ktorí ešte nemajú poschodie; kto už čakal dlhšie, je v ponuke skôr
   function list() {
     const s = S(), q = s.oq || {}, by = (a, b) => (q[key(b)] || 0) - (q[key(a)] || 0);
@@ -54,7 +54,7 @@ window.makeOath = (G, H) => {
   // hlavný krok: sľúbené sa dá postaviť, alebo si treba vybrať, kto je ďalší
   function step() {
     const s = S(); if (guest() || !s.lv || s.part?.tall) return; check(); const o = cur(), n = total();
-    if (o) { if (s.light < price(o)) return; if (o.k === 'f') return s.skip?.tall === n ? undefined : { ...H.tall.step(o.id), title: `${H.kin.short(o.id)}'s floor`, word: 1 }; const p = plot(o.id), K = H.B.KIND[o.b], who = o.w === 'fibs' ? 'Fibs' : H.lane.who(o.w).name.replace('Captain ', ''); return { kind: 'build', grow: 1, word: 1, id: o.id, p: p.p, face: o.w, item: `bt_${o.b}${o.s}`, title: `${K.name} can grow`, why: o.q ? `${who} asked. You have the light.` : `You promised ${who}. You have the light.`, get: [K.fx[o.s - 1]], cta: 'Grow it', cost: price(o) }; }
+    if (o) { if (s.light < price(o)) return; if (o.k === 'f') return s.skip?.tall === n ? undefined : { ...H.tall.step(o.id), title: `${H.kin.short(o.id)}'s floor`, word: 1 }; const p = plot(o.id), K = H.B.KIND[o.b], who = o.w === 'fibs' ? 'Fibs' : H.lane.who(o.w).name.replace('Captain ', ''); return { kind: 'build', grow: 1, word: 1, id: o.id, p: p.p, face: o.w, item: `bt_${o.b}${o.s}`, title: `${H.sign.title(o.b)} can grow`, why: o.q ? `${who} asked. You have the light.` : `You promised ${who}. You have the light.`, get: [K.fx[o.s - 1]], cta: 'Grow it', cost: price(o) }; }
   }
   const ask = () => { const s = S(); return !guest() && s.lv && !cur() && !s.part?.tall && list().length > 1 && total() >= (s.ox?.[0] ?? -99) + rest() && total() >= (s.oz ? s.oz[0] + (s.oz[1] === 'f' ? 3 : 2) : -99); }; // po dostavanej veci chvíľa pokoja, aby sa mesto dalo aj pozerať
   function pick() { const l = list(); return { kind: 'oath', id: 'oa' + (S().on_ || 0), oath: 1, face: l[0].w, u: .5, at: null, title: 'Who is next?', why: 'Everybody is hoping. You can promise one.', get: ['A goal of your own', 'Somebody who counts on it'], cta: 'Choose' }; }
@@ -62,7 +62,7 @@ window.makeOath = (G, H) => {
   function open() {
     const { h, btn, img, panel, close, lt } = ui(), s = S(), l = list(); if (l.length < 2) return; let sel = 0, done = 0; const have = light(), q = s.oq || {}, info = h('div', 'askd oath');
     const pic = o => { if (o.k === 'g') return img(`bt_${o.b}${o.s}`); const c = document.createElement('canvas'); c.width = 840; c.height = 456; H.tall.flat(o.id).then(f => c.getContext('2d').drawImage(f, 0, 0)).catch(() => {}); return c; };
-    const cards = l.map((o, i) => btn('bc', () => { sel = i; snd.tick(0); show(); }, h('i', 'by', img('face_' + o.w)), pic(o), h('b', '', o.k === 'f' ? cap(name(o)) : `Bigger ${H.B.KIND[o.b].name}`)));
+    const cards = l.map((o, i) => btn('bc', () => { sel = i; snd.tick(0); show(); }, h('i', 'by', img('face_' + o.w)), pic(o), h('b', '', o.k === 'f' ? cap(name(o)) : H.sign.of(o.b) || `Bigger ${H.B.KIND[o.b].name}`)));
     const show = () => { const o = l[sel], n = price(o), w = q[key(o)], K = o.k === 'g' && H.B.KIND[o.b], t = w ? any(VOICE[o.w][1]) : K ? K.by[o.s - 2] : H.tall.WHO[o.id].w, bar = h('div', 'pb', h('i', '')); bar.firstChild.style.width = clamp(have / n) * 100 + '%'; cards.forEach((c, i) => c.classList.toggle('cur', i === sel)); info.replaceChildren(h('div', 'who', img('face_' + o.w), h('div', '', h('span', 'vow', h('q', '', t)), h('small', '', K ? K.fx[o.s - 1] : `Floor ${H.tall.list.length + 1} of the Tall House`))), h('p', 'fx', have >= n ? 'You have enough light already.' : `${have} of ${n} light. Every win helps.`), bar, have >= n ? btn('cta', () => { done = 1; close(); now(o, l); }, 'Build it', lt(n)) : btn('cta', () => { done = 1; close(); give(o, l); }, 'I promise')); };
     show(); const c = h('div', 'cards', ...cards); if (l.length < 3) c.style.gridTemplateColumns = 'repeat(2,1fr)'; panel('Who is next?', l.length > 2 ? 'Pick one. The others will wait.' : 'Pick one. The other one will wait.', c, info);
     H.B.onClose = () => { if (done) return; s.ox = [total(), (s.ox?.[1] || 0) + 1]; H.save(); };
@@ -80,7 +80,7 @@ window.makeOath = (G, H) => {
   return {
     robbed, get who() { const o = on() && cur(); return o && !o.q ? o.k === 'f' ? H.kin.short(o.id) : o.w === 'fibs' ? 'Fibs' : H.lane.who(o.w).name.replace('Captain ', '') : ''; },
     on, step, ask, pick, open, check, thanks, spent, voice, list, VOICE, get cur() { return cur(); }, floor: () => cur()?.k === 'f' ? cur().id : undefined,
-    aim() { const o = on() && cur(); if (!o) return null; const n = price(o), have = light(); return { t: o.k === 'f' ? name(o) : `a bigger ${H.B.KIND[o.b].name}`, n, have, ok: have >= n, face: o.w }; },
+    aim() { const o = on() && cur(); if (!o) return null; const n = price(o), have = light(); return { t: o.k === 'f' ? name(o) : H.sign.of(o.b) || `a bigger ${H.B.KIND[o.b].name}`, n, have, ok: have >= n, face: o.w }; },
     get goal() { const o = on() && cur(), n = o ? price(o) : 0; return n > S().light ? n : 0; }, get text() { const o = on() && cur(), a = !o && !guest() && H.B.aim(); return o ? `Light for ${name(o)}` : a && !a.ok ? `Light for ${a.t}` : 'Light to build with'; }
   };
 };
