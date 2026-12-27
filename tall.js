@@ -34,7 +34,7 @@ window.makeTall = (G, H) => {
   const D = () => (S().tall ||= { l: [] }), list = () => S()?.tall?.l || [], has = i => list().some(o => o.i === i), guest = () => H.post.guest || H.dare.guest;
   const queue = () => !H.pace.ok('tall') ? [] : H.kin.list.filter(o => o.ok && !has(o.i)).map(o => o.i), wins = () => H.kin.total(), part = () => S().part?.tall, next = () => { const q = queue(), p = part(); return p && q.includes(p.i) ? p.i : q[0]; };
   // poschodie stojí svetlo, každé o kúsok viac: svetlo z výhier tak stále stavia mesto; rozostavané a už zaplatené sa neplatí znova
-  const price = i => { const p = part(); return p && p.i === i || S().tall?.pd === i ? 0 : 60 + 20 * list().length; }, can = (i = next()) => i !== undefined && S().light >= price(i);
+  const price = i => { const p = part(); return p && p.i === i || S().tall?.pd === i ? 0 : 120 + 40 * list().length; }, can = (i = next()) => i !== undefined && S().light >= price(i);
   const due = () => { const i = next(); return i === undefined || !can(i) || S().skip?.tall === wins() || wins() < (S().tall?.w ?? -9) + 4 ? undefined : i; }; // ako hlavný krok najviac po každej štvrtej výhre
   const nm = i => H.kin.WHO[i].n, floorName = n => `Floor ${n + 1}`;
   function step(i) {
