@@ -111,7 +111,7 @@ window.makeDig = G => {
     }
     function tell(k) { if (!f()[k]) { S.no(); return; } S.tick(1); open([IT[k].by, f()[k] > 1 ? IT[k].again : IT[k].say]); document.getElementById('sheet').querySelectorAll('.lf button')[KS.indexOf(k)].classList.add('pop'); }
     // čo sa vykopalo, vráti sa samo: každý to dostane späť, dvaja sa ozvú v meste
-    function back() { const l = due(); for (const k of l) { back_()[k] = 1; H.F.trust(IT[k].by, .3); } if (!l.length) return 0; for (const k of l.slice(-2)) H.F.echo(IT[k].by, IT[k].say); s().due = (s().due || 0) + 4 * l.length; if (KS.every(q => back_()[q]) && !s().rtA) { s().rtA = 1; s().due += 60; H.F.echo('fibs', 'Everything went home. Except one suitcase. It can wait.'); } H.save(); return l.length; }
+    function back() { const l = due(); for (const k of l) { back_()[k] = 1; H.F.trust(IT[k].by, .3); } if (!l.length) return 0; for (const k of l.slice(-2)) H.F.echo(IT[k].by, IT[k].say, 1); s().due = (s().due || 0) + 4 * l.length; if (KS.every(q => back_()[q]) && !s().rtA) { s().rtA = 1; s().due += 60; H.F.echo('fibs', 'Everything went home. Except one suitcase. It can wait.'); } H.save(); return l.length; }
     const row = () => { const l = lvl.dig?.l.filter(o => o.got) || []; return l.length ? h('div', 'lfrow', ...l.map(o => h('span', f()[o.k] < 2 || IT[o.k].log ? 'new' : '', pic(o.k)))) : null; };
     return { open: () => open(), back, due, found, row, pic, strip: () => found().length ? btn('lfb', () => open(), h('span', '', pic(found().at(-1))), h('b', '', 'Lost and found'), h('small', '', `${found().length} of ${KS.length}`)) : null };
   }
