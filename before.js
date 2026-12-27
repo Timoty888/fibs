@@ -15,7 +15,7 @@ window.makeBefore = (G, H) => {
   const off = () => { hint_ = 0; $('ui').classList.remove('mbl'); if (sc.twin) sc.twin.show = 0; };
   function press(x, y) { if (!o && at(x, y)) wait = { t: 0 }; }
   function begin() {
-    wait = null; off(); const t = sc.twin, i0 = SPOTS.find(q => q === sc.home) || SPOTS[7]; [...SPOTS].map(q => [q, Math.hypot(q.u - i0.u, (q.v - i0.v) * .5)]).sort((a, b) => a[1] - b[1]).forEach(([q], i, l) => { q.ord = i / l.length * .55; });
+    H.ruin.load(); wait = null; off(); const t = sc.twin, i0 = SPOTS.find(q => q === sc.home) || SPOTS[7]; [...SPOTS].map(q => [q, Math.hypot(q.u - i0.u, (q.v - i0.v) * .5)]).sort((a, b) => a[1] - b[1]).forEach(([q], i, l) => { q.ord = i / l.length * .55; });
     o = { on: 1, t: 0, q: t.q, dead: t.dead, dim: sc.dim, full: 0 }; beat = 0; t.show = 0; H.m.drag = null; H.m.v = 0; document.querySelectorAll('.mini').forEach(e => e.remove()); $('say').classList.remove('on'); $('ui').classList.add('film', 'past'); sc.al = 0; Sound.quiet(.12, 1.2); Sound.whisper(0); Feel.buzz(14); pose('l_r', 60);
   }
   function release() { wait = null; if (!o || !o.on) return; o.on = 0; o.t = 0; step = 0; sc.al = null; line(); Sound.quiet(1, 2.5); Sound.heart(1); fox.hv -= 200; shock(sc.twin.x, sc.twin.y - G.L.lift * sc.card, 14, 900); pose('wow', 3.4); }
@@ -34,7 +34,7 @@ window.makeBefore = (G, H) => {
     return true;
   }
   function end() {
-    town.past = 0; sc.dim = o.dim; sc.eyes = 0; o = null; H.twin(); Sound.star(0); shock(0, G.L.wy - 160, 18, 1000); const s = S(), b = s.bf ||= [0, 0, 0], n = b[0]++; H.save(); line(sum());
+    town.past = 0; if (H.ruin.done()) H.ruin.free(); sc.dim = o.dim; sc.eyes = 0; o = null; H.twin(); Sound.star(0); shock(0, G.L.wy - 160, 18, 1000); const s = S(), b = s.bf ||= [0, 0, 0], n = b[0]++; H.save(); line(sum());
     G.wait(3.6).then(() => { line(); $('ui').classList.remove('film', 'past'); if (!H.m.on || H.m.sheet) return; H.nx.pins(); if (n < 1 || Math.random() < .5) { pose('kind', 3.4); say(n < SAY.length ? SAY[n] : any(SAY.slice(1)), 4.2); } });
   }
   // Fibs na to upozorní najviac dva razy, v tichej chvíli a nie hneď v ten večer, keď hráč guľku dostal

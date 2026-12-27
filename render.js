@@ -67,7 +67,7 @@ void main(){ vec2 p=vq*1.12; float r=length(p); float a=1.-smoothstep(.985,1.0,r
  if(vp.y>0.){ float g=dot(c,vec3(.35,.45,.20)); c=mix(c,vec3(g)*vec3(.40,.44,.62)+vec3(.012,.014,.03),vp.y); }
  if(vp.z>0.){ vec2 q=p-vec2(.03*sin(time*1.3),.16+.03*sin(time*1.9)); float d=dot(q,q),fl=.82+.18*sin(time*5.)*sin(time*3.1); c+=(vec3(2.3,.95,.22)*exp(-d*60.)+vec3(1.25,.34,.06)*exp(-d*11.)+vec3(.50,.10,.03)*exp(-d*3.))*fl*vp.z; }
  c+=vp.x; a*=vc.a; o=vec4(c*a,a); }`;
-const FS_BG = HEAD + NOISE + `in vec2 uv; uniform vec2 V; uniform float time,wy,win,al,full,wheel,clock,dim,dawn,snow,kal; uniform vec4 R; uniform vec3 GP; uniform sampler2D B,LA,LB,MK; uniform vec4 BD,WH,CK; uniform vec2 MO;
+const FS_BG = HEAD + NOISE + `in vec2 uv; uniform vec2 V; uniform float time,wy,win,al,full,wheel,clock,dim,dawn,snow,kal; uniform vec4 R; uniform vec3 GP; uniform sampler2D B,LA,LB,MK; uniform vec4 BD,WH,CK; uniform vec2 MO; uniform sampler2D RU,RM; uniform float ru,pu;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 sky(vec2 w){ float y=clamp(w.y/(wy*.92),0.,1.); vec3 c=mix(vec3(.014,.010,.070),vec3(.052,.030,.215),smoothstep(0.,.42,y)); c=mix(c,vec3(.235,.080,.360),smoothstep(.30,.72,y)); c=mix(c,vec3(.86,.30,.30),smoothstep(.62,1.02,y)*.85);
  vec2 sp=w/9.; vec2 id=floor(sp); float s=h1(id); if(s>.984){ vec2 f=fract(sp)-.5-(vec2(h1(id+3.),h1(id+7.))-.5)*.6; float tw=.55+.45*sin(time*(1.5+3.*h1(id+1.))+s*600.); c+=vec3(.9,.92,1.)*smoothstep(.17,.0,length(f))*tw*(1.-smoothstep(.25,.8,y))*(.5+1.6*h1(id+5.)); }
@@ -83,17 +83,19 @@ vec3 sky(vec2 w){ float y=clamp(w.y/(wy*.92),0.,1.); vec3 c=mix(vec3(.014,.010,.
 // v širokom zobrazení sa mesto uprostred roztvorí, aby veža aj koleso neostali za doskou
 float tx(float x){ float q=x-R.x; return GP.z+(q<-GP.x?q+GP.x:q>GP.y?q-GP.y:0.)/R.z; }
 vec3 p22(vec3 c){ return pow(c,vec3(2.2)); }
-vec4 town(vec2 w,out vec3 lit){ vec2 t=vec2(tx(w.x),(w.y-R.y)/R.w); lit=vec3(0.); if(t.y<0.004||t.y>1.) return vec4(0.); vec4 b=texture(B,t); vec3 c=b.a>.003?p22(min(b.rgb/b.a,vec3(1.))):vec3(0.);
+// schátrané mesto (ruin.js): RM.r = koľko je na tomto mieste opravené, RM.g = kde sa práve pracuje, pu = pohľad na prvú noc
+vec4 house(vec2 t){ vec4 b=texture(B,t); if(ru>.5) b=mix(texture(RU,t),b,texture(RM,t).r*(1.-pu)); return b; }
+vec4 town(vec2 w,out vec3 lit){ vec2 t=vec2(tx(w.x),(w.y-R.y)/R.w); lit=vec3(0.); if(t.y<0.004||t.y>1.) return vec4(0.); vec4 b=texture(B,t); float rr=1.,he=0.,gap=1.; if(ru>.5){ vec2 q=texture(RM,t).rg; vec4 b0=texture(RU,t); rr=q.r*(1.-pu); he=q.g*(1.-pu); vec3 c0=b0.a>.003?p22(min(b0.rgb/b0.a,vec3(1.))):vec3(0.); gap=mix((1.-smoothstep(.006,.040,dot(c0,vec3(.3,.5,.2))))*1.1+.10,1.,rr); b=mix(b0,b,rr); } vec3 c=b.a>.003?p22(min(b.rgb/b.a,vec3(1.))):vec3(0.);
  vec3 wall=c/(max(c.r,max(c.g,c.b))+.015); c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.5,.2))),c,1.36))*mix(vec3(.74,.78,1.12),vec3(1.20,1.0,1.02),al);
  vec3 a=p22(texture(LA,t).rgb), m=max(texture(MK,t).rgb*2.,vec3(full)); vec3 tint=mix(vec3(1.),wall*1.35,.42*smoothstep(1.,.25,max(a.r,a.g)));
  float tw=.72+.56*sin(time*2.6+h1(floor(t*vec2(210.,88.)))*6.283);
- lit=(a.r*m.r*vec3(1.95,1.02,.34)+a.g*m.g*vec3(1.5,.98,.50))*tint+a.b*m.b*mix(vec3(.45,1.15,.40),vec3(1.5,1.35,.62),smoothstep(.25,.7,a.b))*mix(1.,tw,smoothstep(.25,.7,a.b));
+ lit=(a.r*m.r*gap*vec3(1.95,1.02,.34)+a.g*m.g*rr*vec3(1.5,.98,.50))*tint+a.b*m.b*rr*mix(vec3(.45,1.15,.40),vec3(1.5,1.35,.62),smoothstep(.25,.7,a.b))*mix(1.,tw,smoothstep(.25,.7,a.b));
  vec3 lb=p22(texture(LB,t).rgb); vec2 wq=(t-WH.xy)/WH.zw; float wr=length(wq); float iw=1.-smoothstep(1.13,1.24,wr); vec2 cq=(t-CK.xy)/CK.zw; float ck=1.-smoothstep(1.,1.5,length(cq)); float an=atan(wq.y,wq.x); float ch=.55+1.15*pow(.5+.5*sin(an*4.-time*2.4+wr*3.),3.);
- lit+=lb*1.35*(iw*wheel*ch+ck*clock*.66+(1.-iw)*(1.-ck)*m.g*mix(tw,1.,(1.-smoothstep(.040,.050,abs(t.x-CK.x)))*step(CK.y,t.y)));
+ lit+=vec3(2.2,1.3,.5)*he*b.a+lb*1.35*rr*(iw*wheel*ch+ck*clock*.66+(1.-iw)*(1.-ck)*m.g*mix(tw,1.,(1.-smoothstep(.040,.050,abs(t.x-CK.x)))*step(CK.y,t.y)));
  if(dawn>.001){ c=mix(c,c*vec3(2.35,1.80,1.45)+vec3(.060,.030,.034),dawn); lit*=1.-.72*dawn; }
  if(kal>.001) lit=mix(lit,dot(lit,vec3(.42))*(.5+.5*cos(6.283*(vec3(0.,.33,.67)+t.x*3.1+t.y*1.7-time*.22)))*2.7,kal);
- if(snow>.001){ float k=0.; for(int i=1;i<5;i++) k+=(1.-texture(B,t-vec2(0.,.0065*float(i))).a)*.25; k=pow(k,1.6)*b.a*.62*(.7+.3*h1(floor(w/4.)));
-  float l0=dot(b.rgb,vec3(.35,.5,.15)), l1=dot(texture(B,t-vec2(0.,.0045)).rgb,vec3(.35,.5,.15)), l2=dot(texture(B,t-vec2(0.,.011)).rgb,vec3(.35,.5,.15)); k=max(k,.85*b.a*smoothstep(.05,.22,max(l0-l1,l0-l2))); c=mix(c,vec3(.66,.70,.98),k*snow); }
+ if(snow>.001){ float k=0.; for(int i=1;i<5;i++) k+=(1.-house(t-vec2(0.,.0065*float(i))).a)*.25; k=pow(k,1.6)*b.a*.62*(.7+.3*h1(floor(w/4.)));
+  float l0=dot(b.rgb,vec3(.35,.5,.15)), l1=dot(house(t-vec2(0.,.0045)).rgb,vec3(.35,.5,.15)), l2=dot(house(t-vec2(0.,.011)).rgb,vec3(.35,.5,.15)); k=max(k,.85*b.a*smoothstep(.05,.22,max(l0-l1,l0-l2))); c=mix(c,vec3(.66,.70,.98),k*snow); }
  return vec4(c*.92*b.a,b.a); }
 float flake(vec2 w,float s,float v){ vec2 p=w/s; p.y-=time*v; p.x+=sin(time*.5+p.y*.8)*.4; vec2 i=floor(p),f=fract(p)-.5-(vec2(h1(i),h1(i+9.))-.5)*.7; return smoothstep(.11,.03,length(f))*step(.42,h1(i+3.)); }
 vec3 scene(vec2 w){ vec3 l; vec4 t=town(w,l); vec3 c=t.a<.996?sky(w):vec3(0.); return c*(1.-t.a)+t.rgb+l*(1.12+.30*win); }
@@ -213,8 +215,8 @@ class Renderer {
   tx(unit, t, loc) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); if (loc) gl.uniform1i(loc, unit); }
   begin(W, H) { this.W = W; this.H = H; this.bind(0); this.cur = null; this.tex = null; this.n = 0; this.oy = 0; const gl = this.gl; gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
   background(u) {
-    const gl = this.gl, U = this.use('bg'); gl.disable(gl.BLEND); gl.bindVertexArray(this.vaoF); gl.uniform2f(U.V, this.W, this.H); for (const k of ['time', 'wy', 'win', 'al', 'full', 'wheel', 'clock', 'dim', 'dawn', 'snow', 'kal']) gl.uniform1f(U[k], u[k] || 0); for (const k of ['R', 'BD', 'WH', 'CK']) gl.uniform4fv(U[k], u[k]); gl.uniform3fv(U.GP, u.GP); gl.uniform2fv(U.MO, u.MO);
-    this.tx(0, u.base, U.B); this.tx(1, u.la, U.LA); this.tx(2, u.lb, U.LB); this.tx(3, u.mask, U.MK); this.tx(7, this.noise, U.N); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const gl = this.gl, U = this.use('bg'); gl.disable(gl.BLEND); gl.bindVertexArray(this.vaoF); gl.uniform2f(U.V, this.W, this.H); for (const k of ['time', 'wy', 'win', 'al', 'full', 'wheel', 'clock', 'dim', 'dawn', 'snow', 'kal', 'ru', 'pu']) gl.uniform1f(U[k], u[k] || 0); for (const k of ['R', 'BD', 'WH', 'CK']) gl.uniform4fv(U[k], u[k]); gl.uniform3fv(U.GP, u.GP); gl.uniform2fv(U.MO, u.MO);
+    this.tx(0, u.base, U.B); this.tx(1, u.la, U.LA); this.tx(2, u.lb, U.LB); this.tx(3, u.mask, U.MK); this.tx(4, u.ruin || u.base, U.RU); this.tx(5, u.fixm || u.mask, U.RM); this.tx(7, this.noise, U.N); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   mode(name, tex, set) { if (this.cur !== name || this.tex !== tex || set) { this.flush(); this.cur = name; this.tex = tex; this.set = set; } }
   // x,y,polovičné rozmery,rotácia, uv, farba, parametre
