@@ -49,6 +49,6 @@ window.makeShape = G => {
   }
   let pre; /* výplň príde na scénu už s doskou, nie až keď sa začne level */
   const early = d => { pre = d && (d.shape || ''); if (d) lvl.ang = 0; };
-  function draw() { const k = pre ?? lvl.def?.shape; if (!k || G.st.tut) return; G.R.mode('sprite', plate(k)); const a = lvl.ang || 0; G.R.quad(0, L.by, H, H, a, 0, 0, 1, 1, 1, 1, 1, 1); }
+  function draw() { const k = pre ?? lvl.def?.shape; if (!k || G.st.tut) return; G.R.mode('sprite', plate(k)); const a = lvl.ang || 0; const w = G.world?.desk?.worn() || 0; /* výplň je z toho istého starého mosadzu ako rám */ G.R.quad(0, L.by, H, H, a, 0, 0, 1, 1, 1 - .62 * w, 1 - .62 * w, 1 - .52 * w, 1); }
   return { K, SH, on, wall, rows, floor, draw, plate, early };
 };
