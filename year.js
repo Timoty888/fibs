@@ -74,7 +74,7 @@ window.makeYear = (G, H) => {
   function tick(dt) {
     if (here()) boat.a = Math.min(1, boat.a + dt * 1.5);
     if (!busy) town.hold = phase() === 'new' && clockOk() && sc.map > .3 ? 719 + Math.max(0, Math.sin(G.time * 5.2)) ** 12 * .35 : undefined; // ručička sa trhá, ale nesmie ďalej
-    if (busy || !H.m.on || H.m.sheet || sc.map < .95 || sc.lane > .05 || H.post.guest || H.dare.guest || !ready()) return; const m = midnight(); if (m < 600000 && m > 30000 && !told10) { told10 = 1; pose('advise', 4); say(`${Math.max(1, Math.round(m / 60000))} minutes to midnight. Do not go anywhere. I mean it. That is rare.`, 5); } if (m < 10400 && m > 1500 && H.F && me().ny !== now().getFullYear() + 1) return void show(1);
+    if (busy || !H.m.on || H.m.sheet || sc.map < .95 || sc.lane > .05 || H.post.guest || H.dare.guest || !ready()) return; const m = midnight(); if (m < 600000 && m > 30000 && !told10) { told10 = 1; pose('advise', 4); say(`${(n => n > 1 ? n + ' minutes' : 'One minute')(Math.round(m / 60000))} to midnight. Do not go anywhere. I mean it. That is rare.`, 5); } if (m < 10400 && m > 1500 && H.F && me().ny !== now().getFullYear() + 1) return void show(1);
     if (winter() && me().sn !== season() && !$('say').classList.contains('on') && !document.querySelector('.mini.f') && (tick.t = (tick.t || 0) + dt) > 6) { me().sn = season(); H.save(); pose('l_ul', 4); say('It never snows here. ...Do not look at me. I did not do this.', 4.8); }
   }
   return { snow, phase, open: () => phase() === 'old' ? openOld() : phase() === 'new' ? show() : phase() === 'ask' ? openAsk() : 0, show, promise, draw, tick, tap, at, cap, amt, set, now, winter, get busy() { return busy; } };

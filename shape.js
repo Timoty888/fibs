@@ -47,6 +47,8 @@ window.makeShape = G => {
     const seen = new Set(); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (s.m[r][c] !== '1' || seen.has(r * N + c)) continue; const part = [], todo = [[r, c]]; seen.add(r * N + c); while (todo.length) { const [a, b] = todo.pop(); part.push([a, b]); for (const [i, j] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (s.m[a + i]?.[b + j] === '1' && !seen.has((a + i) * N + b + j)) { seen.add((a + i) * N + b + j); todo.push([a + i, b + j]); } } const n = part.length, y = part.reduce((q, p) => q + p[0], 0) / n + .5, x = part.reduce((q, p) => q + p[1], 0) / n + .5, z = part.map(p => [p, Math.hypot(p[0] + .5 - y, p[1] + .5 - x)]).sort((a, b) => a[1] - b[1])[0][0], big = n > 2; icon(g, s.i, H + ((big ? (x + z[1] + .5) / 2 : x) - N / 2) * C, H + ((big ? (y + z[0] + .5) / 2 : y) - N / 2) * C, n === 1 ? 34 : 42); }
     return tex[k] = G.R.texture(cv, { mip: true });
   }
-  function draw() { const k = lvl.def?.shape; if (!k || G.st.tut) return; G.R.mode('sprite', plate(k)); const a = lvl.ang || 0; G.R.quad(0, L.by, H, H, a, 0, 0, 1, 1, 1, 1, 1, 1); }
-  return { K, SH, on, wall, rows, floor, draw, plate };
+  let pre; /* výplň príde na scénu už s doskou, nie až keď sa začne level */
+  const early = d => { pre = d && (d.shape || ''); if (d) lvl.ang = 0; };
+  function draw() { const k = pre ?? lvl.def?.shape; if (!k || G.st.tut) return; G.R.mode('sprite', plate(k)); const a = lvl.ang || 0; G.R.quad(0, L.by, H, H, a, 0, 0, 1, 1, 1, 1, 1, 1); }
+  return { K, SH, on, wall, rows, floor, draw, plate, early };
 };
