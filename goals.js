@@ -37,7 +37,7 @@ window.makeGoals = G => {
   function check() { if (st.tut || !lvl.def) return; list.forEach((g, i) => { const t = T[g.k]; if (st.stars[i + 1] || t.keep || t.end) return; if (val(g) >= g.n) won(i); }); }
   function won(i) { G.star(i + 1); if (st.over) return; toast(i); if (!G.world_.told('stars')) G.wait(1.2).then(() => { if (st.over) return; G.pose('happy', 3); G.soon('A star for showing off! Every level wants something else.', 5); }); }
   // rows: hotové, drží (ešte sa dá stratiť), stratené, podiel
-  const rows = () => [{ t: lvl.def.goalLong || lvl.def.goal, on: st.stars[0], f: 0 }, ...list.map((g, i) => { const t = T[g.k], on = st.stars[i + 1], no = !on && !!t.keep && lost(g), v = Math.min(g.n, val(g)); return { t: text(g), on, no, held: !on && !!t.keep && !no, f: on ? 1 : t.keep || t.end ? 0 : v / g.n, v: !t.keep && !t.end && g.n > 1 ? `${v}/${g.n}` : '' }; })];
+  const rows = () => [{ t: lvl.def.goalLong || lvl.def.goal, on: st.stars[0], f: 0 }, ...list.map((g, i) => { const t = T[g.k], on = st.stars[i + 1], no = !on && !!t.keep && lost(g), v = Math.min(g.n, val(g)); return { t: text(g), on, no, held: !on && !!t.keep && !no, f: on ? 1 : t.keep || t.end || v * 2 < g.n ? 0 : v / g.n /* menej ako polovica by bol len žltý črep, čo vyzerá ako chyba */, v: !t.keep && !t.end && g.n > 1 ? `${v}/${g.n}` : '' }; })];
   const row = r => { const e = document.createElement('div'), s = document.createElement('i'), t = document.createElement('span'); e.className = 'sgr' + (r.on ? ' y' : r.no ? ' n' : r.held ? ' h' : ''); s.style.setProperty('--f', Math.round((r.f || 0) * 100) + '%'); t.textContent = r.t; e.append(s, t); if (r.v && !r.on) { const v = document.createElement('em'); v.textContent = r.v; e.append(v); } return e; };
 
   function dom() {
@@ -67,7 +67,7 @@ window.makeGoals = G => {
     if (!st.over) list.forEach((g, i) => { if (!T[g.k].keep || !held[i] || st.stars[i + 1]) return; if (lost(g) && !lvl.done()) { held[i] = 0; if (st.played > 0) { Sound.clink(.5, .3); toast(i); } } });
     const k = rows().map(r => [+!!r.on, +!!r.no, +!!r.held, r.v]).join('|'); if (k !== key) { key = k; if (mode === 'all') box.replaceChildren(...rows().map(row)); } if (mode && hideT < G.time) hide();
   }
-  // HUD: stav troch hviezd (pozlátená, plní sa odspodku, drží, stratená)
+  // HUD: stav troch hviezd (pozlátená, od polovice sa plní zľava, drží, stratená)
   const hud = () => rows(), hudKey = () => st.tut || !lvl.def ? st.stars.join() : !list.length ? 'x' + (lvl.have > (G.world_?.dare?.riv?.c ?? 1e9)) + G.world_?.dare?.riv?.c : rows().map(r => r.on ? 1 : r.no ? 'n' : r.held ? 'h' : Math.round(r.f * 20)).join();
   // uložené: ktoré z troch hviezd už má (S.sg), staré uloženia poznajú len počet
   const mask = id => { const S = G.world_.S; return S.sg?.[id] ?? (1 << (S.done?.[id] || 0)) - 1; }, bits = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1);

@@ -18,7 +18,7 @@ window.makeLast = G => {
   function tick(d) {
     shut = Math.max(0, shut - d); dark += ((on && !air ? 1 : 0) - dark) * (1 - Math.exp(-d * (on && !air ? 2.2 : 7))); if (!on) return; if (st.moves > 0 || st.free > 0) used = thrown = 0; if (!used || st.over || st.tut) return off(); const o = G.roll;
     if (o?.on && !air) { air = thrown = 1; grey(0); Sound.quiet(.6, .15); sc.guide = null; } if (air) return; t += d; beat -= d; if (!o && !sc.guide && t > 9 && t - d <= 9) sc.guide = { roll: G.bestRoll(), t: 0 }; /* kto dlho váha, tomu ruka ukáže, čo s guľou */ const q = o ? 1 : clamp(1 - (t - 9) / 8, .4, 1);
-    for (const m of G.marbles) if (m.coldTo === 0 && !m.dead && !o) m.glowTo = good(m) ? .22 + .30 * Math.exp(-(1 - beat) * 3.2) : 0;
+    if (!o) { const l = G.marbles.filter(m => !m.dead), n = l.filter(good).length, k = clamp(1.3 - n / (l.length || 1), .2, 1); /* keď záleží skoro na všetkých, žiara by celú dosku len vybielila */ for (const m of l) if (m.coldTo === 0) m.glowTo = good(m) ? (.22 + .30 * Math.exp(-(1 - beat) * 3.2)) * k : 0; }
     if (beat <= 0) { beat = o ? .58 : clamp(1.05 - t * .02, .82, 1.05); Sound.heart(.62 * q); if (t < 12) window.Feel?.buzz(8, 25); const l = L(); st.slosh = 1; light(l.ox, l.oy, 420, [1.5, .8, .3], .5); P('ring', l.ox, l.oy, 0, 0, .7, l.or * 1.1, [1.8, 1.1, .4], { grow: 1.5 }); if (!G.calm) G.cam.zv += .012; }
   }
   // prst na doske: guľky už nejdú, len guľa
