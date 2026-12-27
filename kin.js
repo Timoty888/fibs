@@ -61,8 +61,8 @@ window.makeKin = (G, H) => {
     R.mode('sprite', T.kin); const c = i % 8, r = i >> 3, u0 = (c + .004) / 8, u1 = (c + .996) / 8, cy = y - hh * (1 + br) + hh * .066 - w * 7 - j; R.quad(x, cy, hw * (1 - br), hh * (1 + br), (walk ? Math.sin(time * 8 + i) * .045 : 0), d > 0 ? u0 : u1, r / 2 + .002, d > 0 ? u1 : u0, (r + 1) / 2 - .002, .97, .93, 1.03, a, 0, .3, 0, 0); R.mode('sprite', T.fx);
   }
   function draw(top) { // top = oslava stojí pred fontánou, kreslí sa až po stavbách
-    if (sc.map < .3 || guest() || !top !== !front) return; const w = waiting(), l = list(); if (w === undefined && !l.length) return; if (!G.T.kin || !G.T.kcase) { G.loadT('kin', 'kin.webp'); G.loadT('kcase', 'kcase.webp'); return; } const al = clamp(sc.map * 2 - 1);
-    for (const o of [...l].sort((a, b) => live(a).row - live(b).row)) { const q = live(o); one(o.i, spotX(q), ground(q), al * q.a * (q.fa ?? 1), 1, { d: q.d, walk: q.go, hop: q.h0, bag: q.bag }); }
+    if (sc.map < .3 || guest() || !top !== !front) return; const w = waiting(), l = list(); if (w === undefined && !l.length) return; if (!G.T.kin || !G.T.kcase) { G.loadT('kin', 'kin.webp'); G.loadT('kcase', 'kcase.webp'); return; } const al = clamp(sc.map * 2 - 1), pv = G.town.past > 0 && H.before.veil;
+    for (const o of [...l].sort((a, b) => live(a).row - live(b).row)) { const q = live(o); if (pv) G.R.ga = pv(.7 + .3 * l.indexOf(o) / l.length); /* prvá noc: susedia sa vracajú v poradí, v akom prišli */ one(o.i, spotX(q), ground(q), al * q.a * (q.fa ?? 1), 1, { d: q.d, walk: q.go, hop: q.h0, bag: q.bag }); }
     if (w !== undefined) { const c = wv.in = Math.min(1, wv.in || 0), e = E.out(c); one(w, spotX({ u: WU }), ground({ row: 2 }) - (1 - e) * 26, al * c, 1, { hop: wv.h0, bag: ![0, 3, 8].includes(w), lit: 1 }); }
   }
   const wv = { in: 0, h0: -9, t: 3 }; let front = 0, acc = 0;

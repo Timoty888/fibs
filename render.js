@@ -219,7 +219,7 @@ class Renderer {
   mode(name, tex, set) { if (this.cur !== name || this.tex !== tex || set) { this.flush(); this.cur = name; this.tex = tex; this.set = set; } }
   // x,y,polovičné rozmery,rotácia, uv, farba, parametre
   quad(x, y, hw, hh, rot, u0, v0, u1, v1, r, g, b, a, p0 = 0, p1 = 0, p2 = 0, p3 = 0) {
-    if (this.n >= this.max) this.flush(true); const d = this.data; let i = this.n++ * 17; d[i++] = x; d[i++] = y + this.oy; d[i++] = hw; d[i++] = hh; d[i++] = rot; d[i++] = u0; d[i++] = v0; d[i++] = u1; d[i++] = v1; d[i++] = r; d[i++] = g; d[i++] = b; d[i++] = a; d[i++] = p0; d[i++] = p1; d[i++] = p2; d[i] = p3;
+    if (this.ga !== undefined) a *= this.ga; /* celá vrstva slabšia: pohľad na prvú noc (before.js) */ if (this.n >= this.max) this.flush(true); const d = this.data; let i = this.n++ * 17; d[i++] = x; d[i++] = y + this.oy; d[i++] = hw; d[i++] = hh; d[i++] = rot; d[i++] = u0; d[i++] = v0; d[i++] = u1; d[i++] = v1; d[i++] = r; d[i++] = g; d[i++] = b; d[i++] = a; d[i++] = p0; d[i++] = p1; d[i++] = p2; d[i] = p3;
   }
   flush() {
     if (!this.n) return; const gl = this.gl, U = this.use(this.cur); gl.uniform2f(U.V, this.W, this.H);
