@@ -37,7 +37,7 @@ window.makeGuest5 = (G, U) => {
   const cards = {
     start(d) { G.loadT('maybe', 'maybe.webp'); G.loadT('mcard', 'mcard.webp'); Object.assign(d, { fl: [], up: [], p: 3, got: 0, kn: 0, pose: 0, pt: 0, hop: 0, mark: null, beam: null, n: 0 }); },
     async open(d) { // pred prvým ťahom: pozri sa a zapamätaj si
-      const n = lvl.def.cards || 7; st.busy = true; await wait(.5); if (lvl.gs !== d) return; const l = pick(n, m => m.r < N - 1 && (m.r > 0 || !G.WIDE)); act(d, 3, 1.6); G.word_('REMEMBER!', G.WIDE ? G.L.by + 3 * C : G.shelfY() - 150, 1.25, 3, { free: 1 }); await lay(d, l, lvl.def.look || 1.9); if (lvl.gs !== d) return; st.busy = false; G.rest(); if (!told('mg0')) G.say('They are still there. Under the cards. Match them from memory and they count twice!', 5.4); d.ready = 1;
+      const n = lvl.def.cards || 7; st.busy = true; await wait(.5); if (lvl.gs !== d) return; const l = pick(n, m => m.r < N - 1 && (m.r > 0 || !G.WIDE)); act(d, 3, 1.6); G.word_('REMEMBER!', G.WIDE ? G.L.by + 3 * C : G.shelfY() - 150, 1.25, 3, { free: 1 }); await lay(d, l, lvl.def.look || 1.9); if (lvl.gs !== d) return; st.busy = false; G.rest(); if (!told('mg0')) G.say('Your marbles are still under the cards. Match them from memory and they count twice!', 5.4); d.ready = 1;
     },
     knew(d, gs) { for (const g of gs) for (const m of g.set) if (m.card) m.kn = 1; },
     tap(d, m) { if (!m.card || st.over) return false; if (m.pk > 0) return true; if (!d.p) { m.svx = 0; m.ovx += 260; S.no(); if (!d.no) { d.no = 1; talk('No more peeking. Maybe tomorrow.'); } return true; } d.p--; m.pk = 1.7; m.sv += 3; S.tone?.(420, 0, .16, .06, { type: 'triangle', to: 760 }); S.bell([2, 4, 5, 7, 9][m.k], .12, .08); if (!d.p) act(d, 2, 1); return true; },
