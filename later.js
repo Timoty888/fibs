@@ -83,6 +83,7 @@ window.makeLater = (G, H) => {
       ['You built them a middle', 'We are past the weather now. We are on to the neighbours.'],
       ['You built a bridge for a cat', 'It sleeps at both houses. It has told neither of us.']]
   };
+  for (const j in SINCE) SINCE[j].push(...window.NIGHTS2[j].map(a => [a[6], a[7]])); // druhé diely
   // po výhre v obyčajnej nočnej zmene: zapamätať si, komu to bolo
   function did(job, i, kept) { if (!SINCE[job]?.[i]) return; const s = S(), l = (s.wm ||= []); l.push([job, i, s.night, kept ? 1 : 0]); if (l.length > 14) l.splice(0, l.length - 14); }
   // ozve sa ten, na koho už hráč skoro zabudol: aspoň štyri noci potom, a najviac jeden za dve výhry
