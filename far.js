@@ -38,7 +38,7 @@ window.makeFar = (G, H) => {
   function pick(k) { const l = POOL[k].filter(t => t !== v.last), t = any(l); return v.last = t; }
   function voice(t) { if (cast && v.gone && !own) return ''; if (!cast || own || SAID.has(t) || TIP.test(t)) return t; if (fox.until > G.gt && (fox.cur === 'happy' || fox.cur === 'wow')) return pick('good'); if (Math.random() < .5) return ''; return pick(fox.cur === 'tense' ? 'bad' : 'mid'); }
   const speak = (t, d) => { own = 1; say(nm(t), d); own = 0; }, tapped = () => speak(pick('tap'), 3);
-  const me_ = async (t, d = 3.4, p = 'idle') => { document.querySelectorAll('.mini.f').forEach(e => e.remove()); /* bublina od dverí sa už dala prečítať, nech neleží na jej reči */ pose(p, d + 1); speak(t, d + .6); await H.beat(d); }, foxy = async (t, d = 3.4, p = 'tense') => { document.querySelectorAll('.mini.f').forEach(e => e.remove()); pose(p, d + 1); say(nm(t), d + .6); await H.beat(d); }, chat = l => L().chat(l), ctl = on => $('lane').classList.toggle('on', !!on);
+  const own_ = (id, t, d, p, f) => { const g = x => { document.querySelectorAll('.mini.f').forEach(e => e.remove()); /* bublina od dverí sa už dala prečítať, nech neleží na jej reči */ pose(p, x + 1); f(x + .6); }, q = H.brief.line(id, nm(t), () => g(30), 1); if (q !== 1) g(q ? Math.max(4, G.readFor(t)) : d); return q ? 0 : H.beat(d); }, me_ = async (t, d = 3.4, p = 'idle') => own_('truly', t, d, p, x => speak(t, x)), foxy = async (t, d = 3.4, p = 'tense') => own_('fibs', t, d, p, x => say(nm(t), x)), chat = l => L().chat(l), ctl = on => $('lane').classList.toggle('on', !!on);
 
   // ---------- v meste: Fibs to blikanie pozná a nechce ísť ----------
   async function depart() {
@@ -78,13 +78,13 @@ window.makeFar = (G, H) => {
     await me_(b ? 'No. She would not.' : 'She does. She used to come anyway. Every Friday. For a bun.', 3.2, b ? 'tense' : 'kind'); await me_('Is she well? You do not have to say. ...Say it anyway, some time.', 4.2, 'l_r'); H.F.echo('mabel', 'Six people have lived over my shop since that night. "Just until the ferry," they said. I never asked for rent.'); H.save(); ctl(1);
   }
   async function beats(n) {
-    const q = me(), echo = (id, t) => H.F.echo(id, t); if (!q.met) await arrive();
+    const q = me(), echo = (id, t) => H.F.echo(id, t); if (!q.met) await H.brief.whole(arrive);
     if (n >= 1 && !q.k1) { q.k1 = 1; await me_('One window. I can turn mine down a little.', 3.2, 'kind'); await me_('There is a table by the water. Seven of us, eight seats. We were always bad at counting.', 5, 'l_ul'); echo('mabel', 'The girl in the yellow coat walked into the sea this morning. On planks. She waved the whole way.'); echo('juno', 'I have to deliver ACROSS now? By FOOT? YES!'); H.save(); }
     if (n >= 2 && q.c === undefined) await edgar();
     if (n >= 3 && !q.k3) { q.k3 = 1; H.save(); await me_('It is not the same cake.', 2.6, 'tense'); await chat([['nana', 'TRULY.']]); await me_('She ate the first one in March. There is a third one in her bag.', 3.8, 'l_r'); await chat([['nana', 'Four years over a bakery. What was I supposed to do. Look at it?']]); await me_('I am told I could keep some true things to myself. I am trying. It itches.', 4.4, 'kind'); echo('mabel', 'She left her recipe on my counter. No note. I read it twice. It is better than mine.'); H.save(); }
     if (n >= 4 && q.g === undefined) await chapter4();
     if (n >= 5 && !q.s) await signal();
-    if (n >= 6 && !q.e) await grand(); // zatvorená hra uprostred stola: dohrá sa nabudúce
+    if (n >= 6 && !q.e) await H.brief.whole(grand); // zatvorená hra uprostred stola: dohrá sa nabudúce
   }
   // pravda pred dverami, alebo za nimi: obe sú pravda, ale nie sú rovnaké
   async function edgar() {
@@ -106,7 +106,7 @@ window.makeFar = (G, H) => {
   }
   // ---------- stretli sa v strede. Šesť vecí na stole, osem tanierov a deviata stolička ----------
   async function grand() {
-    const q = me(), T = s => (TWO.name = 'Truly', s), F = s => (TWO.name = 'Fibs', s), say_ = async (k, t, more = .1) => { const o = spotAt(k); document.querySelectorAll('.mini.f').forEach(e => e.remove()); await H.beat(H.F.bubble(W[k][1], nm(t), o[0], o[1] - (k > 5 ? 176 : 88) * o[2].k) + more); }, stage = () => { $('lnext').classList.add('off'); ctl(0); };
+    const q = me(), T = s => (TWO.name = 'Truly', s), F = s => (TWO.name = 'Fibs', s), say_ = async (k, t, more = .1) => { const f = () => { const o = spotAt(k); document.querySelectorAll('.mini.f').forEach(e => e.remove()); return H.F.bubble(W[k][1], nm(t), o[0], o[1] - (k > 5 ? 176 : 88) * o[2].k); }; if (!H.brief.line(W[k][1], nm(t), f)) await H.beat(f() + more); }, stage = () => { $('lnext').classList.add('off'); ctl(0); };
     load(); v.gone = 1; H.to('fox', 0, .25, E.in); v.quay = 1; v.sit.fill(0); stage(); await Promise.all([G.loadT('fartb', 'ln_far_table.webp'), G.loadT('fartf', 'ln_far_tabf.webp'), G.loadT('walk', 'walk.webp')]); Sound.quiet(.3, 1); await L().glide(.93, 1.2); await wait(.6);
     await L().scene(TWO, 0, 'sad', async tell => {
       await tell('sad', T('You are late.'), 2.4); await tell('sad', F('You said: at the quay.'), 2.6); await tell('sad', T('I was at the quay. Till sunrise. With two buns.'), 3.2); await tell('sad', F('So was I. With two tickets.'), 3); await tell('hope', T('...Which quay?'), 2.4); await tell('hope', F('...You never said which.'), 3);
