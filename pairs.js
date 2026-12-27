@@ -1,0 +1,54 @@
+'use strict';
+// Priateľstvá: keď je v meste viac susedov, jeden sa príde spýtať, s kým by mohol robiť svoju vec (púšťať šarkana, piť čaj o piatej, niesť rebrík).
+// Hráč vyberie jedného z troch. Tí dvaja potom chodia po nábreží spolu, po pár výhrach povedia, ako im to klape, a svietia o kúsok viac.
+// Zlá odpoveď nie je: každá dvojica je iná, preto má každé mesto iné priateľstvá. Zo šestnástich ľudí je osem dvojíc.
+window.makePairs = (G, H) => {
+  const { any, clamp, lerp, sc, say, pose, wait, tween, P, rnd, E, spotX, COL, hot } = G, S = () => H.S, K = () => H.kin;
+  // poradie ako WHO v kin.js: q = otázka, yes = čo povie, keď ho niekto pozve, now = čo povie o tom druhom po pár dňoch, keď sa pýtal on, and = keď bol pozvaný. # = meno toho druhého
+  const T = [
+    { q: 'I have a second kite. It needs somebody to hold it. Who?', yes: 'Me? Can I bring the kite? The kite says yes.', now: '# let go of the string! We ran after it to the bridge. Best day EVER.', and: '# and me have a secret whistle. It sounds like a kettle.' },
+    { q: 'I always lay two cups. It is time somebody sat down at the second one.', yes: 'How kind. I shall be ready at five. I am ready now.', now: '# came at five. Not at four minutes past. I did not know where to look.', and: '# takes four sugars. I say nothing. I say it quite loudly.' },
+    { q: 'Harold would like to meet more people. Somebody gentle. Who?', yes: 'Harold and I talked it over. We would love to.', now: 'Harold swims to the side of the bowl for #. He does not do that. Not for me.', and: '# says hello to both of us. Most people only say hello to me. Or only to Harold.' },
+    { q: 'I would like to tell somebody my real name. One person. Who would keep it?', yes: 'With me? People do not usually pick me. ...Yes. Please.', now: '# knows it now. Said it once, quietly, and put it away. That is how you keep things.', and: '# never asks. So I tell. It feels like opening a window.' },
+    { q: 'I need somebody to talk to about grown-up things. Taxes. Who?', yes: 'YES! Ahem. I would be pleased. All of me.', now: '# and I talked about taxes. Then we jumped in puddles. For the taxes.', and: '# knows there are two of us. And only smiled. And brought two spoons.' },
+    { q: 'I do the lamps alone. Somebody could hold the ladder. Who?', yes: 'With me? I work very late. ...You know that. And you still want to.', now: '# holds the ladder now. I forgot to be scared at the dark end. Twice.', and: '# waited up for me. With a blanket. At four in the morning.' },
+    { q: 'I need a taster! Somebody brave! With a tongue of iron! Who?', yes: 'Me? HA! Of course me! I will bring a cake! Two cakes!', now: '# ate the whole black loaf. And asked for MORE. I had to sit down.', and: '# told me it needs salt. NOBODY tells me that. ...It needed salt.' },
+    { q: 'Bear wants a friend. I have lots. It is for Bear. Who is not too loud?', yes: 'Bear says yes. I say yes, too. But Bear said it first.', now: 'Bear sat next to # the whole evening. He never sits next to anybody.', and: '# asked Bear first, and then me. That is the right way round.' },
+    { q: 'I want somebody who hands me the screws. And tells me when to stop. Who?', yes: 'Is something broken? No? ...You just want to? Oh.', now: '# said "stop" today. And I stopped! I did not know I could do that.', and: '# has a chair that wobbles. I could fix it in a minute. I go and sit on it instead.' },
+    { q: 'I walk around the post box every evening. I could walk with somebody. Who?', yes: 'I am not very good company. ...You do not mind? All right, then.', now: '# and I walked right past the post box today. We did not even notice.', and: 'I told # about my brother. No advice came. Just another cup of tea.' },
+    { q: 'I can spin alone. I cannot be caught alone. Who would catch me?', yes: 'Do you dance? No? Perfect. Nobody does, until they do.', now: '# caught me! At the fourth try. The other three were lovely, too.', and: '# counts out loud when we dance. Wrongly. I love it.' },
+    { q: 'My book needs a first reader. An honest one. Who is honest?', yes: 'Me? As what? The friend? I have never written one of those.', now: '# read nine chapters and laughed at the sad part. It is a funny part now.', and: 'I gave # a part in the book. A small one. It keeps getting bigger.' },
+    { q: 'I require company for standing about. In a dignified way. Who stands well?', yes: 'I accept. I was not told there would be friends. I am told nothing.', now: '# and I stood about for two hours. I have not had such a talk in years.', and: 'People take # for a waiter now, too. We share the tips.' },
+    { q: 'My flower gets lonely when I sleep. It needs a second voice. Whose?', yes: 'The flower turned to you before I did. So, yes.', now: 'It leans towards # now. I am not jealous. It is only a flower. It is only MY flower.', and: '# talks to the flower when I am late. I stand at the door and listen.' },
+    { q: 'I want to learn a handshake. A soft one. Who would lend me a hand?', yes: 'Me? I will be careful! I will be SO careful! Sorry about the door.', now: 'We shook hands! # only said "ow" once. ONCE!', and: '# gave me a cup. A thin one. To KEEP. It is still in one piece.' },
+    { q: 'Forty thousand friends, and they all talk at once. Who would listen?', yes: 'We took a vote. Forty thousand for. One is still thinking.', now: '# sat with us all evening. Not one sting. They voted.', and: '# knows eleven of them by name. ELEVEN. That took me a year.' }
+  ];
+  const FIBS = ['I would have picked somebody else. I would have been wrong. Do not write that down.', 'Look at them. Two people. One walk. I taught them that. I did not.', 'They already have a joke. I do not get it. I laughed anyway.', 'Now they wave at the same time. It is unbearable. Do another one.'], ALL8 = 'Nobody walks alone on that quay now. I counted. Then I counted myself.';
+  const PAY = 2, guest = () => H.post.guest || H.dare.guest, list = () => S()?.kin?.p || [], find = i => list().find(p => p.a === i || p.b === i), of = i => { const p = find(i); return p && (p.a === i ? p.b : p.a); }, free = () => K().list.filter(o => o.ok && !o.bad && !find(o.i)), man = i => K().list.find(o => o.i === i);
+  // kto sa pýta: najdlhšie doma, komu už hráč pomohol; aspoň dvaja, z ktorých sa dá vybrať (na konci stačí posledný)
+  const asker = () => { if (guest() || !H.pace.ok('pair')) return; const l = free(), done = K().list.length >= T.length && K().list.every(o => o.ok); if (l.length < (done ? 2 : 3)) return; if (list().length && K().total() - list().at(-1).at < 6) return; return (l.find(o => o.n) || l[0]).i; };
+  const picks = i => { const l = free().map(o => o.i).filter(j => j !== i), near = K().near(i); return [...l.filter(j => near.includes(j)), ...l.filter(j => !near.includes(j))].slice(0, 3); };
+  let busy = 0;
+  function open() {
+    const i = asker(); if (i === undefined || busy) return; const { h, btn, img, panel } = H.B.ui, W = K().WHO, p = W[i];
+    panel(`${K().short(i)} has a question`, p.was || p.sub, h('div', 'ks', K().pic(i), h('div', 'lfsay on', h('q', '', T[i].q))), h('h4', 'rf', 'Who should it be?'), h('ul', 'saw ppl kb', ...picks(i).map(j => h('li', '', btn('', () => join(i, j), img('face_k' + j), h('div', '', h('b', '', W[j].n), h('small', '', W[j].was || W[j].sub)))))), h('p', 'fx lnd0', `They will be friends. ${PAY} more light for every win.`)); Sound.tick(1);
+  }
+  const hearts = (x, y, n = 18) => { for (let k = 0; k < n; k++) P(k % 3 ? 'dot' : 'flare', x + rnd(-30, 30), y, rnd(-170, 170), rnd(-380, -110), rnd(.7, 1.3), rnd(9, 20), hot(COL[k % 2 ? 0 : 1], 1.3, .3), { g: 380, tw: 1 }); };
+  async function join(a, b) { // tí dvaja k sebe prídu a od tej chvíle chodia spolu
+    if (busy) return; busy = 1; const s = S(); (s.kin.p ||= []).push({ a, b, at: K().total() }); H.save(); const p = K().live(man(a)), q = K().live(man(b)), m = G.L.b.m; H.B.ui.close(); H.m.on && H.nx.sync(); Sound.star(1);
+    const gap = GAP(), u = clamp(p.in ? K().bed(man(a)) : p.u, .06, .94), side = u > .5 ? -1 : 1, fa = p.in ? 0 : 1; Object.assign(p, { film: 1, in: 0, go: 0, u, d: side, row: 2 }); Object.assign(q, { film: 1, in: 0, go: 1, back: 0, u: u + side * .11, d: -side, a: 0, row: 2 }); const el = G.$('map'), on = H.m.on; if (on) { H.m.on = 0; el.classList.add('fest'); document.querySelectorAll('.mini').forEach(e => e.remove()); } if (on) H.to('cu', clamp(u + side * .02, .5 - m, .5 + m), .8, E.io);
+    await tween(1.7, k => { p.a = Math.max(fa, Math.min(1, k * 4)); q.a = Math.min(1, k * 4); q.u = lerp(u + side * .11, u + side * gap, k); }, E.out); q.go = 0; q.off = side * gap; p.h0 = G.time; q.h0 = G.time + .12; Sound.heart(.6); Sound.star(2); const [x, y] = K().at(man(a)), mx = x + side * gap * G.L.R[2] / 2; hearts(mx, y + 60, 26); G.word_(list().length > 7 ? 'EVERYBODY HAS SOMEBODY!' : 'FRIENDS!', G.WIDE ? 230 : G.H * .17, 1.2, 6, { free: 1, max: G.WIDE ? 1700 : 1040 }); pose('happy', 3);
+    if (on) H.F.bubble('k' + b, T[b].yes, K().at(man(b))[0], y - 15); for (let k = 0; k < 3; k++) { await wait(.7); p.h0 = G.time; q.h0 = G.time + .1; } await wait(1.6); if (on) { H.m.on = 1; el.classList.remove('fest'); H.nx.pins(); } p.film = q.film = 0; p.t = 1; p.to = p.u; busy = 0; const n = list().length; if (H.m.on && !H.m.sheet) say(n > 7 ? ALL8 : FIBS[(n - 1) % FIBS.length], 5);
+  }
+  const GAP = () => 104 / G.L.R[2]; // ako ďaleko od seba kráčajú
+  // druhý z dvojice drží krok s prvým: rovnaký rad, rovnaký dom, vždy o kúsok za ním
+  function follow(o, q, dt) {
+    const p = list().find(p => p.b === o.i), l = p && man(p.a); if (!l) return false; const e = K().live(l); if (e.film) return true; q.off ??= -e.d * GAP(); /* idú vedľa seba, strany si nemenia, aby cez seba neprechádzali */ const u = e.u + q.off; Object.assign(q, { row: e.row, in: e.in, a: e.a, go: e.go, d: e.go ? e.d : -Math.sign(q.off), u }); if (!e.go) e.d = -q.d; return true;
+  }
+  // po pár výhrach povedia, ako im to klape; ozve sa ten, kto sa pýtal
+  function news() {
+    if (guest() || busy) return false; const p = list().find(p => !p.t && K().total() - p.at >= 3); if (!p) return false; const a = man(p.a), q = a && K().live(a); if (!q || q.film) return false; if (q.in || Math.abs(spotX(q)) > G.W * .34) Object.assign(q, { u: clamp(sc.cu + .02, .05, .95), in: 0, a: 0, go: 0, row: 2 }); q.t = 7; q.go = 0; p.t = 1; H.save(); wait(.5).then(() => { if (!H.m.on || H.m.sheet) return; const [x, y] = K().at(a), t = fill(T[p.a].now, p.b); q.h0 = G.time; Sound.heart(.4); hearts(x, y + 60, 8); H.F.bubble('k' + p.a, t, x, y - 15); }); return true;
+  }
+  const fill = (t, j) => t.replace('#', K().short(j)), lines = i => { const p = find(i); return !p || !p.t ? [] : [fill(p.a === i ? T[i].now : T[i].and, of(i))]; };
+  return { T, open, join, asker, picks, of, follow, news, lines, fill, light: () => list().length * PAY, PAY, get list() { return list(); }, get busy() { return busy; } };
+};
