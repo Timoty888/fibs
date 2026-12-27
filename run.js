@@ -27,7 +27,7 @@ window.makeRun = (G, H) => {
     G.beam.back(o.bm); G.ship.back(o.sp); G.bridge.back(o.bk); G.guest.back(o.gk); lvl.shown = lvl.have; G.hud();
   }
   const HI = ['You left. I sat on the board. It is still warm.', 'There you are! I touched nothing. Count them.', 'Where were we? Oh. You were winning. Or I was.', 'I kept your place. And one marble. No, I put it back.'];
-  function hello() { from = null; G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); if (st.moves > 0 || st.free > 0) G.say(any(HI), 6); else G.wait(1.5).then(() => { if (!st.over && !st.busy) G.last.begin(); }); }
+  function hello() { const long = from && Date.now() - from.t > 9e5, tip = lvl.def.tip; from = null; if (long && tip && st.moves > 0) G.wait(5.5).then(() => { if (!st.over && lvl.def.tip === tip) G.soon(tip, 6); }); /* po dlhšej prestávke pripomenie, čo sa tu robí */ G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); if (st.moves > 0 || st.free > 0) G.say(any(HI), 6); else G.wait(1.5).then(() => { if (!st.over && !st.busy) G.last.begin(); }); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && !st.busy) save(); }); addEventListener('pagehide', () => { if (!st.busy) save(); });
   return { save, take, clear, resume, before, put, hello, data };
 };
