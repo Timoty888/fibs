@@ -19,7 +19,7 @@
     try {
       const s = localStorage.getItem('fp_save2'); if (!s) { packed = ''; if (/fpk=/.test(document.cookie)) wipe(); return; } if (s === packed || typeof CompressionStream !== 'function') return; packed = s;
       const text = async l => { const o = {}; for (const k of l) { const v = localStorage.getItem(k); if (v) o[k] = v; } const u = await pipe(new TextEncoder().encode(JSON.stringify(o)), CompressionStream); let t = ''; for (const x of u) t += String.fromCharCode(x); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-      let t = await text(KEEP); if (t.length > PART * 3) t = await text(['fp_save2']); wipe(); if (t.length > PART * 4) return;
+      let t = await text(KEEP); if (t.length > PART * 2) t = await text(['fp_save2']); wipe(); if (t.length > PART * 2) return; /* cookies idú s každou požiadavkou a servery odmietajú hlavičku nad 8 kB: radšej postup neprenesie, než by sa hra neotvorila */
       const n = Math.ceil(t.length / PART); for (let i = 0; i < n; i++) cook(CK + i, t.slice(i * PART, i * PART + PART)); cook(CK, n + '.' + t.length);
     } catch (e) {}
   }

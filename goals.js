@@ -1,14 +1,14 @@
 // hviezdy: prvá je za prácu, druhá a tretia za spôsob, akým level zahráš. V každom leveli iné dve, aby sa oplatilo hrať inak a vrátiť sa.
 window.makeGoals = G => {
   const { st, lvl, sc } = G, $ = id => document.getElementById(id), COLS = ['hearts', 'stars', 'clovers', 'drops', 'moons'];
-  // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier)
+  // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier); premerané znova vo Version 125: testy/starstat.js + starsum.py
   const OF = {
-    oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 16',
-    b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 2', b5: 'left 4,comet 3', b6: 'last,sun 2',
-    c1: 'left 4,step 4', c2: 'big 44,spark 4', c3: 'chain 4,step 5', c4: 'ball 20,cat 3', c5: 'last,comet 4', c6: 'chain 5,step 7',
-    h1: 'sun 1,step 2', h2: 'ball 21,step 2', h3: 'left 6,spark 4', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
-    p1: 'step 8,sun 2', p2: 'chain 5,step 25', p3: 'left 4,ball 20', p4: 'chain 5,step 16', p5: 'step 2,big 44', p6: 'comet 4,left 4',
-    f1: 'spark 2,left 4', f2: 'chain 5,comet 4', f3: 'sun 1,ball 20', f4: 'spark 2,chain 5', f5: 'left 3,big 28', f6: 'solo,last'
+    oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 28',
+    b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 3', b5: 'left 4,comet 2', b6: 'last,sun 3',
+    c1: 'left 4,chain 4', c2: 'big 44,spark 3', c3: 'chain 4,step 6', c4: 'ball 20,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 8',
+    h1: 'sun 1,step 2', h2: 'ball 21,step 2', h3: 'left 4,spark 3', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
+    p1: 'step 10,big 36', p2: 'chain 5,step 36', p3: 'left 4,ball 21', p4: 'step 20,chain 5', p5: 'step 2,big 60', p6: 'comet 3,left 3',
+    f1: 'spark 2,left 4', f2: 'chain 5,comet 4', f3: 'sun 1,ball 22', f4: 'comet 2,chain 5', f5: 'left 3,big 42', f6: 'solo,last'
   };
   const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], num = n => NUM[n] || n;
   const STEP = { loaf: n => `Bake ${num(n)} loaves in one move`, letter: n => `Post ${num(n)} letters in one move`, song: n => `Sing ${num(n)} notes in one move`, hour: n => `Wind ${n} hours in one move`, fog: n => `Clear ${n} fog in one move`, ship: n => `Bring in ${num(n)} boats in one move`, dig: n => `Find ${num(n)} things in one move`, cabin: n => `Land ${num(n)} cabins in one move`, beam: n => `Pop ${n} in the light in one move`, lamp: n => `Flash the lamp ${n < 3 ? 'twice' : num(n) + ' times'} in one move`, pick: (n, d) => `Pop ${n} ${COLS[d.col]} in one move`, bridge: n => `Walk ${num(n)} home in one move` };
@@ -19,14 +19,14 @@ window.makeGoals = G => {
   const parse = s => s.split(',').map(q => { const [a, n] = q.split(' '), k = a.replace(/\d$/, ''); return { k, c: +a.slice(k.length), n: +n || 1 }; });
   // dvojice úloh na noci: na rade je vždy to, čo tu nebolo najdlhšie, a nič z posledných dvoch nocí
   function plan(n) {
-    const e = ['chain 4', 'spark 1', 'pop 26', 'sun 1', 'step', 'last', 'comet 2', 'ball 18', 'left 3', 'solo'], f = ['big 40', 'comet 4', 'left 5', 'chain 5', 'pop 42', 'spark 3', 'ball 22', 'sun 2'], kind = q => q.split(' ')[0], END = ['left', 'solo', 'last']; let was = [], a, b;
+    const e = ['chain 4', 'spark 1', 'pop 20', 'sun 1', 'step', 'last', 'comet 2', 'ball 18', 'left 3', 'solo'], f = ['big 35', 'comet 3', 'left 5', 'chain 5', 'pop 28', 'spark 2', 'ball 22', 'sun 2'], kind = q => q.split(' ')[0], END = ['left', 'solo', 'last']; let was = [], a, b;
     const take = (l, ok) => { const i = Math.max(0, l.findIndex(ok)), q = l.splice(i, 1)[0]; l.push(q); return q; };
     for (let k = 0; k <= n; k++) { a = take(e, q => !was.flat().includes(kind(q))); b = take(f, q => !was.flat().includes(kind(q)) && kind(q) !== kind(a) && !(END.includes(kind(q)) && END.includes(kind(a)))); was = [...was, [kind(a), kind(b)]].slice(-2); } return [a, b];
   }
   // nočné zmeny: každá noc iná dvojica, z toho, čo sa v tej práci naozaj dá
   function pick(d) {
-    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return []; /* tu sa meria číslo proti číslu, hviezdy by nič nedávali */ const n = G.world_?.S?.night || 0, [a, b] = plan(n), step = { loaf: 'step 2', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job];
-    return parse([d.cat && n % 4 < 2 ? 'cat 2' : a === 'step' ? step || `pop${n % 5} 26` : a.replace('pop', `pop${n % 5}`), b.replace('pop', `pop${(n * 2 + 1) % 5}`)].join());
+    if (OF[d.id]) return parse(OF[d.id]); if (d.id === 'dare' || d.id === 'table') return []; /* tu sa meria číslo proti číslu, hviezdy by nič nedávali */ const n = G.world_?.S?.night || 0, [a, b] = plan(n), step = { loaf: 'step 3', cabin: 'step 2', letter: 'step 2', song: 'step 4', beam: 'step 12', dig: 'step 2' }[d.job];
+    return parse([d.cat && n % 4 < 2 ? 'cat 2' : a === 'step' ? step || `pop${n % 5} 20` : a.replace('pop', `pop${n % 5}`), b.replace('pop', `pop${(n * 2 + 1) % 5}`)].join());
   }
 
   let list = [], M = {}, have0 = 0, pops = 0, rolled = 0, box, tapB, hideT = 0, mode = '', key = '';
