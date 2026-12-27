@@ -20,6 +20,6 @@ window.makeWeek = (G, H) => {
   // vlastná noc príde prvý raz až po obyčajnej zmene, aby bolo voči čomu ju porovnať; prehra nič nezoberie
   const ready = () => S().lv > 3 && S().night > 0 && wk().d !== day(), next = () => { const t = dow(day() + 1); return `Tomorrow: ${NIGHT[t].name}`; };
   function row(fresh = -1) { const g = wk().got, e = h('div', 'wkr', ...[1, 2, 3, 4, 5, 6, 0].map(i => h('span', (g.includes(i) || fresh === i ? 'y' : '') + (fresh === i ? ' in' : ''), DAYS[i][0]))); e.setAttribute('aria-label', `${count()} of 7 nights stamped`); return e; }
-  function won(i) { const k = wk(), had = k.got.includes(i); k.d = day(); if (!had) k.got.push(i); const e = row(i), n = k.got.length; let all = 0; if (n > 6) { all = 1; k.got = []; k.full = (k.full || 0) + 1; } return { row: all ? e : null, all, pay: PAY + (all ? FULL : 0), note: all ? `All seven odd nights! ${FULL} light for you.` : next() + '.' }; }
+  function won(i) { const k = wk(), had = k.got.includes(i); k.d = day(); if (!had) k.got.push(i); const e = row(i), n = k.got.length; let all = 0; if (n > 6) { all = 1; k.got = []; k.full = (k.full || 0) + 1; } return { row: all ? e : null, all, pay: PAY + (all ? FULL : 0), note: all ? `All seven odd nights! ${FULL} light ${H.oath.to}.` : next() + '.' }; }
   return { def, ready, won, row, count, get day() { return DAYS[dow(day())]; }, NIGHT };
 };
