@@ -20,7 +20,7 @@ window.makePanes = (G, H) => {
     { t: 'Rainmaker', k: 'rain', c: '#74a8c4', w: ['Rainy', 'Cloud'], up: 'Every fourth move a comet falls', dn: 'Two moves less', by: 'moss', q: 'Storm glass. It reads the rain. Sometimes it causes it.', f: { rain: 1, moves: -2 } }];
   const FIRST = [0, 1, 4, 9, 2], D = () => (S().pn ||= { own: [], on: [], w: -9, n: {}, h: {} }), has = () => !!S()?.pn?.own?.length, total = () => H.kin.total(), room = () => ROOM.filter(n => D().own.length >= n).length, left = () => D().own.length < AT.length ? Math.max(1, AT[D().own.length] - total(), rest() - (total() - D().w)) : 0;
   const rest = () => [2, 6, 12, 24][Math.min(3, S().pn?.no || 0)]; // odmietnuté sklíčko sa vracia čoraz neskôr
-  const due = () => { const s = S(); if (!s?.lv || !H.pace.ok('panes')) return false; const n = s.pn?.own.length || 0, w = total(); return n < AT.length && w >= AT[n] && w - (s.pn?.w ?? -9) >= rest(); };
+  const due = () => { const s = S(); const n = s?.pn?.own?.length || 0; if (!n || !s.lv || H.post.guest || H.dare.guest) return false; /* novým hráčom sa už neponúkajú: len menili pravidlá na doske a nič neznamenali; kto nejaké má, tomu ostali aj pribúdajú */ const w = total(); return n < AT.length && w >= AT[n] && w - (s.pn?.w ?? -9) >= rest(); };
   const pic = (i, cls = '') => { const e = h('i', 'gk ' + cls); if (i >= 0) e.style.backgroundPosition = `${i % 4 * 100 / 3}% ${(i / 4 | 0) * 50}%`; e.style.setProperty('--c', ALL[i]?.c || '#8a7ad0'); return e; };
   const name = () => { const l = D().on.map(i => ALL[i].w); return !l.length ? 'No glass, no light' : l.length < 2 ? `The ${l[0][1]} lamp` : 'The ' + [...l.slice(0, -1).map(w => w[0]), l.at(-1)[1]].join(' '); };
 
@@ -47,13 +47,11 @@ window.makePanes = (G, H) => {
   }
   const lines = o => [h('em', 'gup', o.up), h('em', 'gdn', o.dn)], quote = (id, q) => h('div', 'lfsay on', img('face_' + id), h('q', '', q));
   const sheet = (r, ...a) => { panel(...a); $('sheet').classList.add('gks'); H.B.onClose = () => { $('sheet').classList.remove('gks'); r?.(); }; };
-  const intro = () => new Promise(r => { // úplne prvýkrát: lampáš po poslednom strážcovi
-    const e = lamp([], 'big dark', () => h('b')); sheet(r, 'The Keeper\u2019s lamp', 'It hung here before the lights went out.', e, quote('barn', 'It belongs to whoever keeps the promises. That is you now. I dusted it. Twice.'), btn('cta', () => H.B.close(), 'Take the lamp')); Sound.lift(); wait(.5).then(() => Sound.bell(2, 0, .08)); });
   const choose = () => new Promise(r => {
     const l = offer(), s = D(); let pick = -1, done = 0; const say_ = h('div', 'lfsay gkq', h('span', '', 'Each glass gives you something and takes something.')), go = btn('cta', () => { if (pick < 0) return Sound.tick(0); done = 1; H.B.close(); }, 'Pick one'), list = h('div', 'gkc', ...l.map(i => { const o = ALL[i], b = btn('', () => { pick = i; Sound.bell(4 + l.indexOf(i) * 2, 0, .06); for (const z of list.children) z.className = z === b ? 'y' : 'n'; const [f, q] = quote(o.by, o.q).children; say_.className = 'lfsay on gkq'; say_.replaceChildren(f, q); go.classList.remove('off'); go.textContent = `Take ${o.t}`; }, pic(i), h('b', '', o.t), ...lines(o)); return b; })); go.classList.add('off');
     sheet(() => { s.no = done ? 0 : (s.no || 0) + 1; if (done) { s.own.push(pick); s.offer = null; if (s.on.length < room()) s.on.push(pick); } s.w = total(); H.save(); r(done ? pick : -1); }, s.own.length ? 'Glass at your door' : 'It needs glass', s.own.length ? 'Somebody left it. Pick one.' : 'Three pieces were wrapped in the paper. Pick one.', list, say_, go);
   });
-  async function reveal() { if (!due() || H.m.sheet) return false; if (!has()) { await intro(); await wait(.35); } const i = await choose(); if (i < 0) return true; await wait(.3); await open({ add: i }); for (const e of [$('next'), $('lnext')]) if (e?.children.length && e.dataset.lamp) { e.querySelector('.gkb')?.remove(); e.append(chip('tab')); } return true; }
+  async function reveal() { if (!due() || H.m.sheet) return false; const i = await choose(); if (i < 0) return true; await wait(.3); await open({ add: i }); for (const e of [$('next'), $('lnext')]) if (e?.children.length && e.dataset.lamp) { e.querySelector('.gkb')?.remove(); e.append(chip('tab')); } return true; }
 
   // ---------- lampáš zblízka: okienka hore, pod nimi všetko, čo máš ----------
   const open = (o = {}) => new Promise(r => {
