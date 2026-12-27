@@ -382,6 +382,7 @@ const world = e => { const b = R.cv.getBoundingClientRect(); return { x: (e.clie
 let box = null; const askBox = (t, y, n) => new Promise(r => { clearHint(); say(t, 1e6); $('yes').textContent = y; $('no').textContent = n; $('ask').hidden = false; $('say').classList.toggle('low', !WIDE); box = r; }), boxDone = v => { const b = box; if (!b) return; box = null; $('ask').hidden = true; $('say').classList.remove('on'); sayT = 0; b(v); };
 let aimC = null; // mierenie kométou alebo slnkom
 // dotyk, ktorý prišiel skôr, než sa doska upokojila: počká na ňu, namiesto toho, aby sa stratil
+const shoo = () => { for (const b of document.querySelectorAll('.mini.f')) if (!b.bye && performance.now() - (b.t0 || 0) > 1200) { b.bye = 1; b.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }); setTimeout(() => b.remove(), 190); } }; // kto siahne na guľku, tomu bublina suseda nezakrýva dosku
 const grab = e => { try { R.cv.setPointerCapture?.(e.pointerId); } catch (x) { /* prst je už preč */ } };
 let early = null; const evt = e => ({ clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType });
 function eager() {
@@ -398,7 +399,7 @@ function down(e) {
   if (m.cold > .5 && !m.ice && (st.only ? m === st.only.a || m === st.only.b : chosen)) { choose(m); return; } /* zhasnutá guľka sa ťahať nedá, ťuknutím sa však s ňou susedná vymení */
   if (m.cold > .5 || (st.only && m !== st.only.a && m !== st.only.b)) { m.ovx += rnd(-1, 1) * 260; m.tvx += rnd(-4, 4); Sound.clink(.35, m.x / 520); idle = 9; if (m.ice) say('Cold. Pop something beside it.', 2.6); return; }
   if (m.k === 10) { grab(e); return world_.vow.down(m); } if (m.k === 11) return cat.pet(m); if (m.k === ship.K) return ship.tap(m); if (m.k > 6 && m.k !== 9) { m.ovx += rnd(-1, 1) * 260; m.sv += 6; Sound.clink(.5, m.x / 520); return say(m.k === 7 ? 'Pop marbles beside it. It bakes.' : 'Bring it down to the bottom row.', 3); } 
-  grab(e); if (m.k > 4 && m.k < 7) { aimC = { m, a: null, k: null, t: 0 }; m.liftTo = 1; m.sv += 5; m.glowTo = .8; Sound.lift(); return; }
+  grab(e); shoo(); if (m.k > 4 && m.k < 7) { aimC = { m, a: null, k: null, t: 0 }; m.liftTo = 1; m.sv += 5; m.glowTo = .8; Sound.lift(); return; }
   drag = { m, x: p.x, y: p.y, n: null, t: 0, lx: p.x, ly: p.y }; m.liftTo = 1; m.sv += 5; m.glowTo = .55; Sound.lift(); light(m.x, m.y, 170, hot(COL[m.k], .9), .25);
 }
 function push(d, q, p) { // obyčajná guľka potiahnutá do kométy alebo slnka ju odpáli: kométu tým smerom, slnko svojou farbou
