@@ -38,7 +38,7 @@ window.makeTall = (G, H) => {
   const due = () => { const i = next(); return i === undefined || !can(i) || S().skip?.tall === wins() || wins() < (S().tall?.w ?? -9) + 4 ? undefined : i; }; // ako hlavný krok najviac po každej štvrtej výhre
   const nm = i => H.kin.WHO[i].n, floorName = n => `Floor ${n + 1}`;
   function step(i) {
-    const n = list().length, p = part(), first = !n && !p; return { kind: 'tall', id: i, tall: 1, face: 'k' + i, u: AT.u, at: () => [spotX(AT), spotY(AT) + 128], title: first ? 'A door on the hill' : `${nm(i)} wants a floor`, why: p ? `${12 - p.b} rows to go. The wall is where you left it.` : first ? `A door, a roof on a balloon, and no house in between. ${nm(i)} asks who lives there.` : WHO[i].w, get: [first ? `A home for ${nm(i)}` : `${floorName(n)} of the Tall House`, `${nm(i)} pays more light`], cta: p ? 'Keep building' : first ? 'Go up the hill' : 'Build it', cost: first && !S().tall?.see ? 0 : price(i) };
+    const n = list().length, p = part(), first = !n && !p; return { kind: 'tall', id: i, tall: 1, face: 'k' + i, u: AT.u, at: () => [spotX(AT), spotY(AT) + 128], title: first ? 'A door on the hill' : `${nm(i)} wants a floor`, why: p ? `${12 - p.b} rows to go. The wall is where you left it.` : first ? `A door, a roof on a balloon, and no house in between. ${nm(i)} asks who lives there.` : WHO[i].w, get: [first ? `A home for ${nm(i)}` : `${floorName(n)} of the Tall House`, 'More light per win'], cta: p ? 'Keep building' : first ? 'Go up the hill' : 'Build it', cost: first && !S().tall?.see ? 0 : price(i) };
   }
 
   // ---------- jedno poschodie poskladané do obrázka (840 x 456), svetlo v oknách podľa toho, či svieti ----------

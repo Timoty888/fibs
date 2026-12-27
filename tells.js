@@ -94,7 +94,10 @@ window.makeTells = G => {
   }
 
   // ---------- zápisky: len to, čo bolo vidieť; záver si musí spraviť hráč ----------
-  const notes = () => { const f = S().fib; return !f?.log.length ? null : { ok: f.ok, n: f.n, rows: f.log.slice().reverse().map(e => e.x ? { x: `She caught you watching ${HER[e.x]}. She stopped.` } : { lie: e.l, right: e.r, t: e.s.length ? e.s.map(k => SAW[k]).join(', ') : 'nothing moved' }) }; };
+  const notes = () => { // počíta sa od chvíle, keď naposledy zmenila zvyk: staršie pozorovania by už len mýlili
+    const f = S().fib, c = f ? f.log.map(e => !!e.x).lastIndexOf(true) : -1, l = f ? f.log.slice(c + 1) : []; if (!f?.log.length) return null; const sum = g => [1, 0].map(v => l.filter(e => +!!e.l === v && g(e)).length);
+    return { ok: f.ok, n: f.n, old: c < 0 ? '' : `She caught you watching ${HER[f.log[c].x]}. She stopped. Watch again.`, rows: [...SIG.map(k => [SAW[k], ...sum(e => e.s.includes(k))]), ['nothing moved', ...sum(e => !e.s.length)]] };
+  };
   const mark = (t, sig, lie, right) => { const f = mem(), saw = SIG.filter(k => sig[k]); f.n++; if (right) f.ok++; if (lie) S().lies = (S().lies || 0) + 1; f.log.push({ t, s: saw, l: +lie, r: +right }); if (lie && right) { fibs.caught++; G.count('catch'); if (saw.includes(f.k) && ++f.c > 2) { const late = f.old = f.k; f.k = any(SIG.filter(k => k !== late)); f.c = 0; f.log.push({ x: late }); } } if (f.log.length > 14) f.log.splice(0, f.log.length - 14); }; // zápis tvrdenia zo staveniska
   return { signs, mark, claim, ask, answer, vera, tap, leave, tick, under, draw, reset, ready, notes, mem, SIG, get lean() { return lean; }, get used() { return used; }, get items() { return items; } };
 };

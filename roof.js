@@ -106,7 +106,7 @@ window.makeRoof = (G, H) => {
   }
   // čo jej povedal, jej ostane: raz mu to pripomenie dole v meste
   // v knihe: pravdivé konce, ktoré hráč počul
-  const strip = () => { if (!n()) return []; const ok = KS.filter(k => rf().ok.includes(k)), m = KS.length - ok.length; return [h('p', 'q', 'Stories from the roof'), h('ul', 'saw notes', ...ok.map(k => h('li', 'tru', h('b', '', STORY[k].t), h('i', 'y', 'true end'), h('span', '', STORY[k].end))), m ? h('li', 'chg', h('span', '', ok.length ? `${m} more ends to hear. She tells them only to people who ring.` : 'Ten stories. She tells the true end only to people who ring.')) : null)]; };
+  const strip = () => { if (!n()) return []; const ok = KS.filter(k => rf().ok.includes(k)), m = KS.length - ok.length; return [H.B.ui.fold('Stories from the roof', `${ok.length} of ${KS.length}`, h('ul', 'saw notes', ...ok.map(k => h('li', 'tru', h('b', '', STORY[k].t), h('i', 'y', 'true end'), h('span', '', STORY[k].end))), m ? h('li', 'chg', h('span', '', ok.length ? `${m} more ends to hear. She tells them only to people who ring.` : 'Ten stories. She tells the true end only to people who ring.')) : null))]; };
   function recall(kind) { const c = S().rf?.cb; if (!c || (S().n || 0) < c.at || !['street', 'night', 'fibs'].includes(kind)) return ''; S().rf.cb = null; H.save(); return ASK[c.k][c.v ? 1 : 2]; }
 
   // ---------- v meste: sedí na červenej streche s lampášom ----------
