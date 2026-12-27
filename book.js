@@ -73,7 +73,7 @@ window.makeBook = (G, H) => {
   const open = (i = 0) => [promises, people, () => H.B.dark(tabs(2), letter()), fox][i]();
   function fox() { // zápisky o Fibs: čo robila a či klamala; z čoho sa prezradí, si musí všimnúť hráč
     const n = H.fibNotes(), dots = (k, c) => h('i', c, ...Array.from({ length: k }, () => h('u', ''))); if (!n) return open(0);
-    panel('Notes on Fibs', `You read her right ${n.ok} of ${n.n} times. One of her habits gives her away.`, tabs(3), n.old ? h('p', 'chg', n.old) : null, h('ul', 'tell', h('li', 'th', h('span', '', 'What you saw'), h('i', 'l', 'Lie'), h('i', 't', 'Truth')), ...n.rows.map(([t, l, k]) => h('li', l + k ? '' : 'no', h('span', '', t[0].toUpperCase() + t.slice(1)), dots(l, 'l'), dots(k, 't')))), h('div', 'tru', h('b', '', 'True things she told you'), ...H.truth.list().map(t => h('q', '', t)), h('small', '', H.truth.more())), ...H.rooms.strip(), ...H.hearth.strip(), ...H.roof.strip(), ...H.fair.strip());
+    panel('Notes on Fibs', `You read her right ${n.ok} of ${n.n} times. One of her habits gives her away.`, tabs(3), n.old ? h('p', 'chg', n.old) : null, h('ul', 'tell', h('li', 'th', h('span', '', 'What you saw'), h('i', 'l', 'Lie'), h('i', 't', 'Truth')), ...n.rows.map(([t, l, k]) => h('li', l + k ? '' : 'no', h('span', '', t[0].toUpperCase() + t.slice(1)), dots(l, 'l'), dots(k, 't')))), h('div', 'tru', h('b', '', 'True things she told you'), ...H.truth.list().map(t => h('q', '', t)), h('small', '', H.truth.more())), ...H.touch.strip(), ...H.rooms.strip(), ...H.hearth.strip(), ...H.roof.strip(), ...H.fair.strip());
   }
 
   // ---------- spomienky: najviac jedna naraz, najskôr po piatich leveloch, tá istá nikdy dvakrát ----------

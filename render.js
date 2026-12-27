@@ -112,7 +112,7 @@ void main(){ vec2 w=vec2((uv.x-.5)*V.x,(1.-uv.y)*V.y); vec3 c;
  o=vec4(c,1.); }`;
 // líška: jeden obrázok sa plynulo ohýba (hlava, chvost, uši, dych), aby medzi pózami nikdy nestála
 const FS_FOX = HEAD + LIGHTS + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform sampler2D T; uniform vec4 HD,TL; uniform vec2 PX,EY; uniform float SC;
-vec3 scarf(vec3 b,vec2 p){ float m=step(.535,p.y)*clamp((min(b.g,b.b)-b.r*1.55-.004)*14.,0.,1.); if(m<=0.) return b; float l=dot(b,vec3(.15,.50,.35))/.27,tail=step(.625,p.y)*step(p.x,.43); float u=mix(p.x*1.05+p.y*.30,p.y*1.18,tail); vec3 c;
+vec3 scarf(vec3 b,vec2 p,float lim){ float m=step(lim,p.y)*clamp((min(b.g,b.b)-b.r*1.55-.004)*14.,0.,1.); if(m<=0.) return b; float l=dot(b,vec3(.15,.50,.35))/.27,tail=step(.625,p.y)*step(p.x,.43); float u=mix(p.x*1.05+p.y*.30,p.y*1.18,tail); vec3 c;
  if(SC<1.5) c=mix(vec3(.72,.030,.060),vec3(.95,.80,.62),smoothstep(.62,.70,abs(fract(u*9.)*2.-1.)));
  else if(SC<2.5) c=mix(vec3(.86,.80,.68),mix(vec3(.80,.06,.08),vec3(.05,.12,.55),step(.5,fract(u*4.5))),smoothstep(.02,-.02,abs(fract(u*9.)-.5)-.24));
  else if(SC<3.5) c=mix(vec3(.020,.045,.30),vec3(.90,.88,.84),smoothstep(.30,.24,abs(fract(u*11.)-.5)));
@@ -120,11 +120,11 @@ vec3 scarf(vec3 b,vec2 p){ float m=step(.535,p.y)*clamp((min(b.g,b.b)-b.r*1.55-.
  else if(SC<5.5){ vec2 g=vec2(p.x*15.,p.y*17.8); g.x+=.5*mod(floor(g.y),2.); vec2 e=fract(g)-.5; float h=fract(sin(dot(floor(g),vec2(12.99,78.23)))*437.5); vec3 k=h<.33?vec3(1.,.25,.35):h<.66?vec3(1.,.72,.10):vec3(.15,.75,.95); c=mix(vec3(.92,.86,.80),k,smoothstep(.33,.26,length(e))); }
  else { vec2 g=vec2(p.x*22.,p.y*26.); float h=fract(sin(dot(floor(g),vec2(12.99,78.23)))*437.5); vec2 e=fract(g)-.5; c=vec3(.055,.030,.20)+vec3(1.5,1.35,.95)*step(.74,h)*smoothstep(.30,.10,length(e)); }
  return mix(b,c*l,m); }
-void main(){ vec2 p=vq*.5+.5; const float A=734./620.; float g=exp(-pow((p.y-.74)/.13,2.)); p.x=.47+(p.x-.47)*(1.-HD.w*g*step(p.x,.70));
+void main(){ vec2 p=vq*.5+.5; float ix=vp.z,lim=.535; if(ix>99.){ ix-=100.; lim=.455; } const float A=734./620.; float g=exp(-pow((p.y-.74)/.13,2.)); p.x=.47+(p.x-.47)*(1.-HD.w*g*step(p.x,.70));
  float wt=smoothstep(.62,.82,p.x)*smoothstep(.93,.44,p.y); wt*=wt*(3.-2.*wt); p.x-=TL.x*wt; p.y-=TL.y*wt+TL.x*wt*(p.x-.72)*1.2;
  float wh=smoothstep(.645,.535,p.y)*(1.-smoothstep(.700,.745,p.x)*smoothstep(.36,.42,p.y)); vec2 c=vec2(.46,.585),d=(p-c)*vec2(1.,A); float a=-HD.z*wh,s=sin(a),k=cos(a); d=vec2(d.x*k-d.y*s,d.x*s+d.y*k)/vec2(1.,A); p=c+d-HD.xy*wh;
  float e=smoothstep(.30,.12,p.y); p.x-=TL.z*e*step(p.x,.46)+TL.w*e*step(.46,p.x);
- if(p.x<.004||p.y<.004||p.x>.996||p.y>.996) discard; vec2 u=(vec2(mod(vp.z,4.),floor(vp.z/4.))+p)/vec2(4.,3.); vec4 t=texture(T,u); if(t.a<.004) discard; vec3 b=pow(min(t.rgb/t.a,1.),vec3(2.2)); if(SC>.5) b=scarf(b,p); vec3 q=b*vc.rgb+vp.x;
+ if(p.x<.004||p.y<.004||p.x>.996||p.y>.996) discard; vec2 u=(vec2(mod(ix,4.),floor(ix/4.))+p)/vec2(4.,3.); vec4 t=texture(T,u); if(t.a<.004) discard; vec3 b=pow(min(t.rgb/t.a,1.),vec3(2.2)); if(SC>.5) b=scarf(b,p,lim); vec3 q=b*vc.rgb+vp.x;
  for(int i=0;i<NL;i++){ float l=length(LP[i].xy-vw)/LP[i].z; q+=(b+.02)*LC[i]*vp.y/(1.+l*l*7.); }
  float ed=t.a-texture(T,u+PX).a; q+=max(0.,ed)*vec3(1.1,.62,.42)*vp.w; float al=t.a*vc.a;
  if(EY.x>0.){ vec2 e1=(p-vec2(.372,.4155))/vec2(.069,.0600*max(EY.y,.02)),e2=(p-vec2(.560,.4155))/vec2(.069,.0600*max(EY.y,.02)); e1.y-=.12; e2.y-=.12; float em=max(1.-smoothstep(.86,1.02,length(e1)),1.-smoothstep(.86,1.02,length(e2)))*step(.03,EY.y); q=mix(q,b*b*2.2*em+b*.35*em,EY.x); al*=mix(1.,em,EY.x); }

@@ -37,7 +37,7 @@ window.makeFar = (G, H) => {
   };
   function pick(k) { const l = POOL[k].filter(t => t !== v.last), t = any(l); return v.last = t; }
   function voice(t) { if (cast && v.gone && !own) return ''; if (!cast || own || SAID.has(t) || TIP.test(t)) return t; if (fox.until > G.gt && (fox.cur === 'happy' || fox.cur === 'wow')) return pick('good'); if (Math.random() < .5) return ''; return pick(fox.cur === 'tense' ? 'bad' : 'mid'); }
-  const speak = (t, d) => { own = 1; say(nm(t), d); own = 0; }, tapped = () => { pose(any(['happy', 'l_ul', 'kind', 'l_r']), 1.6); fox.sv += 5; Sound.clink(.4); speak(pick('tap'), 3); };
+  const speak = (t, d) => { own = 1; say(nm(t), d); own = 0; }, tapped = () => speak(pick('tap'), 3);
   const me_ = async (t, d = 3.4, p = 'idle') => { document.querySelectorAll('.mini.f').forEach(e => e.remove()); /* bublina od dverí sa už dala prečítať, nech neleží na jej reči */ pose(p, d + 1); speak(t, d + .6); await H.beat(d); }, foxy = async (t, d = 3.4, p = 'tense') => { document.querySelectorAll('.mini.f').forEach(e => e.remove()); pose(p, d + 1); say(nm(t), d + .6); await H.beat(d); }, chat = l => L().chat(l), ctl = on => $('lane').classList.toggle('on', !!on);
 
   // ---------- v meste: Fibs to blikanie pozná a nechce ísť ----------
