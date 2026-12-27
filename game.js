@@ -726,6 +726,7 @@ function freeBoard(dt) {
   if ((stuckT += dt) < 4) return; stuckT = 0; oops(new Error('zaseknuta doska ' + (lvl.def.id || ''))); jobs = 0; tricks.letGo(); settle().then(() => cascade()).then(() => afterMove(true));
 }
 function update(dt) {
+  for (const k in STAGE) if (sc[k] !== sc[k]) { console.error('NaN: sc.' + k); sc[k] = STAGE[k]; } // jedno pokazené číslo nesmie zhasnúť celé mesto
   if (early) eager(); if (chosen && (st.busy || chosen.m.dead || gt - chosen.t > 5)) unpick();
   tune(dt); if (yard?.on) return yard.update(dt); time += dt; holdTick(dt); mapTick(); world_?.tick(dt); world_?.vow?.tick(dt); world_?.fair?.tick(dt); slow = lerp(slow, slowTo, 1 - Math.exp(-dt * (slow < slowTo ? 5 : 14))); const d = dt * slow * rush(dt); gt += d; idle += dt;
   for (let i = waits.length - 1; i >= 0; i--) if (gt >= waits[i].t) waits.splice(i, 1)[0].r();
