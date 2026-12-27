@@ -105,6 +105,7 @@ body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:non
 #talk::before{content:"";position:absolute;left:50%;top:-.62em;width:1.2em;height:.8em;margin-left:-.6em;background:#fffdf6;clip-path:polygon(50% 0,100% 100%,0 100%)}
 #talk.on{opacity:1;transform:translate(-50%,0);transition:transform .62s linear(0,0.115,0.37,0.656,0.899,1.065,1.151,1.17,1.145,1.1,1.052,1.012,0.986,0.973,0.971,0.976,0.984,0.992,0.999,1.003,1.005,1.005,1.004,1.002,1),opacity .12s}
 #ui[data-wide="1"] #talk{transform:translate(16px,0) scale(.6);transform-origin:0 50%}#ui[data-wide="1"] #talk.on{transform:none}#ui[data-wide="1"] #talk::before{left:-.42em;top:50%;margin-top:-.4em;transform:rotate(-90deg)}
+#talk::after{content:"";position:absolute;right:.5em;bottom:.62em;width:.5em;height:.34em;background:#b4530f;clip-path:polygon(0 0,100% 0,50% 100%);opacity:0;transition:opacity .25s}#talk.skipon::after{opacity:.75;animation:skipon 1s ease-in-out infinite alternate}@keyframes skipon{to{transform:translateY(.16em)}}
 #talk b{display:block;font-size:.62em;line-height:1.1;color:#b4530f;font-weight:800}
 #try,#skip{position:absolute;border:0;background:none;color:#fff;font:700 17px/1 "Baloo 2","Trebuchet MS",sans-serif;cursor:pointer;text-shadow:0 1px 4px #140a3c,0 0 10px #140a3c;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility .4s}
 #try{left:50%;transform:translateX(-50%);min-height:46px;padding:2px 22px 0;border-radius:99px;background:rgba(26,14,70,.72);box-shadow:inset 0 0 0 2px rgba(255,226,160,.55);font-size:18px}
