@@ -11,13 +11,13 @@ window.makeRun = (G, H) => {
   function route(c) { if (c.lane) return ['lane', c.id]; const i = H.LEVELS.indexOf(c); return i >= 0 ? ['lv', i] : whole(c) ? ['def', c] : null; }
   function data(end) {
     const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over && !end || st.played < 1 || c.id === 'dare' || c.id === 'table' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
-    return { v: 1, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, pn: H.panes.live, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
+    return { v: 1, j: c.job, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, pn: H.panes.live, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
   }
   function save() { try { const d = data(); if (d) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { clear(); } }
   // úloha je hotová: kto hru zavrie skôr, než výhra dobehne, tomu sa po návrate dohrá. end = doska už stojí, inak sa len doplní posledná uložená
   function seal(end) { try { const d = end ? data(1) : null, o = d || JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; o.w = 1; o.l.have = lvl.need; if (!d) { o.s.moves = Math.max(0, st.moves); o.s.stars = st.stars.slice(); } localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function take() { // hneď sa aj zmaže: keby s ňou niečo nebolo v poriadku, nabudúce hra začne v meste
-    let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} clear(); return o && o.v === 1 && Date.now() - o.t < DAY && o.n === H.S.night ? o : null;
+    let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} clear(); if (o?.r?.[0] === 'lane' && (o.j || (/^(b4|b6|c4|c6)$/.test(o.r[1]) ? '-' : '')) && H.lane.def(o.r[1])?.job !== o.j) return null; /* level sa medzitým zmenil: stará doska k novej úlohe nepatrí */ return o && o.v === 1 && Date.now() - o.t < DAY && o.n === H.S.night ? o : null;
   }
   async function resume(o) {
     const [a, b] = o.r, c = a === 'lane' ? H.lane.def(b) : a === 'lv' ? H.LEVELS[b] : b; H.cur = c; if (a === 'lane') await H.lane.prep(b); from = o; await H.play({ promise: o.s.promise ?? undefined, from: o });
