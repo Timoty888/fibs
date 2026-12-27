@@ -7,7 +7,7 @@ const SITES = {
     special: 'pin', tool: 'bun', heat: 7, col: [1, .20, .52], fire: [0, -146], top: b => b ? [168, -750] : [179, -746], far: 0,
     tools: ['loaf0', 'loaf1', 'loaf2'], asp: 360 / 420, over: { step: 12, tex: c => c > 1 ? 'r' + c : 'p12', box: () => 'p12' }, ev: [['chase'], ['gift'], ['chase', 'warn']],
     start: ['........', '........', '........', '........', 'b.......', 'Bss.bs..', 's....ssb', 'Bbs...bb'], hand: [[['###'], 'wood'], [['#####'], 'stone'], [['##', '##'], 'win']], guide: [7, 3],
-    sad: 'The Hush took my bakery. Every wall.', fill: 'Fill the row. It builds my bakery.', back: 'You came back! The dough waited.',
+    sad: 'I bake in my kitchen now. This was my bakery.', fill: 'Fill the row. It builds my bakery.', back: 'You came back! The dough waited.',
     lines: { 1: 'Stone first. Good stone.', 2: 'Columns count too, dear.', 3: 'My oven! Hello, old friend.', 5: 'A door. Now it can be opened.', 7: 'That beam held four storms.', 9: 'Wren slept behind that window.', 13: 'I sewed those stripes myself.' },
     first: 'My rolling pins! They flatten everything.', many: 'STEAMROLLER!', hit: 'HOT BUN!', clean: 'Not a crumb left!',
     ripe: ['Fresh bun! Drag it onto the wall.', 'Bun is ready!', 'Hot one! Careful!'], cold: 'Still baking. Clear more rows!', stuck: 'No room? Throw the bun!', rescue: 'Hold on! I have a bun!',

@@ -6,7 +6,7 @@ window.makeHomes = (G, H) => {
   // kde stavba v meste stojí: u, v = päta, w = šírka obrázka v podiele mesta, hu = koľko obrázka je nad pätou
   const AT = { bak: { u: .3535, v: .8515, w: .1385 }, clk: { u: .636, v: .8515, w: .1385 }, sea: { u: .752, v: 1.075, w: .150 } };
   const WANT = {
-    bak: { title: 'Mabel needs walls', why: 'No marbles this time. Bricks. Drag them, fill a row.', get: ['Her bakery stands in town', 'A rest: you cannot lose'], cta: 'Build it', line: 'No marbles today. Bricks. They hardly roll.' },
+    bak: { title: 'Mabel needs walls', why: 'She sells buns from her kitchen window. Her real bakery fell down.', get: ['Her bakery stands in town', 'A rest: you cannot lose'], cta: 'Build it', line: 'No marbles today. Bricks. They hardly roll.' },
     clk: { title: 'Barnaby has a plan', why: 'He wants his workshop back. He drew it years ago.', get: ['The clock house in town', 'A rest: you cannot lose'], cta: 'Build it', line: 'He drew plans. I improved one drawing.' },
     sea: { title: 'Moss needs a ship', why: 'Moss has all the mail and no ship.', get: ['His ship in the harbour', 'A rest: you cannot lose'], cta: 'Build her', line: 'A whole ship. Foxes float, by the way. Badly.' }
   };
