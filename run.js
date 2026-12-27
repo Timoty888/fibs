@@ -9,11 +9,13 @@ window.makeRun = (G, H) => {
   const pick = (o, l) => Object.fromEntries(l.map(k => [k, o[k]])), whole = d => { let ok = 1; JSON.stringify(d, (k, v) => { if (typeof v === 'function') ok = 0; return v; }); return ok; };
   const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
   function route(c) { if (c.lane) return ['lane', c.id]; const i = H.LEVELS.indexOf(c); return i >= 0 ? ['lv', i] : whole(c) ? ['def', c] : null; }
-  function data() {
-    const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over || st.played < 1 || c.id === 'dare' || c.id === 'table' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
+  function data(end) {
+    const c = H.cur; if (!c || lvl.def !== c || st.tut || st.over && !end || st.played < 1 || c.id === 'dare' || c.id === 'table' || H.dare?.guest || H.post?.guest || H.S.lv === undefined) return null; const r = route(c); if (!r) return null; const b = G.bridge;
     return { v: 1, t: Date.now(), n: H.S.night, r, b: G.grid.map(l => l.map(m => m ? [m.k === 10 ? Math.random() * 5 | 0 : m.k, m.hp || 0, m.ice ? 1 : 0] : null)), s: pick(st, STS), l: pick(lvl, NUMS), p: { ...G.perk }, pn: H.panes.live, m: G.goals.M, gv: G.GV, fog: lvl.fog?.map(l => l.map(f => f.on)), gd: plain(lvl.gs), gk: plain(G.guest.keep()), dg: plain(lvl.dig), bd: plain(b.d), bk: plain(b.keep()), bm: plain(G.beam.keep()), sp: plain(G.ship.keep()) };
   }
   function save() { try { const d = data(); if (d) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { clear(); } }
+  // úloha je hotová: kto hru zavrie skôr, než výhra dobehne, tomu sa po návrate dohrá. end = doska už stojí, inak sa len doplní posledná uložená
+  function seal(end) { try { const d = end ? data(1) : null, o = d || JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; o.w = 1; o.l.have = lvl.need; if (!d) { o.s.moves = Math.max(0, st.moves); o.s.stars = st.stars.slice(); } localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function take() { // hneď sa aj zmaže: keby s ňou niečo nebolo v poriadku, nabudúce hra začne v meste
     let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} clear(); return o && o.v === 1 && Date.now() - o.t < DAY && o.n === H.S.night ? o : null;
   }
@@ -27,7 +29,7 @@ window.makeRun = (G, H) => {
     G.beam.back(o.bm); G.ship.back(o.sp); G.bridge.back(o.bk); G.guest.back(o.gk); lvl.shown = lvl.have; G.hud();
   }
   const HI = ['You left. I sat on the board. It is still warm.', 'There you are! I touched nothing. Count them.', 'Where were we? Oh. You were winning. Or I was.', 'I kept your place. And one marble. No, I put it back.'];
-  function hello() { const long = from && Date.now() - from.t > 9e5, tip = lvl.def.tip; from = null; if (long && tip && st.moves > 0) G.wait(5.5).then(() => { if (!st.over && lvl.def.tip === tip) G.soon(tip, 6); }); /* po dlhšej prestávke pripomenie, čo sa tu robí */ G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); if (st.moves > 0 || st.free > 0) G.say(any(HI), 6); else G.wait(1.5).then(() => { if (!st.over && !st.busy) G.last.begin(); }); }
+  function hello() { if (from?.w) { from = null; st.over = st.busy = true; G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); return G.wait(1).then(() => G.win()); } const long = from && Date.now() - from.t > 9e5, tip = lvl.def.tip; from = null; if (long && tip && st.moves > 0) G.wait(5.5).then(() => { if (!st.over && lvl.def.tip === tip) G.soon(tip, 6); }); /* po dlhšej prestávke pripomenie, čo sa tu robí */ G.word_('WELCOME BACK!', G.L.by - 40, 1.05, 3); G.pose('happy', 2.6); if (st.moves > 0 || st.free > 0) G.say(any(HI), 6); else G.wait(1.5).then(() => { if (!st.over && !st.busy) G.last.begin(); }); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && !st.busy) save(); }); addEventListener('pagehide', () => { if (!st.busy) save(); });
-  return { save, take, clear, resume, before, put, hello, data };
+  return { save, seal, take, clear, resume, before, put, hello, data };
 };
