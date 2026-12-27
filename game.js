@@ -324,7 +324,7 @@ async function lastWord() { // sklíčko Last Word: po poslednom ťahu odpália 
 async function afterMove(free) { // free = kotúľanie gule ťah nestojí, takže sa ani doska nepohne
   const n = killed, did = { chain, made: lvl.made }; killed = 0; chain = 0; lvl.made = 0; st.queue = null; st.played++; if (fibs.cool > 0) fibs.cool--; checkTown(); for (const m of marbles) m.glowTo = 0;
   if (st.tut) { await unstick(); const f = st.tut; st.tut = () => {}; return f(n); }
-  for (let i = 0; !st.tut && i < (job() === 'lamp' ? 2 : 1) && await beam.burst(); i++) { killed = chain = 0; checkTown(); }
+  for (let i = 0; !st.tut && i < 2 && await beam.burst(); i++) { killed = chain = 0; checkTown(); }
   const over = async () => { while (!st.tut && await bridge.cross()) { killed = chain = 0; checkTown(); } }; await over();
   if (!free && st.wasFree) { shock(0, L.by, 8, 900); Sound.tick(0); if (!st.free) chat('And the clock breathes out.', 2.6); } else if (!free && !lvl.done()) { await beam.turn(); await bird.turn(); killed = chain = 0; if (!lvl.done()) { lvl.moved = 1; lvl.combo = 0; await motion(); await creep(); await over(); if (lvl.combo) chat(motionSay(), 2.4); lvl.moved = 0; killed = chain = 0; } checkTown(); }
   if (pane.echo && did.chain > 3 && !lvl.done()) { const m = any(marbles.filter(m => m.k < 5 && !m.ice && !m.dead)); if (m) { ping('echo'); await flyComet(m, 0, L.by - 40); } }
