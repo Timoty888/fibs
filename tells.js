@@ -36,7 +36,7 @@ window.makeTells = G => {
   function leave(loud) { const q = fibs.ask; if (!q) return; fibs.ask = null; fibs.cool = Math.max(fibs.cool, 2); used--; $('ask').hidden = $('vera').hidden = true; const l = items; tween(.25, k => { for (const m of l) m.a = 1 - k; }).then(() => { if (items === l) items = []; }); if (loud) { pose('happy', 1.4); say(any(['Fine. Keep wondering.', 'No? Then nobody knows. Not even me. I know.']), 2.4); } }
   const hitFox = p => wide() ? Math.abs(p.x - L().fx) < 200 * L().fs && p.y > L().fy - 260 * L().fs : p.x < 40 && p.y > L().fy - 700;
   function tap(p) { // ťuknutie, kým čaká na odpoveď: guľka = otvoriť, líška = pritlačiť na ňu, inde = nechať tak
-    const q = fibs.ask; if (!q) return false; if (!q.shown) return true; if (q.cb) { if (hitFox(p)) { q.shown = G.gt - 1.05; q.ear = 0; fox.sv += 7; Sound.tick(-.5); } return true; } const i = items.findIndex(m => Math.hypot(p.x - m.x, p.y - m.y) < m.r * 1.2); if (i >= 0) { answer(q.t === 'gift' ? true : q.t === 'warn' ? false : i === q.side); return true; }
+    const q = fibs.ask; if (!q) return false; if (!q.shown) return true; if (q.cb) { if (hitFox(p)) { q.shown = G.gt - 1.05; q.ear = 0; fox.sv += 7; Sound.tick(-.5); } else if (q.free && G.gt - q.shown > .5) { used++; leave(); q.cb(null); return false; /* hráč chce hrať ďalej: otázka ho nesmie držať */ } else { const b = $('ask'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); Sound.tick(-.5); } return true; } const i = items.findIndex(m => Math.hypot(p.x - m.x, p.y - m.y) < m.r * 1.2); if (i >= 0) { answer(q.t === 'gift' ? true : q.t === 'warn' ? false : i === q.side); return true; }
     if (hitFox(p)) { q.shown = G.gt - 1.05; q.ear = 0; fox.sv += 7; Sound.tick(-.5); return true; } if (st.tut) return true; leave(1); return true;
   }
 
@@ -51,9 +51,9 @@ window.makeTells = G => {
   // tvrdenie bez guľky: povie číslo a čaká, či jej uveríš (nočná výzva). Prezradí ju len to, čo robí popri tom.
   const MINE = { plain: ['Mine was $. I counted twice.', '$ lights. Same board. Same moves.', 'I got $. Write it down.'], sweet: ['You did so well, dear. I only got $.', 'I would never round up. Not to you. $.', 'Cross my heart, sweetheart. $ lights.'] };
   async function claim(n, lie, o = {}) {
-    const sig = signs(lie), q = fibs.ask = { t: o.t || 'score', lie, side: 0, sig, shown: 0, ear: 0 }; items = []; pose('l_ur', 9); fox.sv += 4; Sound.bell(4, 0, .1); Sound.bell(9, .12, .1); await wait(.75); if (fibs.ask !== q) return null;
+    const sig = signs(lie), q = fibs.ask = { t: o.t || 'score', free: o.free, lie, side: 0, sig, shown: 0, ear: 0 }; items = []; pose('l_ur', 9); fox.sv += 4; Sound.bell(4, 0, .1); Sound.bell(9, .12, .1); await wait(.75); if (fibs.ask !== q) return null;
     q.shown = G.gt; say(any((o.text || MINE)[sig.sweet ? 'sweet' : 'plain']).replace('$', n), 1e6); $('yes').textContent = 'Trust her'; $('no').textContent = 'A fib!'; $('ask').hidden = false; $('say').classList.toggle('low', !wide()); pose('advise', 1.1);
-    const trust = await new Promise(r => { q.cb = r; }); fibs.ask = null; $('ask').hidden = true; $('say').classList.remove('on'); Sound.start(); mark(o.t || 'score', sig, lie, trust !== lie); const saw = SIG.filter(k => sig[k]);
+    const trust = await new Promise(r => { q.cb = r; }); if (trust === null) { pose('happy', 1.4); say(any(['Fine. Keep wondering.', 'No? Then nobody knows. Not even me. I know.']), 2.4); return null; } fibs.ask = null; $('ask').hidden = true; $('say').classList.remove('on'); Sound.start(); mark(o.t || 'score', sig, lie, trust !== lie); const saw = SIG.filter(k => sig[k]);
     return { trust, right: trust !== lie, note: (lie ? 'She lied' : 'She told the truth') + (saw.length ? ': ' + saw.map(k => SAW[k]).join(', ') : ': she never moved') + '.' };
   }
   async function answer(trust) {
