@@ -140,7 +140,7 @@ window.makePier = (G, H) => {
 
   // ---------- „Ask Vera“: na móle povie pravdu o tom, čo Fibs práve tvrdí. Fibs to bolí, a po čase jej to prestane chcieť nosiť ----------
   const near = () => H.cur?.lane === 'pier' && live() && S().ve?.a !== undefined && !G.st.tut, asks = () => S().ve?.n || 0, HURT = ['You asked HER?', 'I was right here.', 'You could have just looked at me.', 'Ask her. She knows everything.'];
-  function asked(lie) { const q = ve(), n = q.n = (q.n || 0) + 1; H.save(); Sound.clink(.8); H.F.bubble('vera', lie ? any(['She is lying.', 'No. That is a lie.', 'It is not true.']) : any(['She is telling the truth. This time.', 'That is true.', 'Yes. It is as she says.']), G.WIDE ? 200 : 60, G.L.fy - 610 * G.L.fs); pose('tense', 3); G.fibs.hurt = 1; H.F.trust('fibs', -.5); return n; }
+  function asked(lie) { const q = ve(), n = q.n = (q.n || 0) + 1; H.save(); Sound.clink(.8); H.F.bubble('vera', lie ? any(['She is lying.', 'No. That is a lie.', 'It is not true.']) : any(['She is telling the truth. This time.', 'That is true.', 'Yes. It is as she says.']), G.WIDE ? 200 : 60, G.L.fy - 610 * G.L.fs); pose('tense', 3); H.F.trust('fibs', -.5); return n; }
   const hurt = () => HURT[Math.min(HURT.length, asks()) - 1] || HURT[0], mute = () => near() && asks() > 3;
   return { beams, image, open, away, live, waiting, shut, full, step, help, grand, mood, v2: v, town, moored, draw, beats, card, dark, near, asked, hurt, mute, asks, ve, v, sail, street: () => live() ? 'pier' : undefined };
 };

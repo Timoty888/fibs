@@ -131,7 +131,7 @@ window.makePaper = (G, H) => {
   }
 
   // ---------- Fibs si ich na parapete číta sama: vykúka ponad okraj, kým sa k nej nepridáš ----------
-  const pp = { y: 0, up: 0, t: 0, lo: 0 }, shown = () => H.m.on && !H.m.sheet && !H.post.guest && !H.dare.guest && !H.far.cast && !H.end.on && sc.lane < .5 && sc.fox > .5 && !H.m.busy && due();
+  const pp = { y: 0, up: 0, t: 0, lo: 0 }, shown = () => H.m.on && !H.m.sheet && !H.post.guest && !H.dare.guest && !H.far.cast && !H.end.on && sc.lane < .5 && sc.fox > .5 && due();
   function tick(dt) { const want = sc.map > .6 && shown() ? 1 : 0; if (want && pp.y < .02) { Sound.noise(0, .18, .06, 2600, 1200, { wet: .1 }); } pp.y = clamp(pp.y + (want ? dt * 2.6 : -dt * 4)); pp.t += dt; pp.lo = lerp(pp.lo, $('say').classList.contains('on') ? 1 : 0, 1 - Math.exp(-dt * 9)); const c = pp.t % 9; pp.up = c > 7.2 && c < 8.6 ? clamp((c - 7.2) * 5) * clamp((8.6 - c) * 3) : 0; } // občas sa za ne celá schová a zase vykukne
   const box = () => { const L = G.L, k = L.fs, w = 194 * k, hh = w * 250 / 420; return [L.fx + 6 * k, L.B - 104 + L.bench - hh * .86, w, hh]; };
   function draw() { if (pp.y < .01 || sc.map < .5) return; if (!G.T.ds_paper) return void G.loadT('ds_paper', 'ds_paper.webp'); const [x, y, w, hh] = box(), e = E.out(pp.y), a = clamp(sc.map * 2 - 1), dy = (1 - e) * (hh * 2.2) - pp.up * (1 - pp.lo) * 74 * G.L.fs + pp.lo * 46 * G.L.fs, t = G.time, turn = Math.sin(t * .8) * .012; G.R.mode('sprite', G.T.ds_paper); const cut = clamp((hh * 1.86 - dy) / (hh * 2)); G.R.quad(x, y + dy - hh * (1 - cut), w, hh * cut, turn, 0, 0, 1, cut, .94, .92, .96, a, 0, .35, 0, 0); }
