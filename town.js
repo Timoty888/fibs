@@ -149,7 +149,7 @@ window.makeTown = G => {
   function tick(dt) {
     if (sc.lane > .02 || lane.ln.bd || cur?.lane) lane.tick(dt); if (sc.map < .02) return; if (!m.drag) { sc.cu += m.v * dt; m.v *= Math.exp(-dt * 3.2); const b = G.L.b.m; if (Math.abs(sc.cu - .5) > b) { sc.cu = lerp(sc.cu, .5 + Math.sign(sc.cu - .5) * b, 1 - Math.exp(-dt * 12)); m.v = 0; } } paper.tick(dt); if (!m.on) return;
     B.tick(dt); sky.tick(); crate.tick(dt); year.tick(dt); pals.tick(dt); kin.tick(dt); if (m.sheet) return; nx.tick(dt);
-    if (Math.random() < dt * .07 && !nx.side && !$('say').classList.contains('on')) { const l = SPOTS.filter(q => q.on && q.type === 'w' && Math.abs(spotX(q)) < G.W * .4); if (l.length && !document.querySelector('.mini')) { const q = any(l); mini(spotX(q), spotY(q) - 24, gossip()); } }
+    const still = Math.abs(sc.cu - (m.lu ?? 9)) < 1e-4; m.lu = sc.cu; /* kým sa mesto posúva, nikto z okna nevolá: bublina by sa oddelila od okna */ if (still && Math.random() < dt * .07 && !nx.side && !$('say').classList.contains('on')) { const l = SPOTS.filter(q => q.on && q.type === 'w' && Math.abs(spotX(q)) < G.W * .4); if (l.length && !document.querySelector('.mini')) { const q = any(l); mini(spotX(q), spotY(q) - 24, gossip()); } }
   }
   const gossip = () => F.pane();
   function down(p) { if (sc.lane > .5) return lane.down(p); if (sky.on) return sky.down(p); if (!m.on || m.sheet) return; m.drag = { x: p.x, y: p.y, x0: p.x, cu: sc.cu, t: performance.now(), far: 0 }; m.v = 0; }
@@ -167,7 +167,7 @@ window.makeTown = G => {
     skipped() { S = { ...fresh(), seen: 1 }; sc.home = null; home(); relight(); Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, pz: 1, px: 0, py: 0, orb: null, hold: null, guide: null, twin: null, tap: null }); st.tut = null; st.charge = .25; save(); enter(1); },
     reset() { S = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} },
     // úvodná obrazovka: kto už má rozohrané mesto, môže pokračovať alebo začať úplne odznova
-    anew(s) { const box = $('anew'), el = (t, c, x, f) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; if (f) e.onclick = f; return e; }, ver = el('small', '', 'Version 97'), wrap = (...l) => { const d = document.createElement('div'); d.append(...l); return d; };
+    anew(s) { const box = $('anew'), el = (t, c, x, f) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; if (f) e.onclick = f; return e; }, ver = el('small', '', 'Version 98'), wrap = (...l) => { const d = document.createElement('div'); d.append(...l); return d; };
       const b = $('tap').children; if (!s.seen) { if (navigator.audioSession) b[1].textContent = 'Best with sound.'; return box.replaceChildren(ver); } b[0].textContent = 'Tap to continue'; b[1].textContent = s.name ? `Fibs says she kept your seat warm, ${s.name}.` : 'Fibs says she kept your seat warm.';
       const first = () => box.replaceChildren(el('button', '', 'Start a new game', () => box.replaceChildren(el('p', '', 'Truehaven goes dark again and your book is lost.'), wrap(el('button', '', 'Start over', () => { Sound.start(); $('tap').classList.remove('on'); Q.restart(); }), el('button', 'no', 'Keep my town', first)), ver)), ver); first(); },
     boot() {
