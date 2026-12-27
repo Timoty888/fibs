@@ -95,6 +95,12 @@
     try { r = await sw.register('sw.js'); use(r.waiting); see(r.installing); r.addEventListener('updatefound', () => see(r.installing)); { let n = 0; const t = setInterval(() => { use(r.waiting); if (++n > 60 || gone) clearInterval(t); }, 1000); } /* malá zmena sa stiahne skôr, než sa ukáže úvodná obrazovka */ if (had) await r.update(); } catch (e) {}
     document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (Date.now() - away > 60000) back = Date.now(); use(r?.waiting); if (Date.now() - asked > 300000) { asked = Date.now(); r?.update().catch(() => {}); } });
   });
+  // mobil držal hru otvorenú na pozadí celé hodiny: v meste začne nový deň načisto, s privítaním a s tým, čo priniesla noc; rozohraný level ostane, kde bol
+  { let t = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { t = Date.now(); return; } const u = $('ui').classList; if (t && Date.now() - t > 3 * 36e5 && u.contains('town') && !u.contains('street') && !u.contains('film') && !$('sheet').classList.contains('on')) location.reload(); }); }
+
+  // hra na ploche: telefón nemá mazať postup ani stiahnuté súbory, keď mu dochádza miesto alebo keď sa dlho nehrá (webkit.org, Updates to Storage Policy)
+  if (app) try { nav.storage?.persist?.().catch(() => {}); } catch (e) {}
+
   // displej nezhasne, kým hráč premýšľa
   let lock = null; const awake = async () => { if (!app || document.hidden || lock) return; try { lock = await nav.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch (e) {} };
   addEventListener('pointerup', awake); document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });

@@ -712,7 +712,7 @@ const oops = e => setTimeout(() => { throw e; });
 // poistka: doska čaká, ale už niet na čo (nič sa nehýbe, nikto sa nepýta). Po štyroch sekundách ju vráti hráčovi.
 let stuckT = 0;
 function freeBoard(dt) {
-  if (!st.busy || st.tut || st.over || waits.length || tweens.length || !lvl.def || sc.board < .99 || sc.map > .01 || fibs.ask || tricks.active || !$('ask').hidden || yard?.on || sc.fair || aimC || roll || $('end').classList.contains('on')) { stuckT = 0; return; }
+  if (!st.busy || st.tut || st.over || waits.length || tweens.length || !lvl.def || sc.board < .99 || sc.map > .01 || fibs.ask || tricks.active || !$('ask').hidden || yard?.on || sc.fair || aimC || roll || $('end').classList.contains('on') || $('sheet').classList.contains('on') || document.querySelector('#tba.on:not(.live)') /* stôl pre dvoch: hráč si vyberá číslo, podáva telefón alebo háda */) { stuckT = 0; return; }
   if ((stuckT += dt) < 4) return; stuckT = 0; oops(new Error('zaseknuta doska ' + (lvl.def.id || ''))); jobs = 0; tricks.letGo(); settle().then(() => cascade()).then(() => afterMove(true));
 }
 function update(dt) {
