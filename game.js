@@ -112,7 +112,7 @@ function kit() {
 function useKit(id) {
   if (st.busy || st.over || !st.kit?.[id]) return; if (roll?.arm) rollBack(); const was = tool; clearHint(); idle = 0; if (was?.a) { was.a.keep = 0; was.a.liftTo = was.a.glowTo = 0; } tool = null;
   if (was && !was.duo && !was.a && was.id !== id && partners(was.id).includes(id)) return duo(duoKey(was.id, id)); if (was && was.id === id && !was.duo) return id === 'undo' ? undo() : kit(); if (was?.duo) return kit();
-  if (id === 'undo' && !snap) return Sound.no(); const more = partners(id); if (id === 'undo' && !more.length) return undo(); tool = { id, a: null }; Sound.lift(); say(more.length && world_.S.told?.duo ? `${KIT[id].tip} Or add a friend.` : KIT[id].tip, 6); kit();
+  if (id === 'undo' && !snap) return Sound.no(); const more = partners(id); if (id === 'undo' && !more.length) return undo(); tool = { id, a: null }; document.querySelectorAll('.mini').forEach(e => e.remove()); /* keď Fibs vysvetľuje, susedia mlčia a nezakrývajú ju */ Sound.lift(); say(more.length && world_.S.told?.duo ? `${KIT[id].tip} Or add a friend.` : KIT[id].tip, 6); kit();
 }
 async function duo(k) {
   const ids = k.split('+'); if (k === 'bun+swap') { tool = { id: 'swap', duo: k, a: null }; Sound.special(); say(DUO[k].tip, 7); return kit(); }
