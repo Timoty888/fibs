@@ -35,10 +35,10 @@ window.makeHello = (G, H) => {
   async function reach(u) { // pohľad sa posúva sám, kým ho hráč nechytí; potom ho vedie prst a sám sa pohne, až keď prst dlhšie mlčí
     skip = 0; while (live() && !see(u)) { if (!gl && !H.m.drag && idle > (own ? 2.4 : 0) && Math.abs(H.m.v) < .02) { const b = lim(u); gl = { a: sc.cu, b, t: 0, d: 1.0 + 2.6 * Math.abs(b - sc.cu) }; if (Math.abs(b - sc.cu) < .004) return; } if (skip && gl) { gl.t = Math.max(gl.t, gl.d * .55); skip = 0; } await wait(.05); }
   }
-  async function look() {
+  async function look(ready) { // po prvej vete príde aj karta: kto je netrpezlivý, môže ísť ďalej, prehliadka beží pod ňou
     const q = me(); q.l = 1; H.save(); on = 1; own = skip = 0; idle = 0; gl = null; const left = 31 - (S().ru?.length || 4); if (!el) { el = document.createElement('div'); el.id = 'swp'; el.innerHTML = '<i>\u2039</i><span>Look around</span><i>\u203a</i>'; $('ui').append(el); }
     try {
-      pose('advise', 3); say(`One mended. ${left} to go. I counted.`, 3.4); await pause(2.4); if (!live()) return; if (bm() > .05) el.classList.add('on');
+      pose('advise', 3); say(`One mended. ${left} to go. I counted.`, 3.4); await pause(2.4); if (!live()) return; ready?.(); if (bm() > .05) el.classList.add('on');
       await reach(TOWER); if (!live()) return; pose('l_ur', 3.4); say('Ten to two. Every clock. Four years now.', 3.8); await pause(2.7); if (!live()) return;
       await reach(STAR.u); if (!live()) return; ph = G.time + .35; await pause(2.1); if (!live()) return; if (!q.n && !taps && !ans) { pose('l_r', 3.4); lie(); say('That? That is a star.', 3.4); } await pause(2.5); while (live() && (taps || ans)) await wait(.1); if (q.n) await pause(2.4);
     } finally { on = 0; gl = null; el?.classList.remove('on'); }

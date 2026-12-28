@@ -8,7 +8,7 @@ window.makeNotes = (G, H) => {
     moon: ['She is pretending not to look at you.', 'It winked. I told B. He said the moon has no eyes. Neither had he, until I kept at it.'],
     smoke: ['The bakery chimney knows one letter of everybody. Ask for yours.', 'It wrote my letter in the sky. Mabel saw, and looked away so it could be mine. B. was winding.'],
     boat: ["Knock on Moss's boat. Somebody under the seat keeps house.", 'Ducks. Moss has put in a blanket. He says it is for his knees. His knees are fine.'],
-    tree: ['The tree by the big clock is not asleep. Only one of its eyes is.', 'It has watched everybody come home late. Otto is always last. He knows my song better than I do.'],
+    tree: ['The tree by the big clock is not asleep. Only one of its eyes is.', 'It has watched everybody come home late. Otto is always last, humming my song. Better than I do.'],
     water: ['The harbour looks back, if you bother it. It is very polite about it.', 'My tin eye. I sank it so something here would look back. B. thinks it is a buoy.'],
     hill: ['Shout at the hill. It repeats you twice. Then it has an opinion.', 'It said: you first. Juno heard, and ran up with a letter for it. Nobody was in.'],
     tower: ['Do not ask the tower the time. Ask it what it keeps upstairs.', 'B. cut that door himself, for the swallows, before he owned a watch. I married the man with the saw.']
@@ -27,7 +27,7 @@ window.makeNotes = (G, H) => {
     else if (TEXT[id]) {
       const found = has(id), fresh = found && !seen(id), shut = id === 'tower' && !found && H.sec.n() < 6, [a, b] = TEXT[id], base = sketch(id, found && !fresh); e.append(base, hand('t', a)); if (found) { if (fresh) { const s = sketch(id, 1); s.classList.add('new'); base.classList.add('old'); e.append(s); see(id); } e.append(hand('a', b, fresh, .9)); }
       if (id === 'tower' && !found) { const f = h('div', 'nkf', h('p', 'nkt', 'This one last.')); if (shut) e.append(f); else if (!seen('fold')) { f.classList.add('off'); e.append(f); see('fold'); Sound.noise(.3, .5, .06, 1800, 900, { q: 1 }); } }
-    } else if (id === 'last') e.append(hand('t', 'That is seven. There are more; I stopped counting, which B. will not believe. None needed a clock. Only somebody who stood still and asked again.', !seen('last')), hand('a', 'P.S. B., the stone has been loose since the day we moved in. I wanted you to find this yourself. If somebody hands it to you, that will do. Say thank you.', !seen('last'), 3.2)), see('last');
+    } else if (id === 'last') e.append(hand('t', 'That is seven. There were more; I stopped counting, which B. will not believe. None needed a clock. Only somebody who stood still and asked again.', !seen('last')), hand('a', 'P.S. B., the stone has been loose since the day we moved in. I wanted you to find this yourself. If somebody hands it to you, that will do. Say thank you.', !seen('last'), 3.2)), see('last');
     else own(e, d);
     return e;
   }

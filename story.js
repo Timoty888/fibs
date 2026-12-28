@@ -64,7 +64,7 @@ window.makeStory = G => {
     G.eve.hush(); Sound.hush(); Sound.energy = 0; sc.al = 0; cap(); G.world.ruin.fall(); town.full = 0; const f0 = town.fu; tween(.7, t => { town.fu = Math.min(town.fu, f0 * (1 - t)); }); town.wheelTo = town.clockTo = 0; to('dim', .20, 2.6);
     tween(2.3, () => { if (calm) return; for (let i = 0; i < 3; i++) P('streak', G.W / 2 + 60, rnd(0, G.H * .8), rnd(-2400, -1500), rnd(-60, 160), rnd(.6, 1.1), rnd(50, 120), [.42, .55, 1.1], { st: 1, a: .55 }); }); tween(2.2, t => { o.q = 1 - t; o.dead = t; }, E.io);
     const l = lit().sort((a, b) => spotX(b) - spotX(a) + rnd(-260, 260)); l.forEach((q, i) => later(.25 + 1.75 * i / l.length, () => { q.die = 0; q.t = 1.6; if (i % 3 === 0) Sound.tick(spotX(q) / (G.W * .6)); })); for (const q of town.lamps) later(rnd(.4, 2), () => { q.on = q.res = 0; });
-    for (const q of G.words) { q.d = 0; tween(1.7, t => { q.sk = t; }, E.io); } await wait(1.75); cap('Until one was broken.', wide ? 330 : y1 + 130); await wait(.9); G.words = []; await beat(1.2); cap(); await wait(.25);
+    for (const q of G.words) { q.d = 0; tween(1.7, t => { q.sk = t; }, E.io); } await wait(1.75); cap('Until one evening.', wide ? 330 : y1 + 130); await wait(.9); G.words = []; await beat(1.2); cap(); await wait(.25);
   }
   // ---------- 3. oči v tme ----------
   async function eyes() {
