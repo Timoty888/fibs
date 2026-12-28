@@ -107,7 +107,7 @@ window.makeTouch = (G, H) => {
   // ---------- v leveli je prvé ťuknutie vždy rada; kto ťuká ďalej, sa s ňou hrá ----------
   function inLevel(o) {
     if (st.tut) { if (!st.busy) { react(o.k, o.z); talk(any(['Hands off the scarf.', 'Later. Busy being charming.', 'That tickles. Stop. Or don\'t.']), 2); } return; }
-    if (o.busy || st.busy || st.over) { fox.tw = Math.max(fox.tw, .5); return; } if (o.z === 'five') return poke(o.z); G.rest(); if (G.gt - adv > 5 || run_ > 2) { adv = G.gt; run_ = 0; return G.advise(); } run_++; adv = G.gt; poke(o.z);
+    if (o.busy || st.busy || st.over) { fox.tw = Math.max(fox.tw, .5); return; } if (o.z === 'five') return poke(o.z); if (G.guest.fox()) return; G.rest(); if (G.gt - adv > 5 || run_ > 2) { adv = G.gt; run_ = 0; return G.advise(); } run_++; adv = G.gt; poke(o.z);
   }
 
   // ---------- pohyb a výraz podľa miesta ----------

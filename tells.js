@@ -44,7 +44,7 @@ window.makeTells = G => {
   // ---------- drobnosti, ktoré ju môžu prezradiť; opakujú sa, kým sa hráč rozhoduje ----------
   function tick(dt) {
     lean += ((fibs.ask || hold ? 1 : 0) - lean) * (1 - Math.exp(-dt * 7)); if (lean < .001) lean = 0; const on = !!(fibs.ask || hold); if (on !== was) { was = on; $('ui').classList.toggle('lean', on); } for (const m of items) { m.t += dt; m.sh *= Math.exp(-dt * 3); m.fl *= Math.exp(-dt * 5); m.y = m.y0 + Math.sin(m.t * 1.7) * 9; if (!m.open && m.a > .5 && Math.random() < dt * 9) smoke(m, 1); }
-    const q = fibs.ask; fox.tilt = 0; if (!q?.shown) return; const t = G.gt - q.shown - 1.1; if (t < 0) return; const n = Math.floor(t / 3.9) + 1, c = t % 3.9, set = p => { if (fox.cur !== p) { fox.prev = fox.cur; fox.cur = p; fox.mix = .4; } fox.until = G.gt + .3; }; fox.en = 2;
+    if (fibs.mur && (G.gt > fibs.mur.end || st.busy)) fibs.mur = null; const q = fibs.ask || fibs.mur; /* mur = povie niečo len tak, bez otázky, a tvár hrá to isté */ fox.tilt = 0; if (!q?.shown) return; const t = G.gt - q.shown - 1.1; if (t < 0) return; const n = Math.floor(t / 3.9) + 1, c = t % 3.9, set = p => { if (fox.cur !== p) { fox.prev = fox.cur; fox.cur = p; fox.mix = .4; } fox.until = G.gt + .3; }; fox.en = 2;
     if (q.sig.gaze && c > .3 && c < .95) set('l_r'); else if (!q.sig.stare && c > 1.35 && c < 1.44 || q.sig.blink && c > 1.56 && c < 1.65) set('blink'); else set('idle'); if (q.sig.tilt && c > 1.95 && c < 2.65) fox.tilt = .15; if (q.sig.ear && c > 3.0 && q.ear !== n) { q.ear = n; fox.evL += 4.4; wait(.15).then(() => { fox.evL += 3.4; }); }
   }
 
