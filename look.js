@@ -41,6 +41,6 @@ window.makeLook = (G, H) => {
     const g = o.id[0] === 'g', big = pic(o, 'big'), end = f => { H.B.onClose = null; H.B.close(); r(); f?.(); }; Sound.win(); H.B.ui.panel(o.t, g ? 'New glass for your marbles' : 'A new scarf for Fibs', h('div', 'lkn', big), h('p', 'fx', o.from), h('p', 'fx lkw', o.did), btn('cta', () => end(() => { put(o); worn = o; pose('happy', 2.4); say(o.say, 3.6); }), g ? 'Play with it' : 'Put it on her'), btn('txt', () => end(), 'Keep it in the wardrobe')); $('sheet').classList.add('lkr'); H.B.onClose = () => { $('sheet').classList.remove('lkr'); r(); };
     wait(.35).then(() => { G.firework?.(); for (let i = 0; i < 26; i++) P(i % 2 ? 'flare' : 'dot', rnd(-200, 200), G.H * .3 + rnd(-120, 120), rnd(-200, 200), rnd(-420, -80), rnd(.6, 1.4), rnd(8, 24), [2.4, 1.7, .7], { g: 600, tw: 1 }); });
   });
-  const strip = () => btn('lfb', () => open(), h('span', '', pic(k().g ? GLASS[k().g] : SCARF[k().s])), h('b', '', 'The wardrobe'), h('small', '', `${mine()} of ${ALL.length}`));
+  const strip = () => btn('lfb', () => open(), h('span', '', pic(k().g ? GLASS[k().g] : SCARF[k().s])), h('b', '', 'The wardrobe'), h('small', '', mine() < ALL.length ? `${mine()} pieces` : 'Every piece'));
   return { open, due, reveal, strip, of, ALL, GLASS, SCARF, pic, have, put, k, get glass() { return S()?.lk?.g || 0; }, get scarf() { return S()?.lk?.s || 0; } };
 };

@@ -213,5 +213,5 @@ window.makeHearth = (G, H) => {
   // v knihe na strane človeka: čo z jeho vecí má hráč v izbe
   const from = id => KEYS.filter(k => has(k) && SLOT[k].v[has(k) - 1][0] === id).map(k => SLOT[k].v[has(k) - 1][1]);
   return { get on() { return !!o; }, get o() { return o; }, SLOT, KEYS, BOX, LAYER, open, due, late, next, card, cnt, full, has, from, tick, draw, down, move, up, touch, free, choose, pick: i => picked?.(i), back: () => away(), pt, asleep, rouse, DREAM, get known() { return !!S()?.hm && !guest(); },
-    strip() { const b = S().hm?.z?.b || 0, l = DREAM.filter((t, i) => b >> i & 1); return l.length ? [H.B.ui.fold('Said in her sleep', `${l.length} of ${DREAM.length}`, h('ul', 'saw notes', ...l.map(t => h('li', '', h('span', '', t))), h('li', 'chg', h('span', '', 'She sleeps in your room, sometimes. She cannot lie in her sleep.'))))] : []; } };
+    strip() { const b = S().hm?.z?.b || 0, l = DREAM.filter((t, i) => b >> i & 1); return l.length ? [H.B.ui.fold('Said in her sleep', l.length < DREAM.length ? `${l.length}` : 'all', h('ul', 'saw notes', ...l.map(t => h('li', '', h('span', '', t))), h('li', 'chg', h('span', '', 'She sleeps in your room, sometimes. She cannot lie in her sleep.'))))] : []; } };
 };

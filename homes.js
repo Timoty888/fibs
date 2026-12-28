@@ -1,6 +1,6 @@
 'use strict';
 // Stavby z kociek v meste: kedy na ktorú príde rad, ako sa na stavenisko odíde a vráti, a hotová stavba na mape presne taká, akú ju hráč postavil.
-// Je to oddych medzi guličkovými levelmi: nedá sa prehrať, nič nestojí a dá sa odložiť. Sama sa ponúkne po 5., 12. a 18. vyhratom leveli.
+// Je to oddych medzi guličkovými levelmi: nedá sa prehrať, nič nestojí a dá sa odložiť. Pekáreň sa ponúkne po 5. výhre, hodinársky dom po 12., poštová loď až po Verinom príbehu na móle: uprostred Mossovej uličky by odtrhla hráča od listov.
 window.makeHomes = (G, H) => {
   const { any, clamp, lerp, sc, st, wait, tween, spr, A, P, rnd, hot, TAU, say, pose, spotX, spotY, calm } = G, S = () => H.S, KS = ['bak', 'clk', 'sea'];
   // kde stavba v meste stojí: u, v = päta, w = šírka obrázka v podiele mesta, hu = koľko obrázka je nad pätou
@@ -8,11 +8,11 @@ window.makeHomes = (G, H) => {
   const WANT = {
     bak: { title: 'Mabel needs walls', why: 'She sells buns from her kitchen window. Her real bakery fell down.', get: ['Her bakery stands in town', 'A rest: you cannot lose'], cta: 'Build it', line: 'No marbles today. Bricks. They hardly roll.' },
     clk: { title: 'Barnaby has a plan', why: 'He wants his workshop back. He drew it years ago.', get: ['The clock house in town', 'A rest: you cannot lose'], cta: 'Build it', line: 'He drew plans. I improved one drawing.' },
-    sea: { title: 'Moss needs a ship', why: 'Moss has all the mail and no ship.', get: ['His ship in the harbour', 'A rest: you cannot lose'], cta: 'Build her', line: 'A whole ship. Foxes float, by the way. Badly.' }
+    sea: { title: 'Moss needs a ship', get why() { return H.B.stage('tallship') ? 'The tall one is for looking at. The mail wants a quick one.' : 'He has all the mail, and nothing to sail it in.'; }, get: ['His ship in the harbour', 'A rest: you cannot lose'], cta: 'Build her', line: 'A whole ship. Foxes float, by the way. Badly.' }
   };
-  const wins = () => S().lv + KS.reduce((n, k) => n + H.lane.count(k), 0), of = k => S().site?.[k];
-  const due = any_ => KS.find(k => !of(k) && wins() >= SITES[k].from && (any_ || S().skip?.[k] === undefined || wins() - S().skip[k] > 2));
-  const step = k => { const d = SITES[k], p = S().part?.[k], q = AT[k]; return { kind: 'site', id: k, site: k, face: d.who, u: q.u, at: () => [spotX(q), spotY(q) - 14], ...WANT[k], ...(p?.p ? { why: `${Math.max(1, (d.rows || 26) - p.b)} rows to go. The wall is where you left it.`, cta: 'Keep building' } : {}) }; };
+  const wins = () => S().lv + KS.reduce((n, k) => n + H.lane.count(k), 0), pace = k => k === 'sea' ? H.kin.total() : wins(), of = k => S().site?.[k], ripe = k => k === 'sea' ? !!S().part?.sea || H.lane.full('pier') : wins() >= SITES[k].from;
+  const due = any_ => KS.find(k => !of(k) && ripe(k) && (any_ || S().skip?.[k] === undefined || pace(k) - S().skip[k] > 2));
+  const step = k => { const d = SITES[k], p = S().part?.[k], q = AT[k]; return { kind: 'site', id: k, site: k, face: d.who, u: q.u, at: () => [spotX(q), spotY({ u: q.u, v: Math.min(q.v, .985) }) - 14], ...WANT[k], ...(p?.p ? { why: `${Math.max(1, (d.rows || 26) - p.b)} rows to go. The wall is where you left it.`, cta: 'Keep building' } : {}) }; };
   // ---------- odchod na stavenisko a návrat ----------
   const black = (v, d) => { const a = sc.black || 0; return tween(d, t => { sc.black = lerp(a, v, t); }); };
   const SEEN = { // kto si novú stavbu všimne a čo si o nej myslí
@@ -25,7 +25,7 @@ window.makeHomes = (G, H) => {
       keep: p => { (s.part ||= {})[k] = p; H.save(); },
       won: r => { const old = of(k), best = old?.best || 0, light = old ? 5 + r.stars * 3 : 30 + r.stars * 5; (s.site ||= {})[k] = { ...r, stars: Math.max(r.stars, old?.stars || 0), best: best ? Math.min(best, r.put) : r.put, n: (old?.n || 0) + 1 }; if (s.part) delete s.part[k]; s.due = (s.due || 0) + light; if (!old) { H.F.trust(SITES[k].who, 1); for (const [id, t] of SEEN[k](r)) H.F.echo(id, t); } H.save(); load(k, 1); return { light, best, to: H.B.aim()?.t }; }
     });
-    if (q === 'fail') say('The road to the yard is foggy. Try again in a moment.', 3.4); if (q === 'redo') { if (s.part) delete s.part[k]; return go(k); } if (q === 'left' && !of(k)) { (s.skip ||= {})[k] = wins(); H.save(); }
+    if (q === 'fail') say('The road to the yard is foggy. Try again in a moment.', 3.4); if (q === 'redo') { if (s.part) delete s.part[k]; return go(k); } if (q === 'left' && !of(k)) { (s.skip ||= {})[k] = pace(k); H.save(); }
     Sound.quiet(1, .6); sc.map = 1; sc.board = 0; sc.black = 1; const e = H.enter(2); black(0, .6); if (q === 'done' && !view) { (H.S.tall ||= { l: [] }).w = H.kin.total(); /* dve stavby hneď po sebe by boli veľa */ const b = G.L.b.m, u = sc.cu; sc.cu = clamp(AT[k].u, .5 - b, .5 + b); wait(.45).then(() => pop(k)); wait(2.8).then(() => { if (H.m.on && !H.m.sheet && !H.m.drag && Math.abs(sc.cu - clamp(AT[k].u, .5 - b, .5 + b)) < .01) H.to('cu', u, 1.1); }); } if (q === 'left' && !view && !of(k)) wait(1).then(() => { pose('kind', 2); say('The wall will wait. Walls are good at that.', 3.2); }); return e;
   }
   // ---------- hotová stavba ako jeden obrázok: poskladá sa raz z dielov, potom už nezaberá pamäť ----------
@@ -68,5 +68,5 @@ window.makeHomes = (G, H) => {
   }
   const tap = (x, y) => { const k = KS.find(k => { if (!M[k]) return; const g = geo(k); return Math.abs(x - g.x) < g.w * .8 && y < g.y + 10 && y > g.y - g.h * g.up * .92; }); if (!k) return false; H.visit(k); return true; };
   const tags = () => KS.filter(k => of(k)).map(k => ({ k, name: k === 'sea' ? of(k).label || 'The mail ship' : k === 'bak' ? 'Mabel’s bakery' : 'The clock house', at: () => { const g = geo(k); return [g.x, g.y - g.h * g.up * .98]; } }));
-  return { KS, geo, due, step, go, pop, draw, tap, tags, warm, wins, of, WANT, AT };
+  return { ripe, KS, geo, due, step, go, pop, draw, tap, tags, warm, wins, of, WANT, AT };
 };

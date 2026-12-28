@@ -11,7 +11,7 @@ window.makeDesk = (G, H) => {
   // čo o kameni povie jeho majiteľ potom v meste
   const TELL = ['The red stone in your table was on my gran\u2019s best hat. She wore it to argue.', 'The green stone in your table is from my first clock. It ran backwards. I still miss it.', 'Yellow stone in your table? Came out of a fish. Did not ask the fish.'];
   // kto začína nový kus stola: jeho tvár a tri slová pri mieste, ktoré práve opravil
-  const BY = { 1: ['wren', 'Wren scrubbed this bit'], 7: ['otto', 'Otto oiled this bit'], 13: ['juno', 'Juno polished this bit'], 19: ['moss', 'Moss is fixing your bench'], 25: ['truly', 'Truly measured this bit twice'] };
+  const BY = { 1: ['wren', 'Wren scrubbed your table'], 7: ['otto', 'Otto oiled your table'], 13: ['juno', 'Juno polished your table'], 19: ['moss', 'Moss is fixing your bench'], 25: ['truly', 'Truly measured your table twice'] };
   const DONE = { 18: ['juno', 'I did the last bit of your table! While running past! Did you see? Nobody saw!'], 30: ['truly', 'Your bench is straight now. I sat on it to be sure. Then I sat on it because it was nice.'] };
 
   // ---------- poradie opráv: štyri rohy majú vlastné čísla 1 až 4, ostatné polia idú od roha svojej uličky ďalej ----------
