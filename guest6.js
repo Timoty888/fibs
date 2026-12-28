@@ -101,7 +101,7 @@ window.makeGuest6 = (G, U) => {
     const h = document.createElement('canvas'), k = h.getContext('2d'); h.width = h.height = 160; k.translate(80, 84); k.lineWidth = 7; k.lineJoin = 'round'; k.strokeStyle = '#fff'; k.beginPath(); k.moveTo(0, 38); k.bezierCurveTo(-64, -6, -30, -48, 0, -20); k.bezierCurveTo(30, -48, 64, -6, 0, 38); k.closePath(); k.stroke(); heart = G.R.texture(h, { mip: true });
   }
   const tile = (i, on, x, y, s, rot, col, al) => spr([i / 6, on ? .5 : 0, (i + 1) / 6, on ? 1 : .5], x, y, s, s, rot, col, al);
-  const seat = d => { const L = G.L, k = L.fs, y = d.y || 0; return [L.fx + lerp(26, 150, y) * k, L.fy - lerp(150, 330, y) * k]; };
+  const seat = d => { const L = G.L, k = L.fs, y = d.y || 0; return [L.fx + lerp(26, 322, y) * k, L.fy - (lerp(150, 104, y) + 190 * y * (1 - y)) * k]; }; // spod šálu ho položí na stôl vedľa seba, nech ho nezakryje jej vlastná bublina
   function drawTop(d) { // nad tmou: hladké tmavé guľky, naznačené lampáše, svetlo lampášov
     const R = G.R, T = G.T, t = G.time, b = sc.board; if (b < .02) return; if (!ball) make(); const top = G.L.by - 3.5 * C; R.mode('sprite', ball); const one = (x, y, z) => { const al = clamp((.62 - G.beam.at(x, y)) / .30) * clamp((y - top) / 50) * b; if (al > .01) spr(G.U1, x, y, 73 * z, 73 * z, 0, [1, 1, 1], al * .96); };
     for (const m of G.marbles) if (m.k < 5 && !m.dead && !m.wrap) one(m.px + m.ox, m.py + m.oy, m.s * (m.sm ?? 1));
