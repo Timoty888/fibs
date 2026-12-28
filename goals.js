@@ -4,7 +4,7 @@ window.makeGoals = G => {
   // druhá hviezda ľahšia, tretia ťažšia; čísla sú podľa toho, čo dosiahli skúšobní hráči, ktorí o cieľoch nevedeli (asi polovica a štvrtina hier); premerané znova vo Version 125: testy/starstat.js + starsum.py
   const OF = {
     oven: 'comet 1,chain 4', clock: 'sun 1,left 3', tide: 'spark 1,chain 5', wheel: 'left 3,big 28',
-    b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 5', b4: 'solo,step 22', b5: 'left 4,comet 2', b6: 'last,sun 3',
+    b1: 'step 2,chain 5', b2: 'spark 1,chain 5', b3: 'ball 20,left 3', b4: 'solo,step 22', b5: 'left 4,comet 2', b6: 'last,sun 3',
     c1: 'left 4,chain 4', c2: 'big 44,spark 3', c3: 'chain 4,step 6', c4: 'ball 18,cat 3', c5: 'last,comet 5', c6: 'chain 5,step 8', 'c6:barn': 'chain 5,big 44',
     h1: 'step 3,big 40', h2: 'ball 21,step 2', h3: 'left 4,spark 3', h4: 'last,big 48', h5: 'last,left 4', h6: 'solo,comet 5',
     p1: 'step 10,big 36', p2: 'chain 5,step 36', p3: 'left 4,ball 21', p4: 'step 20,chain 5', p5: 'step 2,big 60', p6: 'comet 3,left 3',
@@ -51,7 +51,7 @@ window.makeGoals = G => {
   function reset(d, o = {}) { list = pick(d); M = zero(); have0 = 0; pops = 0; rolled = 0; held = list.map(() => 1); hide(); if (!o.quiet && list.length) intro = 1; }
   let intro = 0, held = [];
   // po rozdaní dosky sa na chvíľu ukáže, za čo sú ďalšie dve hviezdy
-  function hello() { if (!intro || st.tut || G.saying && !M.mv || G.world_?.desk?.busy) return; intro = 0; if ((G.world_?.S.n ?? 9) > 3) { open('hi', 4.5, rows().slice(1)); } } // najprv to, čo robiť, až potom hviezdy: naraz nikdy oboje
+  function hello() { if (!intro || st.tut || G.saying && !M.mv || G.world_?.desk?.busy) return; intro = 0; const n = G.world_?.S.n ?? 9; if (n > 3 && n < 13 && !M.mv) open('hi', 4.5, rows().slice(1)); } // najprv to, čo robiť, až potom hviezdy: naraz nikdy oboje; po prvom ťahu ani po trinástich výhrach sa už samy neotvoria, ťuknutie na hviezdy ich ukáže vždy
   function mark() { have0 = lvl.have; pops = 0; rolled = 0; M.mv = (M.mv || 0) + 1; if (mode === 'hi') hide(); /* kto už hrá, tomu nič nezavadzia; ťuknutím na hviezdy sa dajú prečítať kedykoľvek */ }
   function ev(k, n = 1) { if (G.lvl.bis) return; /* oslava po výhre sa už nepočíta */
     if (st.tut || !lvl.def) return; if (/^k\d$/.test(k)) { M.pop[+k[1]] += n; pops += n; M.big = Math.max(M.big, pops); } else if (k === 'chain') M.chain = Math.max(M.chain, n); else if (k === 'ball') { M.ball = Math.max(M.ball, n); rolled = 1; } else if (k === 'merge' || k === 'spark') M.spark += n; else if (k === 'make') M.comet += n; else if (k === 'sun' || k === 'cat' || k === 'help') M[k] += n; else return; check();

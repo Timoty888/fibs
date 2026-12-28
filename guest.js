@@ -118,5 +118,5 @@ window.makeGuest = G => {
   }
   const key = () => job() === 'secret' ? 'c' + (D()?.known ? D().k : '?') : job() === 'seek' && bear.width ? 'b' : 'g' + X.ready();
   const own = f => (...a) => D() && x()?.[f]?.(D(), ...a), touch = own('touch'), beat = own('beat'), roll = own('roll'), work = own('work'), see = own('see'), wall = (r, c) => !!own('wall')(r, c); // háčiky len pre niektoré pravidlá
-  return { tap: own('tap'), miss: own('miss'), hid: own('hid'), over: own('over'), knew: own('knew'), touch, beat, roll, work, see, wall, get rule() { return x(); }, start, pop, value, turn, flip, hello, keep, back, rest, reveal, tick, draw, drawTop, icon, key, cand, get d() { return D(); } };
+  return { tap: own('tap'), miss: own('miss'), hid: own('hid'), over: own('over'), knew: own('knew'), touch, beat, roll, work, see, wall, get rule() { return x(); }, start, pop, value, turn, flip, hello, keep, back, rest, reveal, resume: () => { const d = D(); if (d?.lost) { d.lost = 0; d.ear = 0; } }, tick, draw, drawTop, icon, key, cand, get d() { return D(); } };
 };

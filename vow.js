@@ -22,7 +22,7 @@ window.makeVow = (G, H) => {
   async function place() { // človek položí vec na dosku
     on = null; tempted = 0; const id = owner(); if (st.promise !== 1 || !id || st.over) return; const m = spot(); if (!m) return; who = id; kind = OF[id] || 'bun'; const t = THING[kind], x0 = G.L.hud.x, y0 = G.L.hud.y + 60; st.busy = true; Sound.lift(); const X = cx(m.c), Y = cy(m.r); shown = 0; const o = fly = { x: x0, y: y0, s: .5 }; await tween(.62, t => { o.x = lerp(x0, X, t) + Math.sin(t * Math.PI) * (X > 0 ? 170 : -170); o.y = lerp(y0, Y, t); o.s = lerp(.5, 1.25, t); if (Math.random() < .7) P('dot', o.x + rnd(-24, 24), o.y + rnd(-24, 24), rnd(-30, 30), rnd(-20, 60), rnd(.4, .9), rnd(4, 9), THING[kind].col, { tw: 1 }); }, E.io); fly = null;
     if (m.dead || st.over) { st.busy = false; return; } burst(m.px, m.py, G.COL[m.k], .4); m.k = K; m.hp = 0; m.cold = m.coldTo = 0; m.sv += 9; Sound.land(1, X / 520); shake(4); P('ring', X, Y, 0, 0, .5, 60, t.col, { grow: 1.6 }); tween(.35, t => { m.flash = 1 - t; }); st.busy = false; G.kit();
-    H.F.bubble(who, any(t.ask), X, Y - 70); if (!(S().tips ||= {}).vow) wait(3.4).then(() => { if (!st.over && piece() && !st.busy) { S().tips.vow = 1; H.save(); pose('l_r', 3.4); say('You swore not to touch that. It sits there. Watching.', 4.6); } });
+    H.F.bubble(who, any(t.ask), X, Y - 70); if (!(S().tips ||= {}).vow) wait(3.4).then(() => { if (!st.over && piece() && !st.busy) { S().tips.vow = 1; H.save(); pose('l_r', 3.4); say('Nobody pops that one. It sits there. Watching.', 4.6); } });
   }
   let fly = null;
   // ---------- podržanie ----------
@@ -33,7 +33,7 @@ window.makeVow = (G, H) => {
     if (Math.random() < dt * 60 * q) { const a = rnd(TAU); P('streak', m.px + Math.cos(a) * 150, m.py + Math.sin(a) * 150, -Math.cos(a) * 520, -Math.sin(a) * 520, .26, 22, THING[kind].col, { st: 1 }); } if (o.t >= HOLD) { on = null; smash(); }
   }
   async function smash() { // slovo je preč: veľký výbuch, päť ťahov, a v meste niečo zhasne
-    if (st.promise !== 1) return; const m = piece(); st.promise = -1; st.over = false; st.busy = true; G.clearHint(); H.broke(); Feel.buzz([30, 40, 90]);
+    if (st.promise !== 1) return; const m = piece(); st.promise = -1; st.over = false; st.busy = true; G.dig?.resume(); G.guest?.resume(); G.clearHint(); H.broke(); Feel.buzz([30, 40, 90]);
     if (m) { m.liftTo = 0; const x = m.px, y = m.py, r0 = m.r, c0 = m.c; Sound.inhale?.(.2); await tween(.2, t => { m.s = 1 + .35 * t; m.flash = t; }, E.in); G.grid[m.r][m.c] = null; m.dead = true; G.marbles.splice(G.marbles.indexOf(m), 1); boom(x, y, 1.35, [G.COL[1], G.COL[0], G.COL[6]]); shock(x, y, 26, 1000); Sound.boom(1); for (let i = 0; i < 30; i++) { const a = rnd(TAU), v = rnd(180, 900); P(i % 2 ? 'shard' : 'shard2', x, y, Math.cos(a) * v, Math.sin(a) * v - 160, rnd(.6, 1.4), rnd(12, 30), THING[kind].col, { g: 900, rot: rnd(TAU), vr: rnd(-10, 10), drag: 1 }); }
       word('BROKEN!', G.L.by - 60, 1.5, 1, { col: [.45, .5, .75] }); shake(18); const l = G.marbles.filter(q => Math.hypot(q.r - r0, q.c - c0) < 2.6).map(q => ({ m: q, d: .03 + Math.hypot(q.r - r0, q.c - c0) * .06, pw: 1, ball: true })); await G.blast(l, 3); }
     else word('BROKEN!', G.L.by - 60, 1.4, 1, { col: [.45, .5, .75] });

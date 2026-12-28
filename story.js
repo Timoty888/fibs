@@ -85,7 +85,7 @@ window.makeStory = G => {
     await turn(...STEP[1]); to('dim', .66, .8); const w1 = any(lit().filter(q => q.type === 'w' && seen(q))); if (w1) mini(w1, 'Is it morning?'); await wait(.7);
     pose('advise', 1.6); say('Now four. Watch.', 4); await turn(...STEP[2]); clearHint(); const co = G.marbles.find(m => m.k === 5); if (co) { co.cold = co.coldTo = 0; }
     // sklená guľa dopadne na stojan ešte pred výbuchom, aby si ju kométa začala plniť
-    pose('wow', 1.2); st.charge = 0; tween(.6, t => { sc.ball = t; }, t => t < .7 ? (t / .7) ** 2 : 1 - .09 * Math.sin((t - .7) / .3 * Math.PI)).then(() => { sc.ball = 1; }); later(.42, () => { Sound.land(1, .5); Sound.bell(4, 0, .08); }); await wait(.55); say('Ooh. A comet. Pull it that way.', 5);
+    pose('wow', 1.2); st.charge = 0; tween(.6, t => { sc.ball = t; }, t => t < .7 ? (t / .7) ** 2 : 1 - .09 * Math.sin((t - .7) / .3 * Math.PI)).then(() => { sc.ball = 1; }); later(.42, () => { Sound.land(1, .5); Sound.bell(4, 0, .08); }); await wait(.55); say('Ooh. A comet. Pull it up and across.', 5);
     await aim(co, AIM, () => { st.charge = .06; }); // kométa, za ňou pripravená reťaz piatich
     for (const m of G.marbles) if (m.coldTo) later(.02 * (m.r + m.c), () => { m.coldTo = 0; m.sv += 3; }); to('dim', 1, 1.3); Sound.quiet(1, 1); Sound.energy = .4; fox.wag = 1; pose('happy', 2); await wait(1.2); say('I felt that in my tail.', 2.4); await wait(1.7);
     queue = null; pose('kind', 1.4); say('Your turn. No rush.', 3); await turn(); await turn();

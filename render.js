@@ -131,8 +131,8 @@ void main(){ vec2 p=vq*.5+.5; float ix=vp.z,lim=.535; if(ix>99.){ ix-=100.; lim=
  o=vec4(q*al,al); }`;
 // Ticho: studená hmla na políčkach dosky, 9x9 maska (okraj prázdny)
 const FS_FOG = HEAD + NOISE + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform sampler2D T; uniform float time;
-void main(){ vec2 p=vuv*9.; float n1=fbm(p*.055+vec2(time*.006,time*.003)),n2=fbm(p*.11+vec2(-time*.010,.4)); vec2 w=(vec2(n1,n2)-.47)*1.1; float d=texture(T,vuv+w/9.).r; d=smoothstep(.26,.74,d+(n2-.47)*.55); if(d<.01) discard;
- float wisp=1.-smoothstep(0.,.075,abs(n1-.49)); float top=smoothstep(.45,.65,n2); vec3 c=mix(vec3(.018,.010,.060),vec3(.085,.055,.20),top); c+=vec3(.42,.30,.80)*wisp*wisp*.55; float edge=d*(1.-d)*4.; c+=vec3(.22,.12,.50)*edge*.55; float a=d*(.70+.12*top-.10*wisp); o=vec4(c*a,a); }`;
+void main(){ vec2 p=vuv*9.; float n1=fbm(p*.055+vec2(time*.006,time*.003)),n2=fbm(p*.11+vec2(-time*.010,.4)); vec2 w=(vec2(n1,n2)-.47)*1.1; float d=texture(T,vuv+w/9.).r; d=smoothstep(.26,.74,d+(n2-.47)*.55); /* vlastné políčko: čo je v hmle, má celé sivý závoj, čo je čisté, je naozaj čisté */ float own=texelFetch(T,ivec2(clamp(p,0.,8.99)),0).r; vec2 ce=abs(fract(p)-.5); float sq=smoothstep(.52,.36,length(max(ce-.24,0.))+.24); d=max(d*mix(.22,1.,smoothstep(.02,.5,own)),own*sq*.96); if(d<.01) discard;
+ float wisp=1.-smoothstep(0.,.075,abs(n1-.49)); float top=smoothstep(.45,.65,n2); vec3 c=mix(vec3(.018,.010,.060),vec3(.085,.055,.20),top); c+=vec3(.42,.30,.80)*wisp*wisp*.55; c+=vec3(.050,.042,.105)*own*sq; float edge=d*(1.-d)*4.; c+=vec3(.22,.12,.50)*edge*.55; float a=d*(.70+.12*top-.10*wisp); o=vec4(c*a,a); }`;
 // príliv: priesvitná voda cez spodné rady, prúdi doprava
 const FS_SEA = HEAD + NOISE + `in vec2 vq,vuv,vw; in vec4 vc,vp; uniform float time,push;
 void main(){ float x=vw.x,y=(vq.y*.5+.5)*592.-24.; float s=sin(x*.013-time*1.6)*7.+sin(x*.029-time*2.7+1.)*4.+push*10.*sin(x*.02-time*6.); float d=y-s; float a=smoothstep(-2.,2.,d); if(a<=0.) discard; float t=time*.05+push*.05; vec2 q=vec2(x*.0016-t,y*.0021);

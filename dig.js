@@ -30,7 +30,12 @@ window.makeDig = G => {
     const ks = def.find || choose(def.need); let l = []; for (let g = 0; g < 400 && l.length < ks.length; g++) { l = []; for (const k of ks.slice().sort((a, b) => big(b) - big(a))) { const [, , w0, h0] = IT[k].a; for (let i = 0; i < 40; i++) { const v = w0 !== h0 && Math.random() < .5, w = v ? h0 : w0, h = v ? w0 : h0, o = { k, v, w, h, r: Math.random() * (N - h + 1) | 0, c: Math.random() * (N - w + 1) | 0, got: 0, n: 0 }; if (!(def.sand && cells(o).some(([r, c]) => def.sand[r][c] === '0')) && !l.some(q => o.r < q.r + q.h + 0 && q.r < o.r + o.h && o.c < q.c + q.w && q.c < o.c + o.w)) { l.push(o); break; } } } }
     const map = def.sand, s = [...Array(N)].map((_, r) => [...Array(N)].map((_, c) => map ? +map[r][c] : 1)); return { s, a: s.map(r => r.map(v => v)), l, tray: ks.map(k => l.find(o => o.k === k)) };
   }
-  function start(def) { lvl.dig = null; dry = said = mine = 0; glint = 3; if (def.job !== 'dig') return; G.loadT('finds', 'finds.webp'); lvl.dig = bury(def); lvl.need = lvl.dig.l.length; }
+  let mem = null; /* po prehre ostane všetko tam, kde to bolo: „Now you know where it was“ musí byť pravda */
+  function start(def) {
+    lvl.dig = null; dry = said = mine = 0; glint = 3; const was = mem; mem = null; if (def.job !== 'dig') return; G.loadT('finds', 'finds.webp'); lvl.dig = bury(def);
+    if (was?.id === def.id && was.l.length === lvl.dig.l.length) { const d = lvl.dig; d.l = was.l.map(o => ({ ...o, got: 0, n: 0 })); d.tray = was.tray.map(k => d.l.find(o => o.k === k)); }
+    if (def.id === 'p5') { const o = lvl.dig.l.find(q => q.k === 'logbook') || lvl.dig.l[0], [r, c] = cells(o)[0]; lvl.dig.s[r][c] = lvl.dig.a[r][c] = 0; o.n = 1; } /* prvý roh denníka trčí z piesku už na začiatku */
+    lvl.need = lvl.dig.l.length; }
 
   // ---------- kopanie ----------
   function grains(x, y, n) { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(60, 330); P('dot', x + rnd(-44, 44), y + rnd(-44, 44), Math.cos(a) * v, Math.sin(a) * v - 150, rnd(.4, .85), rnd(3, 8), any([[1.05, .74, .44], [.86, .58, .34], [1.2, .92, .6]]), { g: 1100, drag: 1, add: .15 }); } }
@@ -53,8 +58,10 @@ window.makeDig = G => {
   }
   const rest = async () => { for (let i = 0; i < 40 && D()?.l.some(o => o.fly); i++) await wait(.1); };
   async function reveal() { // po prehre piesok ustúpi: takto blízko to bolo
-    const d = D(), l = d?.l.filter(o => !o.got) || []; if (!l.length) return; S.wave(); for (const o of l) for (const [r, c] of cells(o)) if (d.s[r][c]) { d.s[r][c] = 0; grains(cx(c), cy(r), 5); } d.lost = 1; await wait(1.5);
+    const d = D(), l = d?.l.filter(o => !o.got) || []; if (!l.length) return; mem = { id: lvl.def.id, l: d.l.map(({ k, v, w, h, r, c }) => ({ k, v, w, h, r, c })), tray: d.tray.map(o => o.k) }; d.s0 = d.s.map(r => r.slice()); S.wave(); for (const o of l) for (const [r, c] of cells(o)) if (d.s[r][c]) { d.s[r][c] = 0; grains(cx(c), cy(r), 5); } d.lost = 1; await wait(1.5);
   }
+
+  function resume() { const d = D(); if (!d?.s0) return; d.s = d.s0; d.s0 = null; d.lost = 0; mem = null; } // hrá sa ďalej (porušený sľub, ťahy navyše): more piesok vráti, inak by sa odkryté veci už nedali vykopať
 
   // ---------- rady: koľko má guľka cenu, čo sa ukáže, čo povie Fibs ----------
   const near = (r, c) => D().l.some(o => !o.got && o.n && !open(r, c) && cells(o).some(([a, b]) => open(a, b) && Math.abs(a - r) + Math.abs(b - c) === 1)), value = m => { const d = D(); return !d || !d.s[m.r]?.[m.c] ? 0 : near(m.r, m.c) ? 3 : .8; };
@@ -115,5 +122,5 @@ window.makeDig = G => {
     const row = () => { const l = lvl.dig?.l.filter(o => o.got) || []; return l.length ? h('div', 'lfrow', ...l.map(o => h('span', f()[o.k] < 2 || IT[o.k].log ? 'new' : '', pic(o.k)))) : null; };
     return { open: () => open(), back, due, found, row, pic, strip: () => found().length ? btn('lfb', () => open(), h('span', '', pic(found().at(-1))), h('b', '', 'Lost and found'), h('small', '', found().length < KS.length ? `${found().length} given back` : 'All given back')) : null };
   }
-  return { IT, KS, home, start, pop, turn, hello, value, tick, draw, drawTop, keep, back, rest, reveal, has, near };
+  return { IT, KS, home, start, pop, turn, hello, value, tick, draw, drawTop, keep, back, rest, resume, reveal, has, near };
 };

@@ -25,6 +25,7 @@ window.makeTells = G => {
 
   // ---------- tvrdenie ----------
   async function ask(o = {}) {
+    if (G.chair?.away) return; 
     const f = mem(), t = o.t || (f.n < 3 ? 'gift' : any(f.n < 6 ? ['gift', 'warn', 'warn'] : ['gift', 'warn', 'pair'])), lie = o.lie ?? Math.random() < .5, side = Math.random() * 2 | 0, sig = o.sig || signs(lie); used++;
     const inn = t === 'gift' ? [lie ? 0 : 5] : t === 'warn' ? [lie ? 6 : 0] : [0, 1].map(i => (i === side) === !lie ? 5 : 0); items = place(inn.length).map((p, i) => orb(...p, inn[i])); // 0 = Hush, 5 = kométa, 6 = slnko
     const q = fibs.ask = { t, lie, side, sig, at: o.at, shown: 0, ear: 0 }; Sound.whisper?.(); pose('l_ur', 9); fox.sv += 4; say('Hmm...', 9); Sound.bell(4, 0, .1); Sound.bell(9, .12, .1);
