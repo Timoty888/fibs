@@ -53,7 +53,7 @@ window.makeDesk = (G, H) => {
     }
     if (kept !== undefined && !add) { q[2] |= 1 << kept; H.save(); const [x, y] = spot(kept); P('ring', x, y, 0, 0, .9, 24, [.5, .4, .9], { grow: 1.6 }); Sound.tock?.(); label(WHO[kept], KEPT[kept], x, y - 104); }
     if (n > val) {
-      const from = val, top = from < TOP, m = Math.min(n, TOP) + 4, at = top ? cells(m) : [-90, 0, 90].map(d => [((Math.min(n, ALL) - TOP - .5) / (ALL - TOP) - .5) * G.W * .9 + d, G.L.B - 90]), c = at.reduce((a, p) => [a[0] + p[0] / at.length, a[1] + p[1] / at.length], [0, 0]), by = Object.keys(BY).map(Number).reverse().find(k => k > from && k <= n && n - k < 3 && H.F.met(BY[k][0])); q[1] = n; if (DONE[n]) H.F.echo(...DONE[n], 8); H.save();
+      const from = val, top = from < TOP, m = Math.min(n, TOP) + 4, at = top ? cells(m) : [-90, 0, 90].map(d => [((Math.min(n, ALL) - TOP - .5) / (ALL - TOP) - .5) * G.W * .9 + d, G.L.B - 90]), c = at.reduce((a, p) => [a[0] + p[0] / at.length, a[1] + p[1] / at.length], [0, 0]), by = Object.keys(BY).map(Number).reverse().find(k => k > from && k <= n && n - k < 3 && H.F.met(BY[k][0])); if (by) { while (sc.board > .9 && !G.st.over && (G.st.played < 1 || G.saying || G.st.busy)) await wait(.4); /* nápis až po prvom ťahu, keď nikto nehovorí */ if (!(sc.board > .9) || G.st.over) { busy = 0; return; } } q[1] = n; if (DONE[n]) H.F.echo(...DONE[n], 8); H.save();
       chime(); dust(at); if (by) label(...BY[by], c[0], c[1] - 40); tween(.35, v => { hot = v; }); await tween(1.5, v => { val = from + (n - from) * v; }); val = n; await tween(.5, v => { hot = 1 - v; }); hot = 0;
     }
     busy = 0; drop();

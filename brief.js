@@ -16,7 +16,7 @@ window.makeBrief = (G, H) => {
   // rozhovor so sľubom má pre krátke príbehy vlastnú vetu, aby bolo jasné, čo sa sľubuje; celý aj tak čaká v knihe
   const short = (who, all, t) => { if (!t || fast !== 2) return 0; for (const x of all) lines.push([who, x]); cut++; said = t; return 1; };
   // pred rozhodnutím musí hráč vidieť, na čo sa ho pýtajú
-  function asked() { show(0); const l = last; last = null; if (l && G.gt - t0 < 2 && G.sayN === n0) { cut--; l(); } if (fast === 1) fast = 0; }
+  function asked(q) { /* q = otázka má vlastnú vetu nad tlačidlami, posledná veta sa už nevracia */ show(0); const l = last; last = null; if (l && !q && G.gt - t0 < 2 && G.sayN === n0) { cut--; l(); } if (fast === 1) fast = 0; }
   // krátky príbeh: posledná veta rozhovoru sa povie vždy
   async function tail() { if (fast !== 2) return; const l = last; last = null; fast = 0; if (!l || G.sayN !== n0) return; cut--; many = 0; l(); await H.beat(READ); many = 1; }
   // kým dole leží karta s ďalším krokom, je to len reč popri nej a Skip by bol pod ňou
@@ -32,7 +32,7 @@ window.makeBrief = (G, H) => {
     const q = me(), again = q.q; q.q = (q.q || 0) + 1; q.w = H.kin.total(); H.save(); mute = 1; try { pose('advise', 9); say(again ? 'Still skipping. My offer stands. Short stories?' : 'You skip when people talk. Shall I tell them to keep it short?', 30); await wait(.7); const v = await H.ask(['Keep it short', 'one line each'], ['Let them talk', 'I was in a hurry']); set(!v); pose(v ? 'happy' : 'kind', 4); say(v ? 'Good. Some of them have been practising.' : 'Done. One line each. The rest waits in your book.', 3.6); await wait(2.2); } finally { mute = 0; }
   }
   // päť scén, na ktorých stojí celý príbeh, sa neskracuje ani tomu, kto chce krátke príbehy (preskočiť sa dajú aj tie)
-  async function whole(f) { big++; try { return await f(); } finally { big--; } }
+  async function whole(f) { big++; many = 1; try { return await f(); } finally { big--; } }
   const set = v => { me().on = v ? 1 : 0; H.save(); };
 
   // ---------- kniha: čo si preskočil, to si môžeš prečítať ----------
