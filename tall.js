@@ -35,10 +35,11 @@ window.makeTall = (G, H) => {
   const queue = () => !H.pace.ok('tall') ? [] : H.kin.list.filter(o => o.ok && !has(o.i)).map(o => o.i), wins = () => H.kin.total(), part = () => S().part?.tall, next = () => { const q = queue(), p = part(), o = H.oath?.floor(); return p && q.includes(p.i) ? p.i : q.includes(o) ? o : q[0]; };
   // poschodie stojí svetlo, každé o kúsok viac: svetlo z výhier tak stále stavia mesto; rozostavané a už zaplatené sa neplatí znova
   const price = i => { const p = part(); return p && p.i === i || S().tall?.pd === i ? 0 : 120 + 40 * list().length; }, can = (i = next()) => i !== undefined && S().light >= price(i);
-  const due = () => { const i = next(); return i === undefined || !can(i) || S().skip?.tall === wins() || wins() < (S().tall?.w ?? -9) + 4 ? undefined : i; }; // ako hlavný krok najviac po každej štvrtej výhre
+  const won = () => { const p = part(); if (p && !guest()) p.b = Math.max(p.b || 0, Math.min(9, (p.b || 0) + 3)); }; /* začaté poschodie dostavajú susedia sami, hráč ho príde dokončiť */
+  const due = () => { const i = next(); return i === undefined || !can(i) || part() && 12 - (part().b || 0) > 3 || S().skip?.tall === wins() || wins() < (S().tall?.w ?? -9) + 4 ? undefined : i; }; // ako hlavný krok najviac po každej štvrtej výhre
   const nm = i => H.kin.WHO[i].n, floorName = n => `Floor ${n + 1}`;
   function step(i) {
-    const n = list().length, p = part(), first = !n && !p; return { kind: 'tall', id: i, tall: 1, face: 'k' + i, u: AT.u, at: () => [spotX(AT), spotY(AT) + 128], title: first ? 'A door on the hill' : `${nm(i)} wants a floor`, why: p ? `${12 - p.b} rows to go. The wall is where you left it.` : first ? `A door, a roof on a balloon, and no house in between. ${nm(i)} asks who lives there.` : WHO[i].w, get: [first ? `A home for ${nm(i)}` : `${floorName(n)} of the Tall House`, 'More light per win'], cta: p ? 'Keep building' : first ? 'Go up the hill' : 'Build it', cost: first && !S().tall?.see ? 0 : price(i) };
+    const n = list().length, p = part(), first = !n && !p; return { kind: 'tall', id: i, tall: 1, face: 'k' + i, u: AT.u, at: () => [spotX(AT), spotY(AT) + 128], title: first ? 'A door on the hill' : `${nm(i)} wants a floor`, why: p ? `${12 - p.b} rows to go. The neighbours laid the rest.` : first ? `A door, a roof on a balloon, and no house in between. ${nm(i)} asks who lives there.` : WHO[i].w, get: [first ? `A home for ${nm(i)}` : `${floorName(n)} of the Tall House`, 'More light per win'], cta: p ? 'Keep building' : first ? 'Go up the hill' : 'Build it', cost: first && !S().tall?.see ? 0 : price(i) };
   }
 
   // ---------- jedno poschodie poskladané do obrázka (840 x 456), svetlo v oknách podľa toho, či svieti ----------
@@ -104,5 +105,5 @@ window.makeTall = (G, H) => {
     function bells() { if (!n) { Sound.tone(150, 0, .08, .4, { to: 90 }); Sound.tone(150, .18, .08, .4, { to: 90 }); if (!e.classList.contains('tlk')) talk('fibs', any(['Nobody home. No home, either.', 'It opens. There is just more hill.'])); return; } l.forEach((o, j) => setTimeout(() => { if (el !== e) return; Sound.bell(NOTE[j], 0, .13); Sound.bell(NOTE[j] + 4, .05, .06); fl[j].classList.remove('hop'); void fl[j].offsetWidth; fl[j].classList.add('hop'); }, j * 230)); if (n > 2) talk('fibs', any(['That is the tune of your house. Nobody else has it.', 'Now they are all awake. Well done.'])); }
   }
   const go = () => { const i = next(); if (!list().length && !D().see && !part()) return view(); return build(i); };
-  return { has, due, queue, can, price, next, step, go, build, view, shut, warm: () => { if (T && T.n !== list().length) return warm(1); return warm(); }, draw, tap, tags, open, flat, WHO, AT, geo, get list() { return list(); }, get el() { return el; }, get T() { return T; } };
+  return { has, due, won, queue, can, price, next, step, go, build, view, shut, warm: () => { if (T && T.n !== list().length) return warm(1); return warm(); }, draw, tap, tags, open, flat, WHO, AT, geo, get list() { return list(); }, get el() { return el; }, get T() { return T; } };
 };

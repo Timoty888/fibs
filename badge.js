@@ -11,7 +11,7 @@ window.makeBadge = (G, H) => {
 
   // ---------- číslo ----------
   const no = (w = total()) => w < 325 ? Math.floor((Math.sqrt(8 * w + 1) - 1) / 2) : 25 + Math.floor((w - 325) / 25), at = n => n < 26 ? n * (n + 1) / 2 : 325 + (n - 25) * 25, until = n => Math.max(0, at(n) - total());
-  const D = () => S().kt, due = () => !!S().name && !H.post.guest && no() > (D()?.n || 0) && (!!D()?.n || built().length > 0) /* prvá príde, keď hráč v meste niečo postavil; dovtedy je vecí dosť */, soon = () => !!D() && !H.post.guest && no(total() + 1) > D().n, wins = n => n === 1 ? 'your next win' : `${n} wins`;
+  const D = () => S().kt, due = () => !!S().name && !H.post.guest && no() > (D()?.n || 0) && (!!D()?.n || built().length > 0 && total() > 7) /* prvá príde, keď hráč v meste niečo postavil a prešla novota izby a druhej ulice; dovtedy je vecí dosť */, soon = () => !!D() && !H.post.guest && no(total() + 1) > D().n, wins = n => n === 1 ? 'your next win' : `${n} wins`;
   const GLASS = [9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23]; // na ktorom čísle príde ktoré sklíčko do lampáša (panes.js)
   // čo prinesie ďalšia visačka; vždy pravda, bez Fibs
   const NEXT = { 5: 'A blank tag. That one you write.', 2: 'The old lines stay. You choose which one hangs.', 3: 'Six crayons, for your name.', 4: 'A stamp for your card. Any face you know.', 7: 'The last line can be yours.', 9: 'Somebody is wrapping a lamp.' }, brings = n => NEXT[n] || (n % 5 === 0 && n <= 50 ? 'Another blank tag for you.' : '') || (GLASS.includes(n) && (S().pn?.own.length || 0) <= GLASS.indexOf(n) ? 'New glass for your lamp.' : 'Only words. She is choosing them.');

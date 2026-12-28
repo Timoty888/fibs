@@ -3,7 +3,7 @@
 // Uložené je to isté, čo si pamätá Barnabyho vrátenie ťahu, plus čísla okolo (guľa, hviezdy, pomocníci).
 window.makeRun = (G, H) => {
   const KEY = 'fp_run', DAY = 864e5, { N, st, lvl, any, wait } = G; let from = null;
-  const NUMS = ['have', 'raw', 'turn', 'bird', 'handTo', 'clock', 'sec', 'go', 'cleared', 'crept', 'slot', 'songX', 'need', 'tok', 'pos', 'quota', 'flipK', 'wet', 'word'], STS = ['moves', 'free', 'charge', 'cols', 'lit', 'stars', 'played', 'kit', 'again', 'bestCombo', 'promise', 'fav'];
+  const NUMS = ['have', 'raw', 'turn', 'bird', 'handTo', 'clock', 'sec', 'go', 'cleared', 'crept', 'slot', 'songX', 'need', 'tok', 'pos', 'quota', 'flipK', 'wet', 'word', 'song'], STS = ['moves', 'free', 'charge', 'cols', 'lit', 'stars', 'played', 'kit', 'again', 'bestCombo', 'promise', 'fav'];
   // z objektov pravidiel len obyčajné údaje: žiadne guľky, obrázky ani rozbehnuté animácie
   const plain = o => o === undefined || o === null ? null : JSON.parse(JSON.stringify(o, (k, v) => v && typeof v === 'object' && (v instanceof Element || v instanceof Set || v instanceof Map || typeof v.then === 'function' || 'tvx' in v) ? undefined : v));
   const pick = (o, l) => Object.fromEntries(l.map(k => [k, o[k]])), whole = d => { let ok = 1; JSON.stringify(d, (k, v) => { if (typeof v === 'function') ok = 0; return v; }); return ok; };

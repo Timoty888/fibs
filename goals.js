@@ -51,9 +51,8 @@ window.makeGoals = G => {
   function reset(d, o = {}) { list = pick(d); M = zero(); have0 = 0; pops = 0; rolled = 0; held = list.map(() => 1); hide(); if (!o.quiet && list.length) intro = 1; }
   let intro = 0, held = [];
   // po rozdaní dosky sa na chvíľu ukáže, za čo sú ďalšie dve hviezdy
-  function hello() { if (!intro || st.tut || G.saying && !M.mv) return; intro = 0; if ((G.world_?.S.n ?? 9) > 3) { open('hi', 6.5, rows().slice(1)); hiT = G.time; } } // najprv to, čo robiť, až potom hviezdy: naraz nikdy oboje
-  let hiT = 0; // v prvých leveloch má prednosť samotná úloha
-  function mark() { have0 = lvl.have; pops = 0; rolled = 0; M.mv = (M.mv || 0) + 1; if (mode === 'hi') hideT = Math.min(hideT, Math.max(G.time + .5, hiT + 3.4)); }
+  function hello() { if (!intro || st.tut || G.saying && !M.mv || G.world_?.desk?.busy) return; intro = 0; if ((G.world_?.S.n ?? 9) > 3) { open('hi', 4.5, rows().slice(1)); } } // najprv to, čo robiť, až potom hviezdy: naraz nikdy oboje
+  function mark() { have0 = lvl.have; pops = 0; rolled = 0; M.mv = (M.mv || 0) + 1; if (mode === 'hi') hide(); /* kto už hrá, tomu nič nezavadzia; ťuknutím na hviezdy sa dajú prečítať kedykoľvek */ }
   function ev(k, n = 1) { if (G.lvl.bis) return; /* oslava po výhre sa už nepočíta */
     if (st.tut || !lvl.def) return; if (/^k\d$/.test(k)) { M.pop[+k[1]] += n; pops += n; M.big = Math.max(M.big, pops); } else if (k === 'chain') M.chain = Math.max(M.chain, n); else if (k === 'ball') { M.ball = Math.max(M.ball, n); rolled = 1; } else if (k === 'merge' || k === 'spark') M.spark += n; else if (k === 'make') M.comet += n; else if (k === 'sun' || k === 'cat' || k === 'help') M[k] += n; else return; check();
   }
