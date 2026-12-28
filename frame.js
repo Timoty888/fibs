@@ -15,7 +15,7 @@ window.makeFrame = G => {
     hits = [0, 0, 0, 0]; wob = [0, 0, 0, 0]; done = 0; roll = bun = null; want = fix = 0; if (!S() || st.tut) return; const d = S().fc, n = S().n || 0; G.loadT('corner', 'corner.webp'); n4 = n > 3 && n < 12 && !G.world_.S.told?.rim && !d?.n ? 1 : 0;
     if (d) { d.c.forEach((k, i) => { if (k === 9) d.c[i] = ORD.find(q => !d.c.includes(q)) || 1; }); if (d.c.every(k => k > 0) && S().lv > 1) fix = 1; }
     if (n < 6 || G.WIDE || top() < 560 /* na nízkom displeji niet nad rámom miesta */ || !(def.lane || def.id === 'night') || def.fog || def.dark || def.calm || def.fib || def.move?.wheel || G.world_?.far?.cast || G.perk?.sight || ['tide', 'dig', 'theory', 'ship', 'song'].includes(def.job) || def.bird || def.song || def.job === 'letter' && def.move?.heat /* na hornej hrane už niečo je */) return;
-    const o = d?.b || 0; if (!o || n - o >= 10 || n - o >= 6 && Math.random() < .4) { want = 1; for (const [k, f] of [['bunp', 'ds_bun.webp'], ['bunc', 'ds_crumbs.webp'], ['bun', 'st_bun.webp'], ['rimpaw', 'rimpaw.webp']]) G.loadT(k, f); }
+    const o = d?.b || 0; if (!G.fresh && (!o || n - o >= 10 || n - o >= 6 && Math.random() < .4)) { want = 1; for (const [k, f] of [['bunp', 'ds_bun.webp'], ['bunc', 'ds_crumbs.webp'], ['bun', 'st_bun.webp'], ['rimpaw', 'rimpaw.webp']]) G.loadT(k, f); }
   }
   function turn() { // po ťahu, keď sa nič iné nedeje
     if (bun?.cr && !bun.fell) bun.fell = .001; if (roll || !free()) return;

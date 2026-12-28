@@ -19,7 +19,7 @@ window.makeDig = G => {
     locket: { a: [8, 2, 1, 1], by: 'fibs', n: 'locket', t: 'Half a heart', say: 'Half a heart. Do not look at my scarf. There is nothing under my scarf.', again: 'I dropped it on purpose. I missed it by accident.' }    , logbook: { a: [9, 0, 2, 2], n: 'log', log: 1 }, seamap: { a: [9, 2, 2, 1], n: 'map', log: 1 }, longpage: { a: [11, 0, 1, 2], n: 'long page', log: 1 }, lastpage: { a: [11, 2, 1, 1], n: 'last page', log: 1 } // denník strážcu z bieleho móla; do krabice stratených vecí nepatrí
   }, KS = Object.keys(IT).filter(k => !IT[k].log), big = k => IT[k].a[2] * IT[k].a[3];
   const has = () => lvl.def?.job === 'dig' && !st.tut, data = () => (G.world_.S.df ||= {}), told = k => G.world_.told('dg' + k), D = () => lvl.dig;
-  let cv, ctx, glint = 2, dry = 0, said = 0, mine = 0;
+  let known = 0 /* opakovanie po prehre: hráč už videl, kde čo leží */, cv, ctx, glint = 2, dry = 0, said = 0, mine = 0;
 
   // ---------- zakopanie ----------
   const cells = o => { const l = []; for (let r = 0; r < o.h; r++) for (let c = 0; c < o.w; c++) l.push([o.r + r, o.c + c]); return l; }, open = (r, c) => D().s[r]?.[c] === 0, part = o => cells(o).filter(([r, c]) => open(r, c)).length, inIt = (o, r, c) => r >= o.r && r < o.r + o.h && c >= o.c && c < o.c + o.w, under = (r, c) => D().l.find(o => inIt(o, r, c));
@@ -32,8 +32,8 @@ window.makeDig = G => {
   }
   let mem = null; /* po prehre ostane všetko tam, kde to bolo: „Now you know where it was“ musí byť pravda */
   function start(def) {
-    lvl.dig = null; dry = said = mine = 0; glint = 3; const was = mem; mem = null; if (def.job !== 'dig') return; G.loadT('finds', 'finds.webp'); lvl.dig = bury(def);
-    if (was?.id === def.id && was.l.length === lvl.dig.l.length) { const d = lvl.dig; d.l = was.l.map(o => ({ ...o, got: 0, n: 0 })); d.tray = was.tray.map(k => d.l.find(o => o.k === k)); }
+    lvl.dig = null; dry = said = mine = known = 0; glint = 3; const was = mem; mem = null; if (def.job !== 'dig') return; G.loadT('finds', 'finds.webp'); lvl.dig = bury(def);
+    if (was?.id === def.id && was.l.length === lvl.dig.l.length) { const d = lvl.dig; known = 1; d.l = was.l.map(o => ({ ...o, got: 0, n: 0 })); d.tray = was.tray.map(k => d.l.find(o => o.k === k)); }
     if (def.id === 'p5') { const o = lvl.dig.l.find(q => q.k === 'logbook') || lvl.dig.l[0], [r, c] = cells(o)[0]; lvl.dig.s[r][c] = lvl.dig.a[r][c] = 0; o.n = 1; } /* prvý roh denníka trčí z piesku už na začiatku */
     lvl.need = lvl.dig.l.length; }
 
@@ -58,7 +58,7 @@ window.makeDig = G => {
   }
   const rest = async () => { for (let i = 0; i < 40 && D()?.l.some(o => o.fly); i++) await wait(.1); };
   async function reveal() { // po prehre piesok ustúpi: takto blízko to bolo
-    const d = D(), l = d?.l.filter(o => !o.got) || []; if (!l.length) return; mem = { id: lvl.def.id, l: d.l.map(({ k, v, w, h, r, c }) => ({ k, v, w, h, r, c })), tray: d.tray.map(o => o.k) }; d.s0 = d.s.map(r => r.slice()); S.wave(); for (const o of l) for (const [r, c] of cells(o)) if (d.s[r][c]) { d.s[r][c] = 0; grains(cx(c), cy(r), 5); } d.lost = 1; await wait(1.5);
+    const d = D(), l = d?.l.filter(o => !o.got) || []; if (!l.length) return; mem = { id: lvl.def.id, l: d.l.map(({ k, v, w, h, r, c }) => ({ k, v, w, h, r, c })), tray: d.tray.map(o => o.k) }; d.s0 = d.s.map(r => r.slice()); S.wave(); for (const o of l) for (const [r, c] of cells(o)) if (d.s[r][c]) { d.s[r][c] = 0; grains(cx(c), cy(r), 5); } d.lost = 1; await wait(2.2);
   }
 
   function resume() { const d = D(); if (!d?.s0) return; d.s = d.s0; d.s0 = null; d.lost = 0; mem = null; } // hrá sa ďalej (porušený sľub, ťahy navyše): more piesok vráti, inak by sa odkryté veci už nedali vykopať
@@ -72,7 +72,7 @@ window.makeDig = G => {
   const LINE = { plain: ['The $? On the @. I saw it go down.', 'Dig on the @. That is where the $ is.', 'I know burying. The $: @.'], sweet: ['For you, darling, the truth. The $ is on the @.', 'Would I send you digging for nothing? The $. On the @.', 'Cross my heart, sweetheart. The $ is on the @.'] };
   const SIDE = { l: 'left side', r: 'right side', t: 'top half', b: 'bottom half' };
   async function turn() { // po vlastnom ťahu: raz za level tvrdí, kde niečo leží
-    const d = D(); if (!d || lvl.done()) return; dry++; mine++; if (said >= (lvl.def.claims ?? 1) || mine < 3 || st.moves < 2 || G.fibs.ask || lvl.def.calm) return; const l = d.l.filter(o => !o.got && !part(o)); if (!l.length) return; const w = [];
+    const d = D(); if (!d || lvl.done()) return; dry++; mine++; if (known === 1 && mine > 1) { known = 2; said = 99; if (!lvl.def.calm) { G.pose('l_r', 3); G.soon('You know where it is. I will not insult you.', 4); } } if (known) return; if (said >= (lvl.def.claims ?? 1) || mine < 3 || st.moves < 2 || G.fibs.ask || lvl.def.calm) return; const l = d.l.filter(o => !o.got && !part(o)); if (!l.length) return; const w = [];
     for (const o of l) { const x = o.c + (o.w - 1) / 2 - 3, y = o.r + (o.h - 1) / 2 - 3; if (Math.abs(x) >= 1) w.push([o, x < 0 ? 'l' : 'r', x < 0 ? 'r' : 'l']); if (Math.abs(y) >= 1) w.push([o, y < 0 ? 't' : 'b', y < 0 ? 'b' : 't']); } if (!w.length) return; said++;
     const [o, yes, no] = any(w), lie = Math.random() < .5, it = IT[o.k], auto = G.tricks.auto; document.querySelectorAll('.mini').forEach(e => e.remove()); G.clearHint(); const v = auto !== undefined ? { right: Math.random() < auto, note: '' } : await G.tells.claim(0, lie, { t: 'dig', free: 1, text: Object.fromEntries(Object.entries(LINE).map(([k, q]) => [k, q.map(s => { const z = s.replace('$', it.n).replace('@', SIDE[lie ? no : yes]); return z[0].toUpperCase() + z.slice(1); })])), no: 'A fib!' }); if (!v) return true; G.fibs.cool = Math.max(G.fibs.cool, 3);
     if (v.right) { // prekukol si ju: odkryje sa kúsok tej veci

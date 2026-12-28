@@ -5,7 +5,7 @@ window.makeLast = G => {
   const { st, sc, lvl, fox, any, clamp, wait, word, say, pose, P, light, shock, steps, rnd } = G;
   let on = 0, t = 0, beat = 0, used = 0, thrown = 0 /* už raz letela: ďalší hod len s plnou guľou */, air = 0, shut = 0, was = 1, dark = 0;
   const S = () => G.world.S, L = () => G.L, good = m => G.value(m) > 0 || m.k > 4;
-  const HI = n => S().lr?.n && !G.world_.far?.cast ? any(['One ball. No moves. No pressure.', 'I cannot look. Tell me when.', 'This is the good part. Breathe.', 'One ball. The whole town is watching. Relax.', 'If it works, it was my idea.', 'Roll it where it shines. Or do not. Who am I.']) : 'No moves left. But the ball is not empty! Tap it. Roll it.';
+  const HI = n => S().lr?.n && !G.world_.far?.cast ? any(['One ball. No moves. No pressure.', 'I cannot look. Tell me when.', 'This is the good part. Breathe.', 'One ball. The whole town is watching. Relax.', 'If it works, it was my idea.', 'Roll it where it shines. Or do not. Who am I.']) : 'No moves left. The ball is not empty. Roll it!';
   const HA = ['I was not scared. The chair was shaking.', 'I KNEW it. I had my eyes shut and I knew it.', 'Never do that again. Do it again.', 'One ball! ONE! Did anybody else see that?', 'That ball has more luck than sense. Like me.', 'That goes in the newspaper. Page one.', 'I knew you could. I told nobody. Just in case.'];
   const grey = v => { for (const m of G.marbles) if (!m.ice && !m.dead) { m.coldTo = v && !good(m) ? .62 : 0; if (!v) m.glowTo = 0; } };
   // zavolá sa po ťahu, keď už žiadny nezostal; po hode, ktorý guľu zase naplnil, ešte raz

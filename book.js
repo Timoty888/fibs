@@ -15,7 +15,7 @@ window.makeBook = (G, H) => {
 
   // ---------- čím sa tvoje mesto líši: štýl hry, rozhodnutia, stavby a slovo ----------
   const DID = { bak: ["keeps a child's secret", 'sails on Sundays'], clk: ['plays at ten to two', 'blinks a light at ten to two'], sea: ['posts its hardest letters', 'keeps one letter under a lamp'] };
-  const style = () => { const [l, f, t] = S().sty || [0, 0, 0], a = [l / 4, f / 2, t / 1.3], m = Math.max(...a); return m < 3 ? -1 : a.indexOf(m); }, LOOK = ['bright', 'thundering', 'sly'];
+  const style = () => { const [l, f, t] = S().sty || [0, 0, 0], a = [l / 4, f / 2, t / 1.3], m = Math.max(...a), b = a.indexOf(m), q = S().told ||= {}; if (m < 3) return -1; if (q.sty === undefined || q.sty !== b && a[q.sty] * 1.5 < m) q.sty = b; return q.sty; } /* prímenie sa nemení po každom leveli, až keď iný štýl výrazne prevládne */, LOOK = ['bright', 'thundering', 'sly'];
   function title() { const s = S(), d = ['bak', 'clk', 'sea'].filter(k => s.dil?.[k]?.c !== undefined).map(k => DID[k][s.dil[k].c]), i = style(), a = i < 0 ? 'quiet' : LOOK[i]; return { a, name: i < 0 ? 'Truehaven' : `Truehaven the ${a[0].toUpperCase() + a.slice(1)}`, line: d.length ? `The ${a} little town that ${d.length > 1 ? d.slice(0, -1).join(', ') + ' and ' + d.at(-1) : d[0]}.` : `A ${a} little town with ${s.lv ? 'its first lights on' : 'one dark window'}.` }; }
   // prímenie mesta príde až po štrnástich výhrach a Fibs raz povie, odkiaľ sa vzalo
   const named = () => !!(S().told?.ttl || S().done && H.kin.total() > 25);

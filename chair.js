@@ -9,7 +9,7 @@ window.makeChair = G => {
   let HW = 142, HH = 123; const base = () => L.B - 116 + L.bench, at = () => { HW = 142 * Math.max(1, L.fs); HH = HW * 492 / 566; return [L.fx + 4, base() - .366 * HH]; };
 
   // kedy: raz, prvý obyčajný level po trinástej výhre, nikdy hneď po prehre a nikdy tam, kde má Fibs v úlohe vlastnú rolu
-  const fit = (d, o) => { const s = S(); return !!s && !st.tut && (s.n || 0) >= 13 && !!s.name && !s.told?.chair && !s.fail && !o.retry && !o.from && (d.lane || d.id === 'night') && !d.rush && !d.calm && !d.fib && !d.dark && !d.slide && d.odd === undefined && d.mg === undefined && d.moves >= 8 && !['theory', 'seek', 'dig', 'table', 'ship'].includes(d.job) && !G.world_?.far?.cast && !G.world_?.table?.seat; };
+  const fit = (d, o) => { const s = S(); return !!s && !st.tut && !G.fresh && (s.n || 0) >= 13 && !!s.name && !s.told?.chair && !s.fail && !o.retry && !o.from && (d.lane || d.id === 'night') && !d.rush && !d.calm && !d.fib && !d.dark && !d.slide && d.odd === undefined && d.mg === undefined && d.moves >= 8 && !['theory', 'seek', 'dig', 'table', 'ship'].includes(d.job) && !G.world_?.far?.cast && !G.world_?.table?.seat; };
   function off() { if (!on && !busy && !out) return; on = busy = 0; dx = al = 0; slip = lamp = out = null; Sound.quiet(1, .8); }
   function reset(d, o = {}) { off(); ended = 0; if (!S() || !fit(d, o)) return; on = 1; def0 = d; t = 0; al = 0; dx = 0; sq = lift = take = shook = half = 0; slip = { k: 0, open: 0, big: 0, seen: 0 }; humT = 5; G.$('say').classList.remove('on'); G.frame.want = G.frame.fix = G.pal.want = 0; G.loadT('seatscarf', 'seatscarf.webp').then(() => { if (on) recolor(); }); note(); Sound.quiet(.34, 2.4); }
 

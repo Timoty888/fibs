@@ -14,12 +14,12 @@ window.makeNext = (G, H) => {
 
   // ---------- hlavný krok: vždy práve jeden ----------
   const spot = q => () => [spotX(q), spotY(q) - 14];
-  // medzi dvoma levelmi najviac dve vybavovačky (stavba, sused, strecha, hviezdy...), potom je na rade zase hra; ostatné počká na ďalšiu výhru
+  // medzi dvoma levelmi najviac jedna vybavovačka (stavba, sused, strecha, hviezdy...), potom je na rade zase hra; ostatné počká na ďalšiu výhru
   const CHORE = ['oath', 'tall', 'kin', 'bed', 'roof', 'fair', 'sky', 'swap', 'pair', 'ride', 'hearth', 'tin'], chore = o => CHORE.includes(o.kind) || o.grow;
   // svetlo, ktoré do mesta ešte len letí, sa ráta hneď: inak by sa karta po sekunde zmenila pod prstom na „Build it“
   function main() { const s = S(), l = s.light; s.light = l + (s.due || 0); try { return choose(); } finally { s.light = l; } }
   function choose() {
-    const o = step(); let big = o.site ? 1 : o.nb ? 2 : 0; if (!big && !chore(o)) return o; const s = S(), n = H.kin.total(), e = s.er?.[0] === n ? s.er : [n], key = o.kind + ':' + o.id; if (e.includes(key)) return o; if (big) { while (big-- > 0) e.push(key); s.er = e; return o; } if (H.brief.on && n % 3 && ['roof', 'tin', 'hearth', 'kin', 'bed', 'pair', 'ride', 'sky', 'fair', 'swap'].includes(o.kind)) return step(1); /* kto sa chce hlavne hrať, toho pozveme na návštevu raz za tri výhry */ /* stavba sa ráta tiež: po výbere novej stavby ide hráč rovno hrať */ if (e.length > 2) return step(1); e.push(key); s.er = e; return o;
+    const o = step(); let big = o.site ? 1 : o.nb ? 2 : 0; if (!big && !chore(o)) return o; const s = S(), n = H.kin.total(), e = s.er?.[0] === n ? s.er : [n], key = o.kind + ':' + o.id; if (e.includes(key)) return o; if (big) { while (big-- > 0) e.push(key); s.er = e; return o; } if (H.brief.on && n % 3 && ['roof', 'tin', 'hearth', 'kin', 'bed', 'pair', 'ride', 'sky', 'fair', 'swap'].includes(o.kind)) return step(1); /* kto sa chce hlavne hrať, toho pozveme na návštevu raz za tri výhry */ /* stavba sa ráta tiež: po výbere novej stavby ide hráč rovno hrať */ if (H.brief.rush && n % 4) return step(1); /* kto rozhovory preskakuje, tomu veľké tlačidlo takmer vždy ponúkne rovno ďalší level */ if (e.length > 1) return step(1); /* medzi dvoma výhrami najviac jedna */ e.push(key); s.er = e; return o;
   }
   function step(lean) {
     const s = S(), n = H.person(), k = H.street(); if ((k === 'pier' || k === 'far') && !lane.count(k)) lean = 1; /* keď priplával niekto cudzí, vybavovačky počkajú: príbeh neruší hľadanie postele */
