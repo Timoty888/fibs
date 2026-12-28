@@ -12,7 +12,7 @@ window.makeTricks = G => {
   const rested = l => { const o = l.filter(k => !(G.world.S.lt || []).includes(k)); return o.length > 1 ? o : l; };
   // po ťahu: je čas niečo skúsiť?
   async function turn(free, did) {
-    if (dare) await judge(did); if (!free) dry(); if (sent && !sent.done && !free && !st.tut && !st.over && !lvl.done() && --sent.n <= 0 && st.moves > 1) return deliver(); if (free || G.fresh && !plan.fib || st.tut || lvl.done() || st.over || fibs.ask || G.pal?.p /* kým je na doske guľka s tvárou, iný trik neprichádza */ || G.frame?.busy || G.frame?.want || G.chair?.on) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
+    if (dare) await judge(did); if (!free) dry(); if (!free && !cur && !dare && !sent?.on && await sly.turn()) return null; if (sent && !sent.done && !free && !st.tut && !st.over && !lvl.done() && --sent.n <= 0 && st.moves > 1) return deliver(); if (free || G.fresh && !plan.fib || st.tut || lvl.done() || st.over || fibs.ask || G.pal?.p /* kým je na doske guľka s tvárou, iný trik neprichádza */ || G.frame?.busy || G.frame?.want || G.chair?.on || sly.on || sly.want && st.moves > 6) return; if (--plan.next > 0 || plan.n >= plan.max || st.moves < 4) return;
     const can = { steal: 1, hide: 1, fog: 1, photo: !lvl.def.dark && lvl.def.job !== 'dig', sing: 1, paint: !wet, mouse: 1, stare: 1, sign: 1, mine: !lvl.def.slide && lvl.def.job !== 'theory' && G.moves().some(m => m.g), shell: !!shellRow(), dare: !lvl.def.slide && st.moves > 4 && !!puzzle(), tip: G.tells.ready() && seenT('steal') > 0, repay: stash > 0 }, order = !seenT('steal') ? ['steal'] : rested(ALL.filter(k => can[k] && k !== plan.last)); if (!order.length) { plan.next = 1; return; }
     const tell_ = plan.fib && can.tip, fresh = tell_ ? 'tip' : order.find(k => !seenT(k) && k !== 'repay'), k = fresh || any(order.flatMap(k => k === 'tip' ? [k] : k === 'repay' ? [k, k, k] : [k, k])); plan.fib = 0; plan.n++; plan.last = k; if (k !== 'repay') G.world.S.lt = [k, ...(G.world.S.lt || [])].slice(0, 5); plan.next = (G.pane.fox ? 2 : 5) + (Math.random() * 3 | 0); learn(k); clear(); let over = 0; const f = ({ steal, shell, repay, hide, fog, mine, photo, sing, paint, mouse, stare, sign })[k]; if (f) { await Promise.race([f().then(() => { over = 1; }, e => { console.error(e); }), wait(45)]); if (!over) letGo(); } return k === 'dare' ? offer : k === 'tip' ? tip : null;
   }
@@ -27,6 +27,7 @@ window.makeTricks = G => {
   const tapWait = (d, ok) => new Promise(r => { const t0 = G.gt, o = cur, f = o.tap = p => { const v = ok(p); if (v !== undefined && G.gt - t0 > .12) { if (o.tap === f) o.tap = null; r(v); } }; wait(d).then(() => { if (o.tap === f) { o.tap = null; r(null); } }); }); // časovač starého triku nesmie siahnuť na nový, inak by nový nikdy neskončil
 
   const pranks = window.makePranks(G, { seenT, pay, tapWait, hush, get cur() { return cur; }, set cur(v) { cur = v; }, get auto() { return auto; } }), { mouse, stare, sign } = pranks;
+  const sly = G.sly = window.makeSly(G, { pay, tapWait, hush, rest: n => { plan.next = Math.max(plan.next, n); plan.n++; }, get cur() { return cur; }, set cur(v) { cur = v; }, get auto() { return auto; } });
 
   // ---------- udica: chytí guľku a ťahá si ju; ťuknutím ju chytíš ty ----------
   async function steal() {
