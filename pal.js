@@ -40,7 +40,7 @@ window.makePal = G => {
   const pan = x => clamp(x / 540, -1, 1), squeak = (id, x, up = 1) => { const f = [760, 1080, 520, 700][id]; Sound.tone(f, 0, .07, .07, { to: f * (up ? 1.5 : .7), type: 'triangle', pan: pan(x) }); Sound.tone(f * 1.3, .07, .06, .04, { to: f * (up ? 1.9 : .8), type: 'triangle', pan: pan(x) }); };
   function reset(def) {
     p = off = fly = null; table = []; hop = [0, 0, 0]; sq = [0, 0, 0]; look = null; want = 0; said = 0; hid = null; if (!S() || st.tut) return; const d = S().ge, n = S().n || 0; table = (d?.t || []).slice(0, 3);
-    if (n < 6 || def.fog || def.dark || def.slide || def.calm || def.fib || !(def.lane || def.id === 'night') || G.world_?.far?.cast || ['tide', 'dig', 'theory', 'ship'].includes(def.job)) return; if (!d || n - d.w >= 7 || n - d.w >= 5 && Math.random() < .4) want = 1;
+    if (n < 6 || G.fresh || def.fog || def.dark || def.slide || def.calm || def.fib || !(def.lane || def.id === 'night') || G.world_?.far?.cast || ['tide', 'dig', 'theory', 'ship'].includes(def.job)) return; if (!d || n - d.w >= 7 || n - d.w >= 5 && Math.random() < .4) want = 1;
     if (!want && table.length > 2) { d.o ??= n; if (d.q && n - d.o >= 6 && Math.random() < .5) { const i = Math.random() * 3 | 0; d.o = n; hid = { i, id: table[i][0], k: table[i][1], m: null, said: 0 }; } } /* asi raz za osem levelov jeden zo stola chýba: sedí medzi guľkami */
   }
   const alive = () => p && !p.m.dead && G.marbles.includes(p.m), nm = o => o.id === 3 ? 'Gerald' : NAME[o.id], next = d => { const l = [0, 1, 2].filter(i => !d.t.some(q => q[0] === i)); return l.length ? l[d.n % l.length] : 3; };

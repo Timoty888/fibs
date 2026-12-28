@@ -110,7 +110,7 @@ window.makeDare = (G, H) => {
 
   // ---------- príchod cez odkaz ----------
   function scene() { // mesto v plnom svetle ako pozadie; do uloženej hry sa odtiaľto nezapisuje
-    guest = 1; H.home(); for (const o of [...SPOTS, ...town.lamps]) { o.on = o.res = 1; o.t = 2; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); st.tut = null; Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, orb: null, pz: 1, px: 0, py: 0, map: 1, board: 0, hud: 0, open: 0, cu: .5 }); $('ui').classList.add('town', 'film', 'dared'); (async () => { while (sc.map > .9 && guest) { G.firework(); await wait(1.2 + Math.random() * 1.6); } })();
+    guest = 1; document.getElementById('ui').classList.add('gst'); H.home(); for (const o of [...SPOTS, ...town.lamps]) { o.on = o.res = 1; o.t = 2; } Object.assign(town, { full: 1, wheelTo: 1, clockTo: 1, dirty: 1, step: 6 }); st.tut = null; Object.assign(sc, { dim: 1, al: null, desk: 1, fox: 1, eyes: 0, eo: 1, near: 0, ball: 1, boat: 0, bak: 0, orb: null, pz: 1, px: 0, py: 0, map: 1, board: 0, hud: 0, open: 0, cu: .5 }); $('ui').classList.add('town', 'film', 'dared'); (async () => { while (sc.map > .9 && guest) { G.firework(); await wait(1.2 + Math.random() * 1.6); } })();
   }
   function arrive(q) {
     scene(); const go = () => { $('ui').classList.remove('film', 'dared'); play(q); }, title = t => { word(t, G.H * .15, 1.3, 6, { free: 1, hold: 1, max: G.WIDE ? 1700 : 1080 }); };

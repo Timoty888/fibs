@@ -7,7 +7,7 @@ window.makeDig = G => {
   const IT = { // [x, y, šírka, výška] v atlase po políčkach; čie to je; ako sa to volá; čo povie, keď sa mu to vráti
     boot: { a: [0, 0, 2, 2], by: 'moss', n: 'boot', t: "Moss's other boot", say: 'My left one. The right one has been lonely.', again: 'Lost it again. Do not tell the crew.' },
     teapot: { a: [2, 0, 2, 2], by: 'mabel', n: 'teapot', t: 'The good teapot', say: "Nana's teapot! Not one chip. Sit. Everybody sit. Tea.", again: 'It keeps walking off. Like Wren.' },
-    suitcase: { a: [4, 0, 2, 2], by: 'fibs', n: 'suitcase', t: 'A suitcase', say: 'The tag says V. Nothing else. Leave it shut. That was not my joke voice.', again: 'It was in the box. Now it was in the sand. I do not like it.', no: 1 },
+    suitcase: { a: [4, 0, 2, 2], by: 'fibs', n: 'suitcase', t: 'A suitcase', say: 'The tag says V. Nothing else. Leave it shut. That was not my joke voice.', again: 'It was in the box. Then it was in the sand again. I do not like it.', no: 1 },
     umbrella: { a: [6, 0, 1, 3], by: 'moss', n: 'umbrella', t: 'A red umbrella', say: "That's my girl's. I'll keep it by the door. In case it rains over here.", again: 'Wind took it. Keeps coming back, though.' },
     spoon: { a: [7, 0, 1, 2], by: 'mabel', n: 'spoon', t: 'The porridge spoon', say: 'Wren told me the sea ate it. I did not believe her. Oh dear.', again: 'Wren! ...She says it was digging for treasure.' },
     key: { a: [0, 2, 2, 1], by: 'fibs', n: 'key', t: 'A heart-shaped key', say: 'Never seen it. Put it back exactly where I hid it.', again: 'I hid it better this time. Clearly not.' },

@@ -22,7 +22,7 @@ window.FAIR_PICS = (() => {
   // hi = čo tvrdí Fibs na začiatku, f = čo hovorí cestou, bye = keď sa rozsvieti, say = kto si naň spomenie, m = guľky, t = nápis
   const T = {
     heart: { x: { sp: ['sun'] }, m: 7, hi: 'First one is easy. It is a potato.', f: ['A potato with feelings.', 'See? Potato.'], bye: 'Fine. A heart. I was testing you.', say: ['mabel', 'They lit that one first. Every evening. I used to stop the oven to look.'] },
-    moon: { x: { sp: ['sun', 'twin'] }, m: 7, hi: 'Cheese. It is cheese.', f: ['Old cheese. Somebody took a bite.'], bye: 'It is still a bit cheese.', say: ['barn', 'At ten to two it went dark with the rest. I wrote it down.'] },
+    moon: { x: { sp: ['sun', 'twin'] }, m: 7, hi: 'Cheese. It is cheese.', f: ['Old cheese. Somebody took a bite.'], bye: 'It is still a bit cheese.', say: ['barn', 'It went dark that night, with the rest. I wrote it down.'] },
     key: { x: { sp: ['bun', 'twin'] }, m: 6, hi: 'Nobody knows what it opened. I know. I will not say.', f: ['It is a spoon. Big spoon.'], bye: 'It opened nothing. Ask anybody but me.', say: ['barn', 'It opened the little door under the stage. We were not allowed.'] },
     boat: { x: { wind: 620, sp: ['sun', 'bun'] }, m: 8, hi: 'A shoe. A big shoe.', f: ['Left shoe. Definitely left.'], bye: 'A shoe that floats. I was close.', say: ['moss', 'She had red sails. I was small. I ran along the quay after her.'] },
     fish: { x: { sp: ['bub', 'bub', 'twin'] }, m: 7, hi: 'My aunt.', f: ['She has her good side to us.'], bye: 'She will be so pleased.', say: ['mabel', 'You threw a ring and won a fish. Mine is still alive. He is enormous.'] },

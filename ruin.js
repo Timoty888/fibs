@@ -29,7 +29,7 @@ window.makeRuin = (G, H) => {
     [.775, .36, .24, 'the house with two plates', 'That table was set for two. Every evening. Even in the dark.', 'Still two plates. It is not sad. It is Tuesday.'],
     [.545, .30, .06, 'the clock tower', 'Both hands fell off. It is always whenever now.', ''],
     [.347, .31, .12, 'the big wheel', 'It leans. It used to lean the other way.', ''],
-    [.086, .92, .80, 'the old landing', 'That boat has been sinking for a year. No hurry.', 'She floats! Who do I owe?'],
+    [.086, .92, .80, 'the old landing', 'That boat has been sinking for four years. No hurry.', 'She floats! Who do I owe?'],
     [.202, .92, .80, 'the fishing steps', 'Best place to sit. So I heard.', 'There is a dent in this step. One fox wide.'],
     [.296, .92, .80, 'the yellow boat', 'Somebody left in a hurry. And came back. And left.', 'My boat! There are crumbs in it. Bun crumbs.'],
     [.396, .92, .80, 'the lamps by the sweet shop', 'I unscrewed nothing.', 'They shine! Two screws are missing, but they shine.'],
@@ -71,6 +71,12 @@ window.makeRuin = (G, H) => {
       const { R, T } = G, gl = R.gl; T.ruin = R.texture(a, { mirror: true, mip: true }); const t = T.fixm ||= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); tex = 1; paint(ALL, 1); })().catch(e => { console.error(e); loading = null; });
   }
   const spot = () => { const g = aim; if (!g || !vis(g)) return 0; const w = (g === TOWER ? .02 : g > 22 ? .04 : g === WHEEL ? .05 : .026) * G.L.R[2]; return [X(g) + rnd(-w, w), Y(lerp(g > 22 ? .95 : g === WHEEL ? .45 : .80, L[g][2] + .05, clamp(val[g] + rnd(-.1, .25))))]; }; // kam v leveli letí svetlo, keď už v okne je: rovno na miesto, kde sa stavia
+  // pohľad na mesto za staveniskom (yard.js): ruiny, v nich už opravené domy tak, ako ich hráč naozaj má
+  async function far() {
+    if (done() || !need()) return null; const pic = async f => { const im = new Image(); im.src = `assets/${f}.webp`; await im.decode(); return im; }, [a, b] = await Promise.all([pic('y_farx'), pic('y_far'), load()]); if (!map) return null;
+    const cv = () => Object.assign(document.createElement('canvas'), { width: MW, height: MH }), c = cv(), m = cv(), g = c.getContext('2d'), k = m.getContext('2d'), d = k.createImageData(MW, MH), l = mine(), ok = L.map((_, i) => l.includes(i) ? 255 : 0); for (let i = 0; i < map.A.length; i++) d.data[i * 4 + 3] = ok[map.A[i]] || 0;
+    k.putImageData(d, 0, 0); k.globalCompositeOperation = 'source-in'; k.drawImage(b, 0, 0, MW, MH); g.drawImage(a, 0, 0, MW, MH); g.drawImage(m, 0, 0); m.width = 1; return c;
+  }
   function free() { if (!tex) return; tex = 0; loading = null; const { R, T } = G; R.gl.deleteTexture(T.ruin); delete T.ruin; }
   function paint(l, all) { // prepočíta len kúsky, ktoré sa práve menia, a pošle do telefónu len ich riadky
     if (!tex) return; const { A, B, F, T, list, px } = map, K = L.map((_, g) => val[g] * 1.22); let y0 = MH, y1 = 0; const one = (g, i) => { const v = (K[g] - T[i] / 255) * 5; return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -139,5 +145,5 @@ window.makeRuin = (G, H) => {
     await Promise.race([load(), wait(2)]); if (!tex) return; paint(ALL, 1); hid = -2; const l = [...ALL].map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map(q => q[1]); l.forEach((g, i) => { const at = secs * .86 * i / l.length; lag[g] = at; to[g] = 0; if (i % 2 && vis(g)) wait(at + .1).then(() => { const p = clamp(X(g) / (G.W * .6), -1, 1), y = Y(L[g][2] + .05); Sound.noise(0, .12, .09, rnd(300, 900), 120, { wet: .3, pan: p }); Sound.tock?.(); for (let k = 0; k < 7; k++) P(k % 3 ? 'dot' : 'shard2', X(g) + rnd(-30, 30), y + rnd(-10, 20), rnd(-50, 50), rnd(-60, 10), rnd(.5, 1.0), k % 3 ? rnd(5, 10) : rnd(7, 12), k % 3 ? [.42, .42, .48] : [.36, .28, .24], { g: 320, rot: rnd(6.28), vr: rnd(-6, 6), add: k % 3 ? .2 : 0 }); }); });
   }
   const settle = () => { hid = 0; S().ru = START.slice(); }, first = x => { hid = 0; for (const g of START) { to[g] = 1; lag[g] = .15 + Math.abs(X(g) - x) / 900; } }; // veľká guľa v úvode opraví stred nábrežia
-  return { START, mark, get wins() { return wins(S()); }, begin, won, drop, all, view, gets, next, title, Title, sync, arrive, show, tap, tick, place, hint, whole, fall, first, settle, load, free, need, wake, done, has, own, L, val, to, get mine() { return mine(); }, mend_: () => { mine(); }, spot, get past() { return town.past * fade; }, get fresh() { return fresh.length; }, get on() { return tex && (hid < 0 || !done() || town.past > 0 || ALL.some(g => val[g] < 1)) ? 1 : 0; }, get tex() { return tex; }, get aim() { return aim; }, get map() { return map; }, at, full: q => !q.g || val[q.g] > .95, may: q => !aim || q.g === aim || has(q.g) };
+  return { START, far, mark, get wins() { return wins(S()); }, begin, won, drop, all, view, gets, next, title, Title, sync, arrive, show, tap, tick, place, hint, whole, fall, first, settle, load, free, need, wake, done, has, own, L, val, to, get mine() { return mine(); }, mend_: () => { mine(); }, spot, get past() { return town.past * fade; }, get fresh() { return fresh.length; }, get on() { return tex && (hid < 0 || !done() || town.past > 0 || ALL.some(g => val[g] < 1)) ? 1 : 0; }, get tex() { return tex; }, get aim() { return aim; }, get map() { return map; }, at, full: q => !q.g || val[q.g] > .95, may: q => !aim || q.g === aim || has(q.g) };
 };

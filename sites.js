@@ -27,10 +27,10 @@ const SITES = {
     first: 'One bell rings. All of its kind answer.', many: 'ALL THE BELLS!', hit: '', clean: 'Nothing left. Very tidy.',
     ripe: ['My watch is wound. Tap it. Your pieces turn.', 'Wound. Tap to turn them.', 'The watch is ready.'], cold: 'Not wound yet. Clear more rows.', stuck: 'No room? Tap my watch. Turn them.', rescue: 'Stop. I can turn it back.',
     fall: ['It fell at ten to two. Of course. Again.', 'Two falls. I counted. Again.'], poke: ['Seven bricks a minute. A good pace.', 'Every wall has a rhythm. Listen.', 'I counted the stones. Then again.'],
-    fox: ['He counts my lies, you know. Four hundred and twelve.', 'I liked it stopped. Nobody is late then.', 'Tick tock. Paws off the clock.', 'Is that my good side? The clock should face it.'], crook: ['Beautiful. It hangs all wrong.', 'That one is for the sign.'], bent: 'Ten past crooked. My favourite time.',
+    fox: ['I liked it stopped. Nobody is late then.', 'Tick tock. Paws off the clock.', 'Is that my good side? The clock should face it.'], crook: ['Beautiful. It hangs all wrong.', 'That one is for the sign.'], bent: 'Ten past crooked. My favourite time.',
     pick: { q: 'What shall turn in the wind?', ask: 'Something must watch the wind. You choose.', opts: ['Fox', 'Rooster', 'Star'], img: ['pick1', 'pick2', 'pick3'], tip: () => 1, hint: () => 'The fox. No reason.', yes: 'Me! On a roof! With permission!', no: ['', 'He is never late either. I like him.', 'A star. She would have liked that.'] },
     end: (c, bent) => (bent ? 'The sign hangs crooked. People look up now. I counted nine.' : c === 1 ? 'A fox on my roof. She will never let me forget it.' : c === 3 ? 'She always said the roof needed a star.' : 'The rooster looks out to sea. So do I, sometimes.') + ' Come in. You are exactly on time.',
-    see: ['It shows your time now. Look.', 'Two cups of tea. A habit.', 'Four hundred and thirteen, by the way. Her lies.'], redo: 'Rebuild it with something else on top'
+    see: ['It shows your time now. Look.', 'Two cups of tea. A habit.'], redo: 'Rebuild it with something else on top'
   },
   sea: {
     id: 'sea', pre: 'sh', who: 'moss', tex: 'moss', name: 'Captain Moss', title: 'THE MAIL SHIP', win: 'SHE FLOATS!', from: 18,

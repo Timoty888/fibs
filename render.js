@@ -75,7 +75,7 @@ vec3 sky(vec2 w){ float y=clamp(w.y/(wy*.92),0.,1.); vec3 c=mix(vec3(.014,.010,.
  float cl=fbm(vec2(w.x*.00042+time*.0016,w.y*.0014)); float cl2=fbm(vec2(w.x*.00095-time*.0010,w.y*.0030+.4)); float cd=smoothstep(.46,.72,cl*.62+cl2*.46);
  c=mix(c,mc,mo); c+=vec3(.55,.42,.75)*.42/(1.+md*md*.55)*(1.-mo*.7);
  c=mix(c,mix(vec3(.16,.09,.34),vec3(.95,.42,.42),smoothstep(.35,1.,y))*(.75+.6/(1.+md*md*.12)),cd*.52);
- float x=w.x*.0011; float cu=fbm(vec2(x*.16+time*.004,.3)); for(int i=0;i<2;i++){ float f=float(i); float yy=.30+.16*f+.34*(fbm(vec2(x*.10+f*.37+time*.0035,.7+f*.2))-.5); float d=(yy-y)*7.; float cv=exp(-max(d,0.)*1.1)*smoothstep(-.35,.15,d); float st=.55+.9*fbm(vec2(x*1.5+f*.5+time*.010,.15)); c+=mix(vec3(.10,.95,.62),vec3(.55,.20,1.),clamp(d*.42+f*.25,0.,1.))*cv*st*st*cu*(.05+.62*al*al); }
+ float x=w.x*.0011; float cu=fbm(vec2(x*.16+time*.004,.3)); for(int i=0;i<2;i++){ float f=float(i); float yy=.30+.16*f+.34*(fbm(vec2(x*.10+f*.37+time*.0035,.7+f*.2))-.5); float d=(yy-y)*7.; float cv=exp(-max(d,0.)*1.1)*smoothstep(-.35,.15,d); float st=.66+.68*fbm(vec2(x*1.3+f*.5+y*(.55-1.1*f)+time*.010,.15)); c+=mix(vec3(.10,.95,.62),vec3(.55,.20,1.),clamp(d*.42+f*.25,0.,1.))*cv*st*st*cu*(.05+.62*al*al); }
  c+=win*vec3(.16,.05,.10)*smoothstep(.2,1.,y);
  if(dawn>.001){ vec3 d=mix(vec3(.09,.22,.56),vec3(.40,.44,.80),smoothstep(0.,.50,y)); d=mix(d,vec3(1.15,.62,.62),smoothstep(.36,.78,y)); d=mix(d,vec3(1.75,.98,.42),smoothstep(.72,1.05,y)); d=mix(d,mix(vec3(1.05,.62,.80),vec3(1.7,1.10,.70),smoothstep(.3,1.,y)),cd*.62); // ráno z fľaše
   vec2 q=(w-vec2(-V.x*.16,wy*(.95-.72*dawn)))/62.; float r=length(q); d+=vec3(1.6,.95,.40)*(.95/(1.+r*r*.16)+.22/(1.+r*r*.012)); d=mix(d,vec3(2.3,1.75,1.0),smoothstep(1.04,.96,r)); c=mix(c,d,dawn); }

@@ -17,7 +17,7 @@ window.makeStory = G => {
   const cap = (t, y) => { const c = $('cap'); if (!t) return c.classList.remove('on'); words(c, t, .09); c.style.top = y * G.S + 'px'; c.classList.add('on'); };
   const lab = (t, y) => { const c = $('lab'); if (!t) return c.classList.remove('on'); c.textContent = t; c.style.top = y * G.S + 'px'; c.classList.add('on'); };
   const talk = t => G.world.talk(t);
-  const mini = (q, t) => { const e = document.createElement('div'); e.className = 'mini'; e.textContent = t; e.style.left = clamp((G.W / 2 + spotX(q)) * G.S, 60, G.W * G.S - 60) + 'px'; e.style.top = (spotY(q) - 24) * G.S + 'px'; $('ui').append(e); setTimeout(() => e.remove(), 2600); Sound.bell(8, 0, .05); };
+  const mini = (q, t) => { const e = document.createElement('div'); e.className = 'mini'; e.textContent = t; e.style.left = clamp((G.W / 2 + spotX(q)) * G.S, 60, G.W * G.S - 60) + 'px'; $('ui').append(e); e.style.top = Math.max(e.offsetHeight + 14 + (G.L.hud.y + G.L.hud.h) * G.S * (sc.hud > .3 ? 1 : 0), (spotY(q) - 24) * G.S) + 'px'; setTimeout(() => e.remove(), 2600); Sound.bell(8, 0, .05); };
   const clearText = () => { cap(); lab(); talk(); $('say').classList.remove('on'); $('ask').hidden = true; $('try').classList.remove('on'); document.querySelectorAll('.mini').forEach(e => e.remove()); };
 
   // ---------- pomocníci ----------
@@ -130,7 +130,7 @@ window.makeStory = G => {
 
   return {
     async play() { stage0(); const o = await sea(); await glory(o); await eyes(); await first(); await trust(); await big(); await promise(); await secret(); level(); },
-    skip() { const f = $('fade'); if (f.classList.contains('on')) return; G.tricks.hide(); f.classList.add('on'); Sound.start(); setTimeout(() => { G.reset(); G.eve.off(); town.grey = town.rain = town.snow = town.dawn = 0; sc.black = 0; clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); }, 300); },
+    skip() { const f = $('fade'); if (f.classList.contains('on')) return; const film = $('ui').classList.contains('film'); f.innerHTML = film ? '<p>Until one morning.</p><p>Four winters.</p>' : ''; /* kto preskočí príbeh, uvidí aspoň, prečo je mesto v ruinách */ clearText(); $('skip').classList.remove('on'); G.tricks.hide(); f.classList.add('on'); Sound.start(); if (film) Sound.quiet(.05, .3); setTimeout(() => { G.reset(); G.eve.off(); town.grey = town.rain = town.snow = town.dawn = 0; sc.black = 0; clearText(); $('skip').classList.remove('on'); town.fu = 0; town.al = 0; Sound.quiet(1, .5); G.world.skipped(); f.classList.remove('on'); setTimeout(() => { f.innerHTML = ''; }, 400); }, film ? 2300 : 300); },
     stage0, parts: { sea, glory, eyes, first, trust, big, promise, secret, level }
   };
 };

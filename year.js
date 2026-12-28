@@ -8,7 +8,7 @@ window.makeYear = (G, H) => {
   let off = 0, busy = 0; const now = () => new Date(Date.now() + off), set = t => { off = t ? new Date(t) - Date.now() : 0; };
   const winter = () => { const m = now().getMonth(); return m === 11 || m < 2; }, season = () => { const d = now(); return d.getFullYear() + (d.getMonth() > 6 ? 1 : 0); }, MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const ready = (n = 10) => H.lane.count('bak') > 5 && H.kin.total() >= n, clockOk = () => S().word.barn !== -1;
-  const phase = () => { if (!ready(6)) return ''; const d = now(), Y = d.getFullYear(), m = d.getMonth(), n = d.getDate(), y = me(); return m === 11 && n > 25 && y.off !== Y ? ready(11) ? 'old' : '' : m === 0 && n < 8 && y.ny !== Y ? 'new' : y.pr && !y.pr.end && y.pr.y === Y && m > (y.pr.m || 0) ? 'ask' : ''; };
+  const phase = () => { if (!ready(6)) return ''; const d = now(), Y = d.getFullYear(), m = d.getMonth(), n = d.getDate(), y = me(); return m === 11 && n > 25 && y.off !== Y ? ready(11) ? 'old' : '' : m === 0 && n < 8 && y.ny !== Y ? 'new' : m === 0 && y.ny === Y && y.no !== Y && y.pr?.y !== Y ? 'ask' : /* okno so sľubom sa zavrelo aj s hrou: spýta sa znova */ y.pr && !y.pr.end && y.pr.y === Y && m > (y.pr.m || 0) ? 'ask' : ''; };
 
   // ---------- zima: sneh berie pozadie samo, budovám navrchu ho treba položiť ----------
   const caps = {};
@@ -77,5 +77,5 @@ window.makeYear = (G, H) => {
     if (busy || !H.m.on || H.m.sheet || sc.map < .95 || sc.lane > .05 || H.post.guest || H.dare.guest || !ready()) return; const m = midnight(); if (m < 600000 && m > 30000 && !told10) { told10 = 1; pose('advise', 4); say(`${(n => n > 1 ? n + ' minutes' : 'One minute')(Math.round(m / 60000))} to midnight. Do not go anywhere. I mean it. That is rare.`, 5); } if (m < 10400 && m > 1500 && H.F && me().ny !== now().getFullYear() + 1) return void show(1);
     if (winter() && me().sn !== season() && !H.sec?.hush && !$('say').classList.contains('on') && !document.querySelector('.mini.f') && (tick.t = (tick.t || 0) + dt) > 6) { me().sn = season(); H.save(); pose('l_ul', 4); say('It never snows here. ...Do not look at me. I did not do this.', 4.8); }
   }
-  return { snow, phase, open: () => phase() === 'old' ? openOld() : phase() === 'new' ? show() : phase() === 'ask' ? openAsk() : 0, show, promise, draw, tick, tap, at, cap, amt, set, now, winter, get busy() { return busy; } };
+  return { snow, phase, open: () => phase() === 'old' ? openOld() : phase() === 'new' ? show() : phase() === 'ask' ? me().pr?.y === now().getFullYear() ? openAsk() : promise(now().getFullYear()) : 0, show, promise, draw, tick, tap, at, cap, amt, set, now, winter, get busy() { return busy; } };
 };

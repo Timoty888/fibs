@@ -4,7 +4,7 @@
 window.makeVow = (G, H) => {
   const { N, C, TAU, rnd, any, clamp, lerp, E, P, st, sc, lvl, fox, grid, at, cx, cy, wait, tween, boom, shock, shake, burst, word, pose, say, spr, A } = G, K = 10, HOLD = 1.25;
   const THING = {
-    bun: { i: 6, who: 'mabel', col: [1.9, 1.1, .4], ask: ["Wren's bun. The last one. Don't touch it?", 'This one is spoken for. Please.'], home: ['Not even a crumb missing!', 'You saw it. You left it. Good.'], gone: 'Oh. It was the last one.', tempt: 'Nobody would miss one bun. Hold it. Boom. Five moves.' },
+    bun: { i: 6, who: 'mabel', col: [1.9, 1.1, .4], ask: ["The last bun. Don't touch it?", 'This one is spoken for. Please.'], home: ['Not even a crumb missing!', 'You saw it. You left it. Good.'], gone: 'Oh. It was the last one.', tempt: 'Nobody would miss one bun. Hold it. Boom. Five moves.' },
     watch: { i: 7, who: 'barn', col: [2.0, 1.3, .4], ask: ['Her watch. Ten to two. Leave it, please.', 'It is not broken. It is waiting.'], home: ['Untouched. I checked. Twice.', 'Still ten to two. Thank you.'], gone: '...It is ticking. It was not supposed to tick.', tempt: "It's only a watch. Hold it. Boom. Five moves." },
     letter: { i: 5, who: 'moss', col: [1.6, .9, .9], ask: ["Sealed. Don't open it. Don't ask.", 'Not mine to read. Not yours.'], home: ['Seal is whole. Hm. Good.', "Didn't ask. I noticed."], gone: 'So now you know. So does the wind.', tempt: "Aren't you curious? Hold it. Boom. Five moves." },
   }, OF = { mabel: 'bun', wren: 'bun', barn: 'watch', otto: 'watch', moss: 'letter', juno: 'letter', fibs: 'letter' };

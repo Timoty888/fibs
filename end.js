@@ -4,7 +4,7 @@ window.makeEnd = (G, H) => {
   const { $, wait, sc, to, say, pose, word, P, rnd, spr, A, clamp, lerp, tween, E, spotX, spotY } = G, S = () => H.S, v = { a: 0, u: 1.06, run: 0 };
   const SAYS = {
     mabel: { 1: 'You said you would. Then you did. Do you know how rare that is?', 0: 'You only said "try". Look at it now. Some try.', '-1': 'You broke it. And then you stayed anyway. I saw that too.', 2: 'I show the gold seam to everyone. My best window.' },
-    barn: { 1: 'You kept your word to the minute. I checked.', 0: 'You promised nothing and arrived on time. Remarkable.', '-1': 'My clock is still cross with you. I am less so.', 2: 'It broke, and you came back. So it runs. So do people.' },
+    barn: { 1: () => H.S.dil?.clk?.v === -1 ? 'You kept your word on the clock. Not on the quiet. I am glad of both.' : 'You kept your word to the minute. I checked.', 0: 'You promised nothing and arrived on time. Remarkable.', '-1': 'My clock is still cross with you. I am less so.', 2: 'It broke, and you came back. So it runs. So do people.' },
     moss: { 1: 'Harbour is full. Your doing. That is all I have.', 0: 'No promise. Still, here you are. Aye.', '-1': 'Dark boats, still. But you wave. I wave back.', 2: 'You mended my light. I leave it on for you now.' }
   };
   const img = async n => { if (G.T[n]) return; const i = new Image(); i.src = `assets/${n}.webp`; await i.decode(); G.T[n] = G.R.texture(i, { mip: true }); v.tl = G.time; };
@@ -16,7 +16,7 @@ window.makeEnd = (G, H) => {
   async function run() { // volá sa na mape mesta, v režime filmu (bez značiek a karty)
     const s = S(), n = H.lane.name(), hold = async (t, d) => { say(t, d + .4); await wait(d); }; v.run = 1; Sound.energy = 1; img('vera').catch(() => {});
     word('CHAPTER ONE', G.WIDE ? 200 : G.H * .15, 1.2, 6, { free: 1, hold: 1 }); Sound.win(); pose('happy', 3); for (let i = 0; i < 5; i++) { G.firework(); await wait(.34); } await wait(1.4); for (const x of G.words) { x.hold = false; x.d = x.t; }
-    for (const id of ['mabel', 'barn', 'moss']) { const w = s.word[id]; if (w === undefined) continue; const [x, y, u] = H.F.at(id), b = G.L.b.m; await to('cu', clamp(u, .5 - b, .5 + b), 1.1); const p = H.F.at(id); await wait(H.F.bubble(id, SAYS[id][w], p[0], p[1]) + .5); } document.querySelectorAll('.mini.f').forEach(e => e.remove());
+    for (const id of ['mabel', 'barn', 'moss']) { const w = s.word[id]; if (w === undefined) continue; const [x, y, u] = H.F.at(id), b = G.L.b.m; await to('cu', clamp(u, .5 - b, .5 + b), 1.1); const p = H.F.at(id); await wait(H.F.bubble(id, (t => typeof t === 'function' ? t() : t)(SAYS[id][w]), p[0], p[1]) + .5); } document.querySelectorAll('.mini.f').forEach(e => e.remove());
     await to('cu', .5, 1.2); pose('kind', 4); await hold(`You did all this, ${n}. I only lied about some of it.`, 3.6); $('say').classList.remove('on'); await wait(.4); await H.book.card(1); await wait(.5);
     // a potom ticho
     try { await img('vera'); } catch (e) { console.error(e); return fin(); } Sound.energy = 0; Sound.quiet(.12, 1.2); pose('idle', 1); to('dim', .40, 2.2, E.io); H.town.full = .5; const b = G.L.b.m, cu = clamp(.80, .5 - b, .5 + b); await to('cu', cu, 2.2); Sound.whisper(.4); v.u = Math.min(1.08, cu + G.W / 2 / G.L.tw + .09); v.a = 1; const u0 = v.u, u1 = cu + (G.WIDE ? .04 : .035);

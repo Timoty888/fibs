@@ -16,7 +16,7 @@ window.makeTrace = (G, H) => {
     ],
     sea: [
       [['juno', "See the bag on the quay? That's Moss! Her letters don't fit in his pocket any more!"], [['moss', 'She writes about the weather. I read it for the rest.'], ['juno', 'He answers every one! In ONE sentence! But EVERY one!'], ['moss', "Bag was Juno's idea. I said one hook would do."], ['moss', 'You kept it from me that night. I say thank you every time I open one.']]],
-      [['moss', "It stands on the quay now. The letter. I pass it every night. That's enough."], [['moss', "It's my letter. It's allowed to wait."], ['juno', "He bought a second stamp! That's TWO stamps!"], ['moss', 'I take a word out now and then. It gets better.'], ['moss', "You gave it back and didn't ask. I remember that."]]]
+      [['moss', "The envelope stands on the quay. The letter stays under my lamp. That's enough."], [['moss', "It's my letter. It's allowed to wait."], ['juno', "He bought a second stamp! That's TWO stamps!"], ['moss', 'I take a word out now and then. It gets better.'], ['moss', "You gave it back and didn't ask. I remember that."]]]
     ]
   };
   // miesta: loďka pred pekárňou (naležato vpravo, lebo v strede je karta), ostatné dve veci na nábreží

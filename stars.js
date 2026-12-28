@@ -11,7 +11,7 @@ window.makeStars = (G, H) => {
     k3: { n: 'Somebody', q: 'Any shape will do. Only, could it have a name on it?', y: 'Mine? You are sure you mean mine?', d: 'That one is me. I told a stranger. Out loud.' },
     k4: { n: 'One tall man', q: 'A very tall man. Just one. No line in the middle, please.', y: 'We will hold still for it. I! I will hold still.', d: 'It has only one hat. So it is true. We are one man.' },
     k5: { n: 'A lamp', q: 'I light the whole quay. I never reach that far up.', y: 'One lamp I do not have to climb to. Imagine.', d: 'I came home at four, and it was still on.' },
-    k6: { n: 'A frying pan', q: 'A pan! A big one! So hot that the stars jump!', y: 'I will cook under it. Nothing will burn. One thing will burn.', d: 'Look at it! NOT burned! It is the only one!' },
+    k6: { n: 'A frying pan', q: 'A pan! A big one! So hot that the stars jump!', y: 'I will cook under it. Nothing will burn. One thing will burn.', d: 'Look at it! NOT burnt! It is the only one!' },
     k7: { n: 'Bear', q: 'A bear. It is for Bear. He never saw one his size.', y: 'Bear is not excited. He is holding my hand very hard.', d: 'Bear says good night to it. I only help with the words.' },
     k8: { n: 'A spanner', q: 'There is a hole in the sky. I cannot reach it. It bothers me.', y: 'I will hold the ladder. I brought three.', d: 'Fixed. I listened for a rattle. There is none.' },
     k9: { n: 'An envelope', q: 'My brother sees the same sky. I would like something in it.', y: 'Then I will write to him where to look.', d: 'I posted it tonight. "Look up." That is the whole letter.' },

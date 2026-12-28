@@ -65,9 +65,9 @@ window.SEATS = (() => {
     vera: {
       n: 'Vera', her: 1, ic: 'moon', sg: 'stare', cloth: '#262c66', card: 'A white boat at the quay. She says she is not staying. One game.', play: .48, tell: [0, 1], quiet: 1, amt: (n, x) => Math.max(n + 5, Math.round(n * 1.8), Math.min(n * 3, 100 - x.s)),
       lie: (x, n) => !x.once && x.rd > 1 && (x.s + n < 100 && x.s + Math.round(n * 1.9) >= 100 || x.up < -34 || x.rd > 5), judge: (c, x) => x.true ? .06 : .55,
-      begin: 'You first. I never lied to you. I will not start with marbles.', shut: ['My turn. You may keep your eyes open.', 'Mine. It will not take long.', 'My turn. I like the quiet here.'], up: 'I am ahead. You could stop. You never do.', dn: 'You are better at this than you were at lending.',
+      begin: 'You first. This table is the only place I lie.', shut: ['My turn. You may keep your eyes open.', 'Mine. It will not take long.', 'My turn. I like the quiet here.'], up: 'I am ahead. You could stop. You never do.', dn: 'You are better at this than you were at lending.',
       say: [['{c}.', 'It was {c}.', '{c}. You may check.'], ['{c}.', 'It was {c}.', '{c}. You may check.']],
-      tt: '{n}. As I said.', tf: 'It was {n}. That was the first one. It was easier than I thought.', ct: '{n}. I told you. Double.', cf: '{n}. ...You were looking at my eyes.',
+      tt: '{n}. As I said.', tf: 'It was {n}. That was my one. It was easier than I thought.', ct: '{n}. I told you. Double.', cf: '{n}. ...You were looking at my eyes.',
       yt: 'True. I know.', yf: '{n}. I did not see that. Good.', gf: '{n}. You looked at the board before you spoke.', gt: '{n}. I was wrong about you. Again.',
       think: '{c}.', yes: 'I believe you.', no: 'No.', win: 'She puts a small purse on the table. Then she stands up.', lose: 'She leaves the purse where you can see it. "Another night," she says.', sn: ['She blinked.', 'She did not blink once.'], note: 'Vera lies once a game, when it matters most. She does not blink.', echo: ['otto', 'The white boat was here. I heard it leave. It sounded lighter.']
     }

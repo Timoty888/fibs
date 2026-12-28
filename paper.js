@@ -66,7 +66,7 @@ window.makePaper = (G, H) => {
     ['Mr. Noone asks for one thing. Please do not ask.', 'Mr. Noone has told everybody where he was.', 'He tells nobody. I know. I am not saying.'],
     ['Mr. Tall says he is one man. He drinks a lot of milk.', 'Mr. Tall is two metres of army general.', 'One man, he says. His knees giggle.'],
     ['Ida lights the lamps until four in the morning.', 'Ida is asleep by nine. Every night.', 'She works until four. Somebody leaves a light on for her.'],
-    ['The best chef in the world burns everything. He says so.', 'Bruno has never burned a thing in his life.', 'He burns everything. He says so himself.'],
+    ['The best chef in the world burns everything. He says so.', 'Bruno has never burnt a thing in his life.', 'He burns everything. He says so himself.'],
     ['Bear is scared when it is quiet. Nell is not. It is Bear.', 'Nell has lost interest in Bear.', 'Never. And it is Bear who is scared.'],
     ['Nothing is broken? Then Greta fixes what works.', 'Greta has thrown away her tools.', 'She fixes everything. Also things that work.'],
     ['Sam carried one letter for years. It was for his brother.', 'Sam has no family. He told us.', 'He has a brother. He wrote to him. It took him years to post it.'],

@@ -6,8 +6,8 @@ window.makeHers = (G, H) => {
   const { h } = H.B.ui, S = () => H.S, D = () => S().hn ||= { p: [0, 0, 0], s: [0, 0, 0], y: [0, 0], t: [], b: [0, 0], x: [] }, me = () => S().hn, TH = ['FIRST', 'SECOND', 'THIRD'], MANY = .6;
   const sum = l => l.reduce((a, b) => a + b, 0), top = l => l.indexOf(Math.max(...l));
   // zvyky: ktorá otázka, ako dlho pri klamstve váha, o koľko pridáva pri stole
-  function spot() { const o = me(), n = o ? sum(o.p) : 0, i = n ? top(o.p) : 0; return n > 2 && o.p[i] / n >= MANY ? { i, a: o.p[i], n } : null; }
-  function pace() { const o = me(), n = o ? sum(o.p) : 0; return n < 3 ? null : o.s[0] / n >= MANY ? { slow: 1, s: Math.max(2, Math.round(o.s[2] / o.s[0])) } : o.s[1] / n >= MANY ? { slow: 0 } : null; }
+  function spot() { const o = me(), n = o ? sum(o.p) : 0, i = n ? top(o.p) : 0; return n > 1 && o.p[i] / n >= MANY ? { i, a: o.p[i], n } : null; }
+  function pace() { const o = me(), n = o ? sum(o.p) : 0; return n < 2 ? null : o.s[0] / n >= MANY ? { slow: 1, s: Math.max(2, Math.round(o.s[2] / o.s[0])) } : o.s[1] / n >= MANY ? { slow: 0 } : null; }
   function lift() { const t = me()?.t || []; if (t.length < 3) return null; const s = [...t].sort((a, b) => a - b), k = s[s.length >> 1]; return t.filter(v => Math.abs(v - k) < 2).length / t.length >= MANY ? k : null; }
   function list() {
     const o = me(), l = []; if (!o) return l; const p = spot(), q = pace(), t = lift(); if (p) l.push(`LYES ON THE ${TH[p.i]} ONE. ${p.a} OF ${p.n}.`); if (q) l.push(q.slow ? `THINKS BEFOR A LYE. ${q.s} SECONDS.` : 'LYES FAST. TRUTH SLOW. BAKWARDS.'); if (t !== null) l.push(`AT THE TABEL ADDS ${t}. ALWAYS ${t}.`);
