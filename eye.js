@@ -87,5 +87,5 @@ window.makeEye = (G, H) => {
   // vtáky odišli tú istú noc ako svetlá: prvý holub sa vráti, keď je opravený prvý dom
   const hint = () => { const o = me(); if (o.h || (o.n || 0) > 5 || H.ruin.wins < 3 || guest()) return 0; o.h = 1; H.save(); pose('l_r', 4); G.say('Do not knock on the doors. They knock back.', 4.5); return 1; }; // Fibs láka toho, kto ešte nezistil, že mesto odpovedá
   function enter() { load(); full = 0; birds = []; fx = []; last = null; kn = null; calm = 0; }
-  return { load, enter, hint, tap, bird, draw, tick, at, what, hit, flock, get birds() { return birds; }, get last() { return last; }, get map() { return map; }, get n() { return S().ey?.n || 0; } };
+  return { load, enter, hint, hill, shout, touched() { const o = me(); o.n = (o.n || 0) + 1; G.idle = 0; }, tap, bird, draw, tick, at, what, hit, flock, get birds() { return birds; }, get last() { return last; }, get map() { return map; }, get n() { return S().ey?.n || 0; } };
 };
