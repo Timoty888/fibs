@@ -23,7 +23,7 @@ window.makeNotes = (G, H) => {
   const sketch = (id, full) => { const k = IDS.indexOf(id) + (full ? 8 : 0), e = h('i', 'nks'); e.style.backgroundPosition = `${(k % 4) * 100 / 3}% ${(k >> 2) * 100 / 3}%`; return e; };
   function page(id) {
     const e = h('div', 'nkp nk_' + id), d = D();
-    if (id === 'first') e.append(hand('t', 'You cannot build a town out of tin until you have really looked at it. Some things only answer the third time.'), hand('n', 'Never two on the same evening. I tried.'));
+    if (id === 'first') e.append(hand('t', 'You cannot draw a town until you have really looked at it. Some things only answer the third time.'), hand('n', 'Never two on the same evening. I tried.'));
     else if (TEXT[id]) {
       const found = has(id), fresh = found && !seen(id), shut = id === 'tower' && !found && H.sec.n() < 6, [a, b] = TEXT[id], base = sketch(id, found && !fresh); e.append(base, hand('t', a)); if (found) { if (fresh) { const s = sketch(id, 1); s.classList.add('new'); base.classList.add('old'); e.append(s); see(id); } e.append(hand('a', b, fresh, .9)); }
       if (id === 'tower' && !found) { const f = h('div', 'nkf', h('p', 'nkt', 'This one last.')); if (shut) e.append(f); else if (!seen('fold')) { f.classList.add('off'); e.append(f); see('fold'); Sound.noise(.3, .5, .06, 1800, 900, { q: 1 }); } }
@@ -43,9 +43,9 @@ window.makeNotes = (G, H) => {
   // ---------- okno ----------
   const size = () => { const W = G.W * G.S, HH = G.H * G.S, p = Math.min(W - 28, (HH - (G.WIDE ? 28 : 150)) / 1.3256, 440); el?.style.setProperty('--p', p + 'px'); };
   function shell() { el?.remove(); el = h('div'); el.id = 'nbk'; const x = btn('nkx', close, '×'); x.setAttribute('aria-label', 'Close'); el.append(x); $('ui').append(el); H.m.sheet = 2; $('map').classList.add('sheeted'); $('say').classList.remove('on'); document.querySelectorAll('.mini').forEach(q => q.remove()); size(); requestAnimationFrame(() => el?.classList.add('on')); return el; }
-  async function open(first) {
-    if (el || !H.m.on) return; const d = D(), e = shell(); await load(); if (el !== e) return; Sound.lift();
-    if (first || d.e === 'b') { // diera v múre; prvý raz so zápisníkom, neskôr s lístkom od Barnabyho
+  async function open(first, own_) { // own_ = leží otvorený na Barnabyho pulte
+    if (el || !H.m.on && !own_) return; const d = D(), e = shell(); await load(); if (el !== e) return; Sound.lift();
+    if (first || d.e === 'b' && !own_) { // diera v múre; prvý raz so zápisníkom, neskôr s lístkom od Barnabyho
       const gone = d.e === 'b', i = new Image(); i.src = `assets/${gone ? 'nb_wall0' : 'nb_wall'}.webp`; i.alt = gone ? 'An empty tin box behind the stone' : 'A tin box behind the stone, with a notebook in it'; const go = () => { q.remove(); book(); }, q = h('div', 'nkh', h('div', '', i, gone ? h('p', 'nkz', 'On my counter. Come in and read. Mind the bookmark. B.') : null), btn('cta', go, gone ? 'Read it' : 'Take it out')); i.addEventListener('click', go); e.append(q); return;
     } book();
   }
@@ -57,13 +57,18 @@ window.makeNotes = (G, H) => {
     setTimeout(() => done(old), 900);
   }
   function swipe() { let x0 = null; wrap.addEventListener('pointerdown', e => { x0 = e.target.closest('button,input') ? null : e.clientX; }); wrap.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0, r = wrap.getBoundingClientRect(); x0 = null; if (Math.abs(d) > 36) turn(d < 0 ? 1 : -1); else if (Math.abs(d) < 10) turn(e.clientX > r.left + r.width * .35 ? 1 : -1); }); }
-  function close() { if (!el) return; const e = el, f = after; el = wrap = after = null; busy = next_ = 0; document.activeElement?.blur?.(); e.classList.remove('on'); setTimeout(() => e.remove(), 300); H.m.sheet = 0; $('map').classList.remove('sheeted'); Sound.clink(.5); H.nx.pins(); f?.(); }
+  function close() { if (!el) return; const e = el, f = after; el = wrap = after = null; busy = next_ = 0; document.activeElement?.blur?.(); e.classList.remove('on'); setTimeout(() => e.remove(), 300); H.m.sheet = 0; $('map').classList.remove('sheeted'); Sound.clink(.5); if (H.m.on) H.nx.pins(); f?.(); }
 
   // ---------- čo s ním ----------
-  const shop = () => [spotX({ u: .652 }), spotY({ v: .66 })];
-  async function give() { const d = D(); if (d.e === 'b') return; d.e = 'b'; d.ew = H.kin.total(); H.save(); close(); $('map').classList.add('news'); try { const m = G.L.b.m; H.to('cu', clamp(.652, .5 - m, .5 + m), 1); await wait(1.2); Sound.tock(); Sound.tock(); await wait(.9); H.F.bubble('barn', 'It leans left. Her writing. I had it leaning right, all these years.', ...shop(), null, 1); await wait(6.6); H.F.bubble('barn', 'She says to thank you. Thank you.', ...shop(), null, 1); H.sec.song(.09, 8); await wait(5); H.F.bubble('barn', '...The next one I find myself.', ...shop(), null, .6); await wait(4.2); } finally { $('map').classList.remove('news'); H.nx.pins(); } }
-  function put() { const d = D(); d.e = 'w'; d.ew = H.kin.total(); H.save(); after = () => { Sound.noise(.1, .7, .11, 260, 130, { q: 2, wet: .4 }); Sound.tone(96, .75, .2, .3, { to: 70 }); H.sec.say('You put it back. I did not see that. I saw all of it.', 'l_r', 1.4); }; close(); }
-  const counter = () => H.F.bubble('barn', D().ln ? 'One line in another hand. Yours. I have read it four times. I shall not say which word I liked.' : 'It lies open on the counter. Every morning at another page. I do not turn them.', ...shop(), null, 1.4);
+  const quiet = () => H.sec.quiet();
+  async function give() {
+    const d = D(); if (d.e === 'b') return; d.e = 'b'; d.ew = H.kin.total(); H.save(); close(); $('map').classList.add('news'); quiet(); $('say').classList.remove('on');
+    try { const m = G.L.b.m, own_ = H.homes.stg('clk') > 9, u = own_ ? .652 : H.place(1).u, at = () => H.stroll.at(); H.to('cu', clamp(u, .5 - m, .5 + m), 1); H.stroll.read(); await wait(1.2); Sound.tock(); Sound.tone(196, .05, .5, .10, { to: 262, wet: .5 }); await wait(.9); H.F.bubble('barn', 'It leans left. Her writing. I had it leaning right, all these years.', ...at(), null, 1); await wait(6.6); quiet(); H.F.bubble('barn', 'She says to thank you. Thank you.', ...at(), null, 1); H.sec.song(.09, 8); await wait(5); H.F.bubble('barn', '...The next one I find myself.', ...at(), null, .6); await wait(5.4); quiet(); if (H.m.on && !H.m.sheet) { G.pose('l_ur', 5); G.say('He said thank you. Out loud. Write that down.', 5); await wait(4.6); } } finally { $('map').classList.remove('news'); H.nx.pins(); }
+  }
+  function put() { const d = D(); d.e = 'w'; d.ew = H.kin.total(); H.save(); after = () => H.sec.shut(); close(); }
+  const said = () => D().ln ? 'One line in another hand. Yours. I have read it four times. I shall not say which word I liked.' : 'It lies open on the counter. Every morning at another page. I do not turn them.';
+  const counter = () => { D().h |= 16; H.save(); return H.F.bubble('barn', said(), ...H.stroll.at(), null, 1.4); };
+  const fresh = () => { const d = D(); if (d?.e !== 'b' || d.h & 16) return ''; d.h |= 16; H.save(); return said(); }; // prvé, čo Barnaby povie, keď k nemu hráč potom príde, nech vojde ktorýmikoľvek dverami
   addEventListener('resize', () => el && size());
-  return { open, close, turn, give, put, counter, load, pages, get on() { return !!el; }, get page() { return pages()[now]; } };
+  return { open, close, turn, give, put, counter, fresh, load, pages, get on() { return !!el; }, get page() { return pages()[now]; } };
 };

@@ -26,7 +26,7 @@ window.makeHomes = (G, H) => {
     sea: r => [['moss', r.pick === 1 ? 'Two seats aft. One I keep dry.' : r.pick === 2 ? 'The crew wants buns now. Because of the name.' : 'Folk ask who she is named after. I point at you.'], r.pick === 1 ? ['fibs', 'I have not looked at the ship. It has a lovely name. I heard.'] : ['mabel', 'The mail came! All of it! Moss was whistling!']]
   };
   async function go(k, view) {
-    const s = S(); await H.leave(); Sound.quiet(.4, .6); await black(1, .45); const q = await G.yard.open(k, { part: view ? null : s.part?.[k], view, S: of(k) }, {
+    const s = S(); await H.leave(); Sound.quiet(.4, .6); await black(1, .45); const q = await G.yard.open(k, { part: view ? null : s.part?.[k], view, S: of(k), say: view && k === 'clk' ? H.nbk.fresh() : '' }, {
       keep: p => { (s.part ||= {})[k] = p; H.save(); },
       won: r => { const old = of(k), best = old?.best || 0, light = old ? 5 + r.stars * 3 : 30 + r.stars * 5; (s.site ||= {})[k] = { ...r, stars: Math.max(r.stars, old?.stars || 0), best: best ? Math.min(best, r.put) : r.put, n: (old?.n || 0) + 1 }; if (s.part) delete s.part[k]; s.due = (s.due || 0) + light; if (!old) { H.F.trust(SITES[k].who, 1); for (const [id, t] of SEEN[k](r)) H.F.echo(id, t); } H.save(); load(k, 1); return { light, best, to: H.B.aim()?.t }; }
     });

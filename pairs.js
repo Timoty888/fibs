@@ -43,7 +43,7 @@ window.makePairs = (G, H) => {
   const GAP = () => 104 / G.L.R[2]; // ako ďaleko od seba kráčajú
   // druhý z dvojice drží krok s prvým: rovnaký rad, rovnaký dom, vždy o kúsok za ním
   function follow(o, q, dt) {
-    const p = list().find(p => p.b === o.i), l = p && man(p.a); if (!l) return false; const e = K().live(l); if (e.film) return true; q.off ??= -e.d * GAP(); /* idú vedľa seba, strany si nemenia, aby cez seba neprechádzali */ const u = e.u + q.off; Object.assign(q, { row: e.row, in: e.in, a: e.a, go: e.go, d: e.go ? e.d : -Math.sign(q.off), u }); if (!e.go) e.d = -q.d; return true;
+    const p = list().find(p => p.b === o.i), l = p && man(p.a); if (!l) return false; const e = K().live(l); if (e.film) return true; q.off ??= -e.d * GAP(); /* idú vedľa seba, strany si nemenia, aby cez seba neprechádzali */ const to = e.to + q.off, want = K().clear(to) === to ? q.off : -q.off; /* keby mal druhý zastať pred uvoľneným kameňom, prejde na druhú stranu */ q.os = lerp(q.os ?? want, want, Math.min(1, dt * 2.4)); const u = e.u + q.os; Object.assign(q, { row: e.row, in: e.in, a: e.a, go: e.go, d: e.go ? e.d : -Math.sign(q.os), u }); if (!e.go) e.d = -q.d; return true;
   }
   // po pár výhrach povedia, ako im to klape; ozve sa ten, kto sa pýtal
   function news() {
