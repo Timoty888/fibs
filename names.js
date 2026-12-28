@@ -59,8 +59,8 @@ window.makeNames = (G, H) => {
     const t = G.R.texture(c, { mip: true }); return tex[n] = t;
   }
   function draw(p, a, g, tint) {
-    const n = of(a.k); if (!n || !H.F) return; const t = board(n), k = .66 * (.6 + .4 * g.k), W = t.w * k, HH = t.h * k, y0 = g.y + (OFF[a.k] ?? OFF[p.id]) * g.k, o = sw[a.k], e = o ? Math.min(1, (G.time - (o.t ||= G.time)) / 1.6) : 1, rot = Math.sin(G.time * 1.2 + g.x * .001) * .012 + (o && e < 1 ? Math.sin(e * 17) * .16 * (1 - e) : 0); if (o) { o.y = y0 + HH * .6; if (e >= 1) delete sw[a.k]; }
-    G.R.mode('sprite', t); G.R.quad(g.x - Math.sin(rot) * HH * .5, y0 + Math.cos(rot) * HH * .5, W / 2, HH / 2, rot, 0, 0, 1, 1, tint[0], tint[1], tint[2], 1, .06, .1, 0, 0);
+    const al = Math.min(1, Math.max(0, G.sc.map * 1.8 - .8)); if (al < .01) return; /* v leveli je mesto iba pozadie, tabuľky by viseli nad doskou */ const n = of(a.k); if (!n || !H.F) return; const t = board(n), k = .66 * (.6 + .4 * g.k), W = t.w * k, HH = t.h * k, y0 = g.y + (OFF[a.k] ?? OFF[p.id]) * g.k, o = sw[a.k], e = o ? Math.min(1, (G.time - (o.t ||= G.time)) / 1.6) : 1, rot = Math.sin(G.time * 1.2 + g.x * .001) * .012 + (o && e < 1 ? Math.sin(e * 17) * .16 * (1 - e) : 0); if (o) { o.y = y0 + HH * .6; if (e >= 1) delete sw[a.k]; }
+    G.R.mode('sprite', t); G.R.quad(g.x - Math.sin(rot) * HH * .5, y0 + Math.cos(rot) * HH * .5, W / 2, HH / 2, rot, 0, 0, 1, 1, tint[0], tint[1], tint[2], al, .06, .1, 0, 0);
   }
   const OFF = { square: 6, hill: 6, harbour: 6, teaboat: -58, tallship: -50, lighthouse: -10 }; // na lodi visí tabuľa na boku, inde pod stavbou
   return { hint, some: () => { const l = here(); return l.length ? of(any(l).a.k) : ''; }, of, title, the, here, due, open, draw, IDEA };

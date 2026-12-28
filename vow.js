@@ -37,13 +37,13 @@ window.makeVow = (G, H) => {
     if (m) { m.liftTo = 0; const x = m.px, y = m.py, r0 = m.r, c0 = m.c; Sound.inhale?.(.2); await tween(.2, t => { m.s = 1 + .35 * t; m.flash = t; }, E.in); G.grid[m.r][m.c] = null; m.dead = true; G.marbles.splice(G.marbles.indexOf(m), 1); boom(x, y, 1.35, [G.COL[1], G.COL[0], G.COL[6]]); shock(x, y, 26, 1000); Sound.boom(1); for (let i = 0; i < 30; i++) { const a = rnd(TAU), v = rnd(180, 900); P(i % 2 ? 'shard' : 'shard2', x, y, Math.cos(a) * v, Math.sin(a) * v - 160, rnd(.6, 1.4), rnd(12, 30), THING[kind].col, { g: 900, rot: rnd(TAU), vr: rnd(-10, 10), drag: 1 }); }
       word('BROKEN!', G.L.by - 60, 1.5, 1, { col: [.45, .5, .75] }); shake(18); const l = G.marbles.filter(q => Math.hypot(q.r - r0, q.c - c0) < 2.6).map(q => ({ m: q, d: .03 + Math.hypot(q.r - r0, q.c - c0) * .06, pw: 1, ball: true })); await G.blast(l, 3); }
     else word('BROKEN!', G.L.by - 60, 1.4, 1, { col: [.45, .5, .75] });
-    for (let i = 0; i < 5; i++) { st.moves++; Sound.collect(.3 + i * .15); await wait(.07); } Sound.quiet(1, 1); H.F.bubble(who, THING[kind].gone, 0, G.L.by + 3.2 * C); await G.settle(); await G.cascade(); const r = await G.afterMove(true); if (!st.over) { pose('tense', 3); say('Five more. Now you know how I feel.', 3.6); } return r;
+    for (let i = 0; i < 5; i++) { st.moves++; Sound.collect(.3 + i * .15); await wait(.07); } Sound.quiet(1, 1); H.F.bubble(who, THING[kind].gone, 0, G.L.by - 3.5 * C - 26); await G.settle(); await G.cascade(); const r = await G.afterMove(true); if (!st.over) { pose('tense', 3); say('Five more. Now you know how I feel.', 3.6); } return r;
   }
   function turn() { // líška pokúša, keď je zle. O cene neklame.
     const m = piece(); if (!m || tempted || st.promise !== 1 || st.moves > 4 || st.moves < 1 || lvl.done()) return false; tempted = 1; pose('l_r', 3.6); G.soon(THING[kind].tempt, 5); m.sv += 9; m.glowTo = .8; wait(1.6).then(() => { m.glowTo = 0; }); return true;
   }
   async function home() { // dodržané: vec odletí domov celá
-    const m = piece(); if (!m || st.promise !== 1) return; const t = THING[kind], x0 = m.px, y0 = m.py; G.grid[m.r][m.c] = null; m.dead = true; G.marbles.splice(G.marbles.indexOf(m), 1); const o = fly = { x: x0, y: y0, s: 1 }; Sound.lift(); H.F.bubble(who, any(t.home), 0, G.L.by - 3.1 * C);
+    const m = piece(); if (!m || st.promise !== 1) return; const t = THING[kind], x0 = m.px, y0 = m.py; G.grid[m.r][m.c] = null; m.dead = true; G.marbles.splice(G.marbles.indexOf(m), 1); const o = fly = { x: x0, y: y0, s: 1 }; Sound.lift(); H.F.bubble(who, any(t.home), 0, G.L.by - 3.5 * C - 26);
     await tween(1.15, k => { o.x = lerp(x0, 0, k) + Math.sin(k * TAU) * 130; o.y = lerp(y0, -140, k * k); o.s = 1 + .5 * Math.sin(k * Math.PI); for (let i = 0; i < 2; i++) P(i ? 'flare' : 'dot', o.x + rnd(-34, 34), o.y + rnd(-10, 50), rnd(-40, 40), rnd(20, 160), rnd(.5, 1.2), i ? rnd(14, 30) : rnd(5, 11), t.col, { tw: 1 }); }, E.io); fly = null; Sound.star(2); burst(0, 40, G.COL[1], 1.1);
   }
   const T = () => G.T.props;

@@ -4,7 +4,7 @@
 const SITES = {
   bak: {
     id: 'bak', pre: 'bk', who: 'mabel', tex: 'mabel', name: 'Mabel', title: "MABEL'S BAKERY", unit: 'rows', win: 'OPEN AGAIN!', from: 5,
-    special: 'pin', tool: 'bun', heat: 7, col: [1, .20, .52], fire: [0, -146], top: b => b ? [168, -750] : [179, -746], far: 0,
+    rows: 16, at: [3, 7, 11], special: 'pin', tool: 'bun', heat: 7, col: [1, .20, .52], fire: [0, -146], top: b => b ? [168, -750] : [179, -746], far: 0,
     tools: ['loaf0', 'loaf1', 'loaf2'], asp: 360 / 420, over: { step: 12, tex: c => c > 1 ? 'r' + c : 'p12', box: () => 'p12' }, ev: [['chase'], ['gift'], ['chase', 'warn']],
     start: ['........', '........', '........', '........', 'b.......', 'Bss.bs..', 's....ssb', 'Bbs...bb'], hand: [[['###'], 'wood'], [['#####'], 'stone'], [['##', '##'], 'win']], guide: [7, 3],
     sad: 'I bake in my kitchen now. This was my bakery.', fill: 'Fill the row. It builds my bakery.', back: 'You came back! The dough waited.',
@@ -19,7 +19,7 @@ const SITES = {
   },
   clk: {
     id: 'clk', pre: 'tw', who: 'barn', tex: 'barn', name: 'Barnaby', title: 'THE CLOCK HOUSE', win: 'RIGHT ON TIME!', from: 12,
-    special: 'bell', tool: 'watch', heat: 6, col: [1, .62, .10], fire: [120.6, -458.4], face: [120.6, -458.4, 68.4], top: () => null, far: 0,
+    rows: 20, at: [4, 9, 14], special: 'bell', tool: 'watch', heat: 6, col: [1, .62, .10], fire: [120.6, -458.4], face: [120.6, -458.4, 68.4], top: () => null, far: 0,
     tools: ['watch0', 'watch1', 'watch2'], asp: 400 / 360, over: { step: 13, tex: c => 'v' + c, box: c => 'v' + c, turn: 1 }, same: { 13: 12 }, ev: [['cups'], ['warn'], ['gift', 'cups']],
     start: ['........', '........', '........', '......t.', 'b...b...', 'ss.tb..s', 'bt.s..bb', 'Bts...sb'], hand: [[['###'], 'wood'], [['##', '##'], 'brick'], [['####'], 'tile']], guide: [7, 3],
     sad: 'I stopped the clocks. Then the walls stopped too.', fill: 'One full row, one more course. I count.', back: 'You are back. I kept your place.',

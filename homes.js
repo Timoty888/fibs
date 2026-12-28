@@ -11,8 +11,8 @@ window.makeHomes = (G, H) => {
     sea: { title: 'Moss needs a ship', why: 'Moss has all the mail and no ship.', get: ['His ship in the harbour', 'A rest: you cannot lose'], cta: 'Build her', line: 'A whole ship. Foxes float, by the way. Badly.' }
   };
   const wins = () => S().lv + KS.reduce((n, k) => n + H.lane.count(k), 0), of = k => S().site?.[k];
-  const due = any_ => KS.find(k => !of(k) && wins() >= SITES[k].from && (any_ || S().skip?.[k] !== wins()));
-  const step = k => { const d = SITES[k], p = S().part?.[k], q = AT[k]; return { kind: 'site', id: k, site: k, face: d.who, u: q.u, at: () => [spotX(q), spotY(q) - 14], ...WANT[k], ...(p?.p ? { why: `${26 - p.b} rows to go. The wall is where you left it.`, cta: 'Keep building' } : {}) }; };
+  const due = any_ => KS.find(k => !of(k) && wins() >= SITES[k].from && (any_ || S().skip?.[k] === undefined || wins() - S().skip[k] > 2));
+  const step = k => { const d = SITES[k], p = S().part?.[k], q = AT[k]; return { kind: 'site', id: k, site: k, face: d.who, u: q.u, at: () => [spotX(q), spotY(q) - 14], ...WANT[k], ...(p?.p ? { why: `${Math.max(1, (d.rows || 26) - p.b)} rows to go. The wall is where you left it.`, cta: 'Keep building' } : {}) }; };
   // ---------- odchod na stavenisko a návrat ----------
   const black = (v, d) => { const a = sc.black || 0; return tween(d, t => { sc.black = lerp(a, v, t); }); };
   const SEEN = { // kto si novú stavbu všimne a čo si o nej myslí

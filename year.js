@@ -70,7 +70,7 @@ window.makeYear = (G, H) => {
   }
   function broke() { const p = me().pr; p.b++; H.save(); Sound.clink(.8); panel('It broke', 'They do. Ask Barnaby. Ask me.', h('div', 'yrb cr', img('yr_ball')), h('blockquote', '', p.t), h('div', 'vows', btn('', () => { close(); Sound.star(1); pose('kind', 3); say('There. A seam of gold. They hold better after that.', 4.4); H.B.gain(10, 0, G.H * .6); }, 'Mend it and go on'), btn('', () => { p.end = 1; H.save(); close(); pose('kind', 3); say('Then let it go. A promise is not a trap.', 4.4); }, 'Let it go'))); }
 
-  let snT = 0; function snow() { const dt = clamp(G.time - snT, 0, .1), w = S() && winter() && S().lv ? .8 * clamp(sc.map * 1.4 - .4) * (1 - clamp(sc.lane * 2)) : 0, a = town.winter || 0; snT = G.time; return town.winter = w > a ? Math.min(w, a + dt * .5) : Math.max(w, a - dt * 2); } // len v meste: na doske by vločky prekážali
+  let snT = 0; function snow() { const dt = clamp(G.time - snT, 0, .1), w = S() && winter() && S().lv ? (.34 + .46 * clamp((S().n || 0) / 14)) * clamp(sc.map * 1.4 - .4) * (1 - clamp(sc.lane * 2)) : 0, a = town.winter || 0; snT = G.time; return town.winter = w > a ? Math.min(w, a + dt * .5) : Math.max(w, a - dt * 2); } // len v meste: na doske by vločky prekážali
   function tick(dt) {
     if (here()) boat.a = Math.min(1, boat.a + dt * 1.5);
     if (!busy) town.hold = phase() === 'new' && clockOk() && sc.map > .3 ? 719 + Math.max(0, Math.sin(G.time * 5.2)) ** 12 * .35 : undefined; // ručička sa trhá, ale nesmie ďalej
